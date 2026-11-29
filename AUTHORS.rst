@@ -21,6 +21,7 @@ Additional contributions by (sorted by name)
 - Andy Hayden <andyhayden1@gmail.com>
 - Anthony Sottile <asottile@umich.edu>
 - Antoine Dechaume <AntoineD@users.noreply.github.com>
+- Anubhav Lal <67056859+anubhavlal07@users.noreply.github.com>
 - Apoorv Darshan <ad13dtu@gmail.com>
 - Asher Foa <asher@toolchain.com>
 - Benjamin Schubert <contact@benschubert.me>
@@ -54,6 +55,7 @@ Additional contributions by (sorted by name)
 - Sebastian Weigand <s.weigand.phy@gmail.com>
 - Sho Iwamoto <sho.iwamoto@pd.infn.it>
 - Swen Kooij <swenkooij@gmail.com>
+- TIM ANDERSON <timothyanderson096@gmail.com>
 - Thomas Denewiler <tdenewiler@gmail.com>
 - WolfGanG <169568318+wolfgang-aura@users.noreply.github.com>
 - Yuriy Tumanov <57435526+Eljees@users.noreply.github.com>
@@ -66,4 +68,5 @@ Additional contributions by (sorted by name)
 - kelly <kelly@eclipse.id.au>
 - koshiro <163620373+k0shir0@users.noreply.github.com>
 - serhiy-yevtushenko <syevtushenko@gmail.com>
+- 神秘的man <2755488504@qq.com>
 - 점[dot] <jum.apzn@gmail.com>
