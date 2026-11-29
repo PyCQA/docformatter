@@ -113,7 +113,12 @@ def _main(argv, standard_out, standard_error, standard_in):
     """Run internal main entry point."""
     configurator = _configuration.Configurater(argv)
 
-    if "--help" in configurator.args_lst or "-h" in configurator.args_lst:
+    # Tokens after the "--" end-of-options marker are file names, not options.
+    _options = configurator.args_lst
+    if "--" in _options:
+        _options = _options[: _options.index("--")]
+
+    if "--help" in _options or "-h" in _options:
         _help()
         return 0
     else:
