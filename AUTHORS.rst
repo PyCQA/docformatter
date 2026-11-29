@@ -54,6 +54,7 @@ Additional contributions by (sorted by name)
 - Sebastian Weigand <s.weigand.phy@gmail.com>
 - Sho Iwamoto <sho.iwamoto@pd.infn.it>
 - Swen Kooij <swenkooij@gmail.com>
+- TIM ANDERSON <timothyanderson096@gmail.com>
 - Thomas Denewiler <tdenewiler@gmail.com>
 - WolfGanG <169568318+wolfgang-aura@users.noreply.github.com>
 - Yuriy Tumanov <57435526+Eljees@users.noreply.github.com>
