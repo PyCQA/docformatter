@@ -45,9 +45,9 @@ usage: docformatter [-h] [-i | -c] [-d] [-r] [-e [EXCLUDE ...]]
                     [--wrap-descriptions length] [--force-wrap]
                     [--tab-width width] [--blank] [--pre-summary-newline]
                     [--pre-summary-space] [--make-summary-multi-line]
-                    [--close-quotes-on-newline] [--range line line]
-                    [--docstring-length length length] [--non-strict]
-                    [--config CONFIG] [--version] files [files ...]
+                    [--close-quotes-on-newline] [--preserve-module-docstrings]
+                    [--range line line] [--docstring-length length length]
+                    [--non-strict] [--config CONFIG] [--version] files [files ...]
 
 positional arguments:
   files                 files to format or '-' for standard in
@@ -97,6 +97,9 @@ options:
                         place closing triple quotes on a new-line when a
                         one-line docstring wraps to two or more lines
                         (default: False)
+  --preserve-module-docstrings
+                        preserve module docstrings while formatting other
+                        docstrings
   --range line line     apply docformatter to docstrings between these lines;
                         line numbers are indexed at 1 (default: None)
   --docstring-length length length
