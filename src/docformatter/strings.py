@@ -455,8 +455,26 @@ def do_split_summary(lines) -> List[str]:
                 f"{_leading_spaces}{rest_text}{_internal_spaces}"
                 f"{lines[_pos + 1].strip()}"
             )
+    elif _ends_summary_before_new_sentence(lines):
+        lines.insert(1, "")
 
     return lines
+
+
+def _ends_summary_before_new_sentence(lines) -> bool:
+    """Check if the first line is a sentence and the second one starts another.
+
+    Only matters when a blank line follows later, since the summary would otherwise run
+    up to that blank line.
+    """
+    return (
+        len(lines) > 2  # noqa: PLR2004
+        and any(not line.strip() for line in lines[2:])
+        and lines[0].endswith(".")
+        and not lines[0].endswith(ABBREVIATIONS)
+        and lines[0].count("``") % 2 == 0
+        and lines[1].lstrip()[:1].isupper()
+    )
 
 
 def do_split_summary_and_description(contents):

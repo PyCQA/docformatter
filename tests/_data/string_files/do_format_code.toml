@@ -1348,3 +1348,21 @@ expected='''def foo():
     a
     """)
 '''
+[issue_315]
+source='''def length_hint(obj, default=0):
+    """
+    Return an estimate of the number of items in obj.
+    This is useful for presizing containers when building from an iterable.
+
+    If the object supports len(), the result will be exact.
+    """
+'''
+expected='''def length_hint(obj, default=0):
+    """Return an estimate of the number of items in obj.
+
+    This is useful for presizing containers when building from an
+    iterable.
+
+    If the object supports len(), the result will be exact.
+    """
+'''
