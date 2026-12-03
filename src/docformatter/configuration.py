@@ -309,6 +309,13 @@ class Configurater:
             "(default: False)",
         )
         self.parser.add_argument(
+            "--preserve-module-docstrings",
+            action="store_true",
+            default=str(self.flargs.get("preserve-module-docstrings", "false")).lower()
+            == "true",
+            help="preserve module docstrings while formatting other docstrings",
+        )
+        self.parser.add_argument(
             "--range",
             metavar="line",
             dest="line_range",
@@ -358,6 +365,10 @@ class Configurater:
             if "-" in self.args.files and not _cli_in_place:
                 self.args.in_place = False
 
+        self._do_validate_range_arguments()
+
+    def _do_validate_range_arguments(self) -> None:
+        """Validate the docstring line and length ranges."""
         if self.args.line_range:
             if self.args.line_range[0] <= 0:
                 self.parser.error("--range must be positive numbers")
