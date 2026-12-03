@@ -54,12 +54,14 @@ Additional contributions by (sorted by name)
 - SU, Yanyu <238259854+TohruSu@users.noreply.github.com>
 - Sanjay Santhanam <51058514+Sanjays2402@users.noreply.github.com>
 - Sebastian Weigand <s.weigand.phy@gmail.com>
+- Shashank Yadav <65058495+shashank11yadav@users.noreply.github.com>
 - Sho Iwamoto <sho.iwamoto@pd.infn.it>
 - Swen Kooij <swenkooij@gmail.com>
 - TIM ANDERSON <timothyanderson096@gmail.com>
 - Thomas Denewiler <tdenewiler@gmail.com>
 - WolfGanG <169568318+wolfgang-aura@users.noreply.github.com>
 - Yuriy Tumanov <57435526+Eljees@users.noreply.github.com>
+- Yushuo Sun <135411736+yushuosun@users.noreply.github.com>
 - akul1809 <158052839+akul-ameya@users.noreply.github.com>
 - finswimmer <finswimmer77@gmail.com>
 - fudian <fudianchn@gmail.com>
