@@ -1253,6 +1253,8 @@ class Formatter:
         """
         # print(tokens)
         _blocks = _classify.do_find_docstring_blocks(tokens)
+        if getattr(self.args, "preserve_module_docstrings", False):
+            _blocks = [block for block in _blocks if block[2] != "module"]
         _new_blocks: list[tuple[int, int, str]] = []
         _skip_indices: set[int] = set()
         self.new_tokens = []

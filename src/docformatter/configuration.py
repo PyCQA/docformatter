@@ -136,7 +136,7 @@ class Configurater:
             return [str(name) for name in names]
         return value.split()
 
-    def do_parse_arguments(self) -> None:
+    def do_parse_arguments(self) -> None:  # noqa: PLR0915
         """Parse configuration file and command line arguments."""
         changes = self.parser.add_mutually_exclusive_group()
         changes.add_argument(
@@ -190,8 +190,10 @@ class Configurater:
             "(default: False)",
         )
 
+        _cli_in_place = False
         if self.args_lst is not None:
             self.args = self.parser.parse_known_args(self.args_lst[1:])[0]
+            _cli_in_place = self.args.in_place
             if not (self.args.in_place or self.args.check):
                 self.parser.set_defaults(
                     in_place=str(self.flargs.get("in-place", False)).lower() == "true",
@@ -307,6 +309,13 @@ class Configurater:
             "(default: False)",
         )
         self.parser.add_argument(
+            "--preserve-module-docstrings",
+            action="store_true",
+            default=str(self.flargs.get("preserve-module-docstrings", "false")).lower()
+            == "true",
+            help="preserve module docstrings while formatting other docstrings",
+        )
+        self.parser.add_argument(
             "--range",
             metavar="line",
             dest="line_range",
@@ -351,7 +360,15 @@ class Configurater:
 
         if self.args_lst is not None:
             self.args = self.parser.parse_args(self.args_lst[1:])
+            # Standard in has no file to change, so drop a configured in-place
+            # mode.  An explicit --in-place still errors.
+            if "-" in self.args.files and not _cli_in_place:
+                self.args.in_place = False
 
+        self._do_validate_range_arguments()
+
+    def _do_validate_range_arguments(self) -> None:
+        """Validate the docstring line and length ranges."""
         if self.args.line_range:
             if self.args.line_range[0] <= 0:
                 self.parser.error("--range must be positive numbers")
