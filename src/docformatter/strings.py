@@ -464,8 +464,8 @@ def do_split_summary(lines) -> List[str]:
 def _ends_summary_before_new_sentence(lines) -> bool:
     """Check if the first line is a sentence and the second one starts another.
 
-    Only matters when a blank line follows later, since the summary would
-    otherwise run up to that blank line.
+    Only matters when a blank line follows later, since the summary would otherwise run
+    up to that blank line.
     """
     return (
         len(lines) > 2  # noqa: PLR2004
