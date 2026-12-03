@@ -331,6 +331,29 @@ Print my path and return error code
         )
         assert ret_code == 0
 
+    @pytest.mark.system
+    def test_help_flag_after_end_of_options_is_a_path(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Treat -h after the -- marker as a path, not as a help request."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "-h").mkdir()
+        (tmp_path / "-h" / "bad.py").write_text(
+            'def f():\n    """   Needs fixing.   """\n'
+        )
+        stderr = io.StringIO()
+
+        ret_code = main._main(
+            argv=["my_fake_program", "--check", "--recursive", "--", "-h"],
+            standard_out=io.StringIO(),
+            standard_error=stderr,
+            standard_in=None,
+        )
+
+        assert ret_code == 3  # FormatResult.format_required
+        assert "usage:" not in capsys.readouterr().out
+        assert stderr.getvalue().strip() == os.path.join("-h", "bad.py")
+
 
 class TestEndToEnd:
     """Class to test docformatter by executing it from the command line."""

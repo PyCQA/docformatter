@@ -28,6 +28,7 @@
 """Module for testing docformatter's Configurater class."""
 
 # Standard Library Imports
+import io
 import subprocess
 import sys
 
@@ -35,6 +36,7 @@ import sys
 import pytest
 
 # docformatter Package Imports
+from docformatter import __main__ as main
 from docformatter.configuration import Configurater
 
 WRAP_72 = 72
@@ -122,6 +124,20 @@ def test_do_read_configuration_file(config_file):
 class TestConfigurater:
     """Class for testing configuration functions."""
 
+    @pytest.mark.parametrize("explicit", [False, True])
+    def test_dedicated_toml(self, tmp_path, monkeypatch, explicit):
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / ".docformatter.toml").write_text(
+            "[tool.docformatter]\nwrap-summaries = 43\n"
+        )
+        (tmp_path / "pyproject.toml").write_text(
+            "[tool.docformatter]\nwrap-summaries = 71\n"
+        )
+        options = ["--config", "pyproject.toml"] if explicit else []
+        config = Configurater(["docformatter", *options, "-"])
+        config.do_parse_arguments()
+        assert config.args.wrap_summaries == (71 if explicit else 43)
+
     @pytest.mark.integration
     @pytest.mark.order(0)
     def test_initialize_configurator_with_default(self):
@@ -157,6 +173,7 @@ class TestConfigurater:
         assert uut.args_lst == argb
         assert uut.config_file == "./tests/_data/pyproject.toml"
         assert uut.configuration_file_lst == [
+            ".docformatter.toml",
             "pyproject.toml",
             "setup.cfg",
             "tox.ini",
@@ -887,6 +904,46 @@ def test_cli_mode_overrides_configured_mode(tmp_path, configured_mode, cli_mode)
 
     assert config.args.in_place == (cli_mode == "--in-place")
     assert config.args.check == (cli_mode == "--check")
+
+
+@pytest.mark.unit
+def test_configured_in_place_formats_standard_in(tmp_path, monkeypatch):
+    """Standard in is formatted when only the config file sets in-place."""
+    (tmp_path / "setup.cfg").write_text(
+        "[docformatter]\nin-place = true\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+    standard_out = io.StringIO()
+
+    result = main._main(
+        argv=["docformatter", "-"],
+        standard_out=standard_out,
+        standard_error=io.StringIO(),
+        standard_in=io.StringIO('def f():\n    """   Hello.   """\n'),
+    )
+
+    assert result is None
+    assert standard_out.getvalue() == 'def f():\n    """Hello."""\n'
+
+
+@pytest.mark.unit
+def test_explicit_in_place_with_standard_in_is_an_error(tmp_path, monkeypatch, capsys):
+    """An explicit --in-place with standard in is still an error."""
+    (tmp_path / "setup.cfg").write_text(
+        "[docformatter]\nin-place = true\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(SystemExit) as excinfo:
+        main._main(
+            argv=["docformatter", "--in-place", "-"],
+            standard_out=io.StringIO(),
+            standard_error=io.StringIO(),
+            standard_in=io.StringIO('def f():\n    """   Hello.   """\n'),
+        )
+
+    assert excinfo.value.code == 2
+    assert "--in-place cannot be used with standard input" in capsys.readouterr().err
 
 
 class TestConfigArgument:

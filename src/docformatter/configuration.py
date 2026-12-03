@@ -60,6 +60,7 @@ class Configurater:
     """Dictionary of configuration file arguments."""
 
     configuration_file_lst = [
+        ".docformatter.toml",
         "pyproject.toml",
         "setup.cfg",
         "tox.ini",
@@ -135,7 +136,7 @@ class Configurater:
             return [str(name) for name in names]
         return value.split()
 
-    def do_parse_arguments(self) -> None:
+    def do_parse_arguments(self) -> None:  # noqa: PLR0915
         """Parse configuration file and command line arguments."""
         changes = self.parser.add_mutually_exclusive_group()
         changes.add_argument(
@@ -189,8 +190,10 @@ class Configurater:
             "(default: False)",
         )
 
+        _cli_in_place = False
         if self.args_lst is not None:
             self.args = self.parser.parse_known_args(self.args_lst[1:])[0]
+            _cli_in_place = self.args.in_place
             if not (self.args.in_place or self.args.check):
                 self.parser.set_defaults(
                     in_place=str(self.flargs.get("in-place", False)).lower() == "true",
@@ -357,6 +360,10 @@ class Configurater:
 
         if self.args_lst is not None:
             self.args = self.parser.parse_args(self.args_lst[1:])
+            # Standard in has no file to change, so drop a configured in-place
+            # mode.  An explicit --in-place still errors.
+            if "-" in self.args.files and not _cli_in_place:
+                self.args.in_place = False
 
         self._do_validate_range_arguments()
 
@@ -383,19 +390,9 @@ class Configurater:
     def _do_read_configuration_file(self) -> None:
         """Read docformatter options from a configuration file."""
         argfile = os.path.basename(self.config_file)
-        for f in self.configuration_file_lst:
-            if argfile == f:
-                break
-
-        fullpath, ext = os.path.splitext(self.config_file)
-        filename = os.path.basename(fullpath)
-
-        if ext == ".toml" and filename == "pyproject":
+        if argfile in (".docformatter.toml", "pyproject.toml"):
             self._do_read_toml_configuration()
-
-        if (ext == ".cfg" and filename == "setup") or (
-            ext == ".ini" and filename == "tox"
-        ):
+        elif argfile in ("setup.cfg", "tox.ini"):
             self._do_read_parser_configuration()
 
     def _do_read_toml_configuration(self) -> None:
