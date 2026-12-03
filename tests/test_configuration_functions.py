@@ -122,6 +122,20 @@ def test_do_read_configuration_file(config_file):
 class TestConfigurater:
     """Class for testing configuration functions."""
 
+    @pytest.mark.parametrize("explicit", [False, True])
+    def test_dedicated_toml(self, tmp_path, monkeypatch, explicit):
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / ".docformatter.toml").write_text(
+            "[tool.docformatter]\nwrap-summaries = 43\n"
+        )
+        (tmp_path / "pyproject.toml").write_text(
+            "[tool.docformatter]\nwrap-summaries = 71\n"
+        )
+        options = ["--config", "pyproject.toml"] if explicit else []
+        config = Configurater(["docformatter", *options, "-"])
+        config.do_parse_arguments()
+        assert config.args.wrap_summaries == (71 if explicit else 43)
+
     @pytest.mark.integration
     @pytest.mark.order(0)
     def test_initialize_configurator_with_default(self):
@@ -157,6 +171,7 @@ class TestConfigurater:
         assert uut.args_lst == argb
         assert uut.config_file == "./tests/_data/pyproject.toml"
         assert uut.configuration_file_lst == [
+            ".docformatter.toml",
             "pyproject.toml",
             "setup.cfg",
             "tox.ini",
