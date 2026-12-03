@@ -2,7 +2,7 @@ How to Configure docformatter
 =============================
 
 The command line options for ``docformatter`` can also be stored in a
-configuration file.  Currently only ``pyproject.toml``, ``setup.cfg``, and
+configuration file.  The files ``.docformatter.toml``, ``pyproject.toml``, ``setup.cfg``, and
 ``tox.ini`` are supported.  The configuration file can be passed with a full
 path.  For example:
 
@@ -12,9 +12,9 @@ path.  For example:
 
 If no configuration file is explicitly passed, ``docformatter`` will search
 the current directory for the supported files and use the first one found.
-The order of precedence is ``pyproject.toml``, ``setup.cfg``, then ``tox.ini``.
+The order of precedence is ``.docformatter.toml``, ``pyproject.toml``, ``setup.cfg``, then ``tox.ini``.
 
-In ``pyproject.toml``, add a section ``[tool.docformatter]`` with
+In ``.docformatter.toml`` or ``pyproject.toml``, add a section ``[tool.docformatter]`` with
 options listed using the same name as command line argument.  For example:
 
 .. code-block:: yaml
