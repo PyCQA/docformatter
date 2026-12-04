@@ -1179,3 +1179,18 @@ class TestListOptionsFromConfigFile:
         assert result.returncode == 3, result.stderr
         assert "pkg" in result.stderr
         assert "build" not in result.stderr
+
+
+@pytest.mark.unit
+def test_standard_in_with_byte_order_mark_is_formatted():
+    """Standard in that starts with a byte order mark is formatted and keeps it."""
+    standard_out = io.StringIO()
+
+    main._main(
+        argv=["docformatter", "-"],
+        standard_out=standard_out,
+        standard_error=io.StringIO(),
+        standard_in=io.StringIO('\ufeffdef f():\n    """   Hello.   """\n'),
+    )
+
+    assert standard_out.getvalue() == '\ufeffdef f():\n    """Hello."""\n'
