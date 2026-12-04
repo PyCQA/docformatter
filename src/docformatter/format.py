@@ -740,7 +740,9 @@ class Formatter:
             encoding = self.stdin.encoding or self.encodor.system_encoding
             source = source.decode(encoding)
 
-        formatted_source = self._do_format_code(source)
+        # A byte order mark is not a token, so set it aside while formatting.
+        bom = "\ufeff" if source.startswith("\ufeff") else ""
+        formatted_source = bom + self._do_format_code(source[len(bom) :])
 
         if encoding:
             formatted_source = formatted_source.encode(encoding)
