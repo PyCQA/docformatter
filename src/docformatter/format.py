@@ -34,7 +34,7 @@ import difflib
 import io
 import os
 import tokenize
-from typing import TextIO, Union
+from typing import Any, TextIO, Union
 
 # docformatter Package Imports
 import docformatter.classify as _classify
@@ -735,7 +735,22 @@ class Formatter:
             parser.error("--recursive cannot be used with standard input")
 
         encoding = None
-        source = self.stdin.read()
+        stdout: Any = self.stdout  # its binary buffer takes bytes
+        if isinstance(self.stdin, io.TextIOWrapper) and isinstance(
+            stdout, io.TextIOWrapper
+        ):
+            # Like a file, the source may declare its own encoding.
+            raw_source = self.stdin.buffer.read()
+            try:
+                encoding, _ = tokenize.detect_encoding(io.BytesIO(raw_source).readline)
+            except SyntaxError:
+                encoding = self.stdin.encoding
+            # Keep a byte order mark in the text; it is handled below.
+            encoding = "utf-8" if encoding == "utf-8-sig" else encoding
+            source = raw_source.decode(encoding)
+            stdout = stdout.buffer
+        else:
+            source = self.stdin.read()
         if not isinstance(source, unicode):
             encoding = self.stdin.encoding or self.encodor.system_encoding
             source = source.decode(encoding)
@@ -744,10 +759,9 @@ class Formatter:
         bom = "\ufeff" if source.startswith("\ufeff") else ""
         formatted_source = bom + self._do_format_code(source[len(bom) :])
 
-        if encoding:
-            formatted_source = formatted_source.encode(encoding)
-
-        self.stdout.write(formatted_source)
+        stdout.write(
+            formatted_source.encode(encoding) if encoding else formatted_source
+        )
 
     def do_format_files(self) -> Union[int, None]:
         """Format multiple files.
