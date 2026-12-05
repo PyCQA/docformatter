@@ -66,7 +66,7 @@ help output provides a summary of these options:
       --force-wrap
                             force descriptions to be wrapped even if it may result
                             in a mess (default: False)
-      --tab_width width
+      --tab-width width
                             tabs in indentation are this many characters when
                             wrapping lines (default: 1)
       --blank
