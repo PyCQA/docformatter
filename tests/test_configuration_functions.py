@@ -1194,3 +1194,22 @@ def test_standard_in_with_byte_order_mark_is_formatted():
     )
 
     assert standard_out.getvalue() == '\ufeffdef f():\n    """Hello."""\n'
+
+
+@pytest.mark.unit
+def test_standard_in_is_read_with_its_declared_encoding():
+    """Standard in is decoded and written back with its coding comment."""
+    source = '# -*- coding: latin-1 -*-\ndef f():\n    """   Caf\xe9.   """\n'
+    standard_out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+
+    main._main(
+        argv=["docformatter", "-"],
+        standard_out=standard_out,
+        standard_error=io.StringIO(),
+        standard_in=io.TextIOWrapper(
+            io.BytesIO(source.encode("latin-1")), encoding="utf-8"
+        ),
+    )
+
+    expected = '# -*- coding: latin-1 -*-\ndef f():\n    """Caf\xe9."""\n'
+    assert standard_out.buffer.getvalue() == expected.encode("latin-1")

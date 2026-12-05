@@ -735,7 +735,22 @@ class Formatter:
             parser.error("--recursive cannot be used with standard input")
 
         encoding = None
-        source = self.stdin.read()
+        stdout = self.stdout
+        if isinstance(self.stdin, io.TextIOWrapper) and isinstance(
+            stdout, io.TextIOWrapper
+        ):
+            # Like a file, the source may declare its own encoding.
+            source = self.stdin.buffer.read()
+            try:
+                encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
+            except SyntaxError:
+                encoding = self.stdin.encoding
+            # Keep a byte order mark in the text; it is handled below.
+            encoding = "utf-8" if encoding == "utf-8-sig" else encoding
+            source = source.decode(encoding)
+            stdout = stdout.buffer
+        else:
+            source = self.stdin.read()
         if not isinstance(source, unicode):
             encoding = self.stdin.encoding or self.encodor.system_encoding
             source = source.decode(encoding)
@@ -747,7 +762,7 @@ class Formatter:
         if encoding:
             formatted_source = formatted_source.encode(encoding)
 
-        self.stdout.write(formatted_source)
+        stdout.write(formatted_source)
 
     def do_format_files(self) -> Union[int, None]:
         """Format multiple files.
