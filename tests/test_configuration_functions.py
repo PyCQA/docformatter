@@ -946,6 +946,58 @@ def test_explicit_in_place_with_standard_in_is_an_error(tmp_path, monkeypatch, c
     assert "--in-place cannot be used with standard input" in capsys.readouterr().err
 
 
+@pytest.mark.unit
+def test_configured_recursive_formats_standard_in(tmp_path, monkeypatch):
+    """Standard in is formatted when only the config file sets recursive."""
+    (tmp_path / "setup.cfg").write_text(
+        "[docformatter]\nrecursive = true\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+    standard_out = io.StringIO()
+
+    result = main._main(
+        argv=["docformatter", "-"],
+        standard_out=standard_out,
+        standard_error=io.StringIO(),
+        standard_in=io.StringIO('def f():\n    """   Hello.   """\n'),
+    )
+
+    assert result is None
+    assert standard_out.getvalue() == 'def f():\n    """Hello."""\n'
+
+
+@pytest.mark.unit
+def test_explicit_recursive_with_standard_in_is_an_error(tmp_path, monkeypatch, capsys):
+    """An explicit --recursive with standard in is still an error."""
+    (tmp_path / "setup.cfg").write_text(
+        "[docformatter]\nrecursive = true\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(SystemExit) as excinfo:
+        main._main(
+            argv=["docformatter", "--recursive", "-"],
+            standard_out=io.StringIO(),
+            standard_error=io.StringIO(),
+            standard_in=io.StringIO('def f():\n    """   Hello.   """\n'),
+        )
+
+    assert excinfo.value.code == 2
+    assert "--recursive cannot be used with standard input" in capsys.readouterr().err
+
+
+@pytest.mark.unit
+def test_configured_recursive_is_kept_for_files(tmp_path):
+    """A recursive mode set in the config file still applies to file arguments."""
+    config_file = tmp_path / "setup.cfg"
+    config_file.write_text("[docformatter]\nrecursive = true\n", encoding="utf-8")
+
+    config = Configurater(["docformatter", "--config", str(config_file), "src"])
+    config.do_parse_arguments()
+
+    assert config.args.recursive
+
+
 class TestConfigArgument:
     """Class for testing the two --config spellings accepted by argparse."""
 
