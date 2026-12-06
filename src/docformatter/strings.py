@@ -443,6 +443,20 @@ def do_split_summary(lines) -> List[str]:
     # in a multiline docstring.  Thus, insert a newline and then the remaining text to
     # the list of lines.
     if rest_text:
+        first_content = next(
+            (index for index in range(1, len(lines)) if lines[index].strip()),
+            None,
+        )
+        if first_content is not None and _patterns.is_sphinx_field_list(
+            lines[first_content].lstrip()
+        ):
+            # The field marker is not a continuation of the moved sentence.
+            # Match its indentation so rebasing the description cannot shift it.
+            field = lines[first_content]
+            leading = field[: len(field) - len(field.lstrip())]
+            lines[1:first_content] = ["", leading + rest_text, ""]
+            return lines
+
         _pos = 1 if len(lines) >= 3 else 0  # noqa: PLR2004
         _leading_spaces = " " * (len(lines[_pos]) - len(lines[_pos].lstrip()))
         _internal_spaces = " " * (_pos)
