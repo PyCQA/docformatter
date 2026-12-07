@@ -1194,7 +1194,11 @@ class Formatter:
                 initial_indent=indentation,
                 subsequent_indent=indentation,
             ).strip()
-            if self.args.close_quotes_on_newline and "\n" in summary_wrapped:
+            # A backslash that ends the summary would escape the closing quotes.
+            continues_line = (len(contents) - len(contents.rstrip("\\"))) % 2 == 1
+            if continues_line or (
+                self.args.close_quotes_on_newline and "\n" in summary_wrapped
+            ):
                 summary_wrapped = (
                     f"{summary_wrapped[:-3]}\n{indentation}{summary_wrapped[-3:]}"
                 )

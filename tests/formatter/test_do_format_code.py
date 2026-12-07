@@ -153,6 +153,7 @@ with open("tests/_data/string_files/do_format_code.toml", "rb") as f:
         ("issue_343_return_raw_string", NO_ARGS),
         ("issue_343_call_argument", NO_ARGS),
         ("issue_315", NO_ARGS),
+        ("summary_ending_in_backslash", NO_ARGS),
     ],
 )
 def test_do_format_code(test_key, test_args, args):

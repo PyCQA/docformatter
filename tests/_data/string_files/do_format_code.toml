@@ -1366,3 +1366,12 @@ expected='''def length_hint(obj, default=0):
     If the object supports len(), the result will be exact.
     """
 '''
+[summary_ending_in_backslash]
+source='''def foo():
+    """Text \
+    """
+'''
+expected='''def foo():
+    """Text \
+    """
+'''
