@@ -183,7 +183,6 @@ class Configurater:
             "-r",
             "--recursive",
             action="store_true",
-            default=str(self.flargs.get("recursive", "false")).lower() == "true",
             help="drill down directories recursively",
         )
         self.parser.add_argument(
@@ -211,14 +210,19 @@ class Configurater:
         )
 
         _cli_in_place = False
+        _cli_recursive = False
         if self.args_lst is not None:
             self.args = self.parser.parse_known_args(self.args_lst[1:])[0]
             _cli_in_place = self.args.in_place
+            _cli_recursive = self.args.recursive
             if not (self.args.in_place or self.args.check):
                 self.parser.set_defaults(
                     in_place=str(self.flargs.get("in-place", False)).lower() == "true",
                     check=str(self.flargs.get("check", False)).lower() == "true",
                 )
+        self.parser.set_defaults(
+            recursive=str(self.flargs.get("recursive", "false")).lower() == "true"
+        )
 
         # Default black line length is 88, so use this when not specified
         # otherwise use PEP-8 defaults
@@ -380,10 +384,14 @@ class Configurater:
 
         if self.args_lst is not None:
             self.args = self.parser.parse_args(self.args_lst[1:])
-            # Standard in has no file to change, so drop a configured in-place
-            # mode.  An explicit --in-place still errors.
-            if "-" in self.args.files and not _cli_in_place:
-                self.args.in_place = False
+            # Standard in has no file to change and no directory to walk, so
+            # drop a configured in-place or recursive mode.  An explicit
+            # --in-place or --recursive still errors.
+            if "-" in self.args.files:
+                if not _cli_in_place:
+                    self.args.in_place = False
+                if not _cli_recursive:
+                    self.args.recursive = False
 
         self._do_validate_range_arguments()
 
