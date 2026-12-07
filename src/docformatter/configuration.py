@@ -136,6 +136,26 @@ class Configurater:
             return [str(name) for name in names]
         return value.split()
 
+    def _do_get_int_pair_option(self, option: str) -> Union[List[int], None]:
+        """Return a two integer option from the configuration file as a list.
+
+        INI files, and string values in TOML files, give a str such as ``10 20`` or
+        ``10, 20``.  argparse does not convert a list default, so read the value into
+        exactly two integers here.
+        """
+        value = self._do_get_list_option(option)
+        if value is None:
+            return None
+
+        text = " ".join(str(item) for item in value).replace(",", " ")
+        try:
+            numbers = [int(item) for item in text.split()]
+        except ValueError:
+            numbers = []
+        if len(numbers) != 2:  # noqa: PLR2004
+            self.parser.error(f"{option} in {self.config_file} must be two integers")
+        return numbers
+
     def do_parse_arguments(self) -> None:  # noqa: PLR0915
         """Parse configuration file and command line arguments."""
         changes = self.parser.add_mutually_exclusive_group()
@@ -319,7 +339,7 @@ class Configurater:
             "--range",
             metavar="line",
             dest="line_range",
-            default=self.flargs.get("range", None),
+            default=self._do_get_int_pair_option("range"),
             type=int,
             nargs=2,
             help="apply docformatter to docstrings between these "
@@ -329,7 +349,7 @@ class Configurater:
             "--docstring-length",
             metavar="length",
             dest="length_range",
-            default=self.flargs.get("docstring-length", None),
+            default=self._do_get_int_pair_option("docstring-length"),
             type=int,
             nargs=2,
             help="apply docformatter to docstrings of given length range "
