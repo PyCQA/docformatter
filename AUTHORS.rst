@@ -26,6 +26,7 @@ Additional contributions by (sorted by name)
 - Asher Foa <asher@toolchain.com>
 - Benjamin Schubert <contact@benschubert.me>
 - Björn Holtvogt <bjoern.holtvogt@gmail.com>
+- Bob <justaemailbob@gmail.com>
 - Casey Korver <84342833+korverdev@users.noreply.github.com>
 - Chandan Kumar <99543778+RavSinghChandan@users.noreply.github.com>
 - Daniel Goldman <danielgoldman4@gmail.com>
