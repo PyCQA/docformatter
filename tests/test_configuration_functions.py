@@ -1216,6 +1216,74 @@ class TestListOptionsFromConfigFile:
         assert uut.args.exclude == expected
         assert uut.args.non_cap == expected
 
+    @pytest.mark.unit
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    @pytest.mark.parametrize(
+        "value",
+        ["10 20", "10, 20", "[10, 20]"],
+        ids=["spaced", "comma", "bracketed"],
+    )
+    def test_ini_int_pair_options_are_ints(self, tmp_path, filename, value):
+        """Read range and docstring-length from an INI file as two ints."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            f"[docformatter]\nrange = {value}\ndocstring-length = {value}\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["/path/to/docformatter", "--config", str(config_file), ""])
+        uut.do_parse_arguments()
+
+        assert uut.args.line_range == [10, 20]
+        assert uut.args.length_range == [10, 20]
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("value", ["[10, 20]", '"10 20"'], ids=["array", "string"])
+    def test_toml_int_pair_options_are_ints(self, tmp_path, value):
+        """Read range and docstring-length from pyproject.toml as two ints."""
+        config_file = _write_pyproject(
+            tmp_path, f"range = {value}\ndocstring-length = {value}\n"
+        )
+
+        uut = Configurater(["/path/to/docformatter", "--config", config_file, ""])
+        uut.do_parse_arguments()
+
+        assert uut.args.line_range == [10, 20]
+        assert uut.args.length_range == [10, 20]
+
+    @pytest.mark.unit
+    def test_ini_int_pair_option_needs_two_values(self, tmp_path, capsys):
+        """Report a clean error when range holds a single value."""
+        config_file = tmp_path / "setup.cfg"
+        config_file.write_text("[docformatter]\nrange = 5\n", encoding="utf-8")
+
+        uut = Configurater(["/path/to/docformatter", "--config", str(config_file), ""])
+        with pytest.raises(SystemExit):
+            uut.do_parse_arguments()
+
+        assert "must be two integers" in capsys.readouterr().err
+
+    @pytest.mark.unit
+    def test_cli_int_pair_overrides_config(self, tmp_path):
+        """Let the command line range win over the configuration file."""
+        config_file = tmp_path / "setup.cfg"
+        config_file.write_text("[docformatter]\nrange = 10 20\n", encoding="utf-8")
+
+        uut = Configurater(
+            [
+                "/path/to/docformatter",
+                "--config",
+                str(config_file),
+                "--range",
+                "1",
+                "3",
+                "",
+            ]
+        )
+        uut.do_parse_arguments()
+
+        assert uut.args.line_range == [1, 3]
+
     @pytest.mark.system
     def test_ini_exclude_skips_only_the_named_directory(self, tmp_path):
         """Check every file except those under the excluded directory."""
@@ -1246,3 +1314,22 @@ def test_standard_in_with_byte_order_mark_is_formatted():
     )
 
     assert standard_out.getvalue() == '\ufeffdef f():\n    """Hello."""\n'
+
+
+@pytest.mark.unit
+def test_standard_in_is_read_with_its_declared_encoding():
+    """Standard in is decoded and written back with its coding comment."""
+    source = '# -*- coding: latin-1 -*-\ndef f():\n    """   Caf\xe9.   """\n'
+    standard_out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+
+    main._main(
+        argv=["docformatter", "-"],
+        standard_out=standard_out,
+        standard_error=io.StringIO(),
+        standard_in=io.TextIOWrapper(
+            io.BytesIO(source.encode("latin-1")), encoding="utf-8"
+        ),
+    )
+
+    expected = '# -*- coding: latin-1 -*-\ndef f():\n    """Caf\xe9."""\n'
+    assert standard_out.buffer.getvalue() == expected.encode("latin-1")
