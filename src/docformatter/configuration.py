@@ -156,6 +156,18 @@ class Configurater:
             self.parser.error(f"{option} in {self.config_file} must be two integers")
         return numbers
 
+    def _do_get_int_option(self, option: str, default: int) -> int:
+        """Return an integer option from the configuration file.
+
+        INI files give a str such as ``79``.  argparse does not convert a default, so
+        report a value that is not an integer here instead of raising.
+        """
+        value = self.flargs.get(option, default)
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            self.parser.error(f"{option} in {self.config_file} must be an integer")
+
     def do_parse_arguments(self) -> None:  # noqa: PLR0915
         """Parse configuration file and command line arguments."""
         changes = self.parser.add_mutually_exclusive_group()
@@ -257,7 +269,7 @@ class Configurater:
         )
         self.parser.add_argument(
             "--wrap-summaries",
-            default=int(self.flargs.get("wrap-summaries", _default_wrap_summaries)),
+            default=self._do_get_int_option("wrap-summaries", _default_wrap_summaries),
             type=int,
             metavar="length",
             help="wrap long summary lines at this length; "
@@ -266,8 +278,8 @@ class Configurater:
         )
         self.parser.add_argument(
             "--wrap-descriptions",
-            default=int(
-                self.flargs.get("wrap-descriptions", _default_wrap_descriptions)
+            default=self._do_get_int_option(
+                "wrap-descriptions", _default_wrap_descriptions
             ),
             type=int,
             metavar="length",
@@ -287,7 +299,7 @@ class Configurater:
             type=int,
             dest="tab_width",
             metavar="width",
-            default=int(self.flargs.get("tab-width", 1)),
+            default=self._do_get_int_option("tab-width", 1),
             help="tabs in indentation are this many characters when "
             "wrapping lines (default: 1)",
         )

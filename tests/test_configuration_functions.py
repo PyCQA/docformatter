@@ -1284,6 +1284,32 @@ class TestListOptionsFromConfigFile:
 
         assert uut.args.line_range == [1, 3]
 
+    @pytest.mark.unit
+    @pytest.mark.parametrize(
+        "option",
+        ["wrap-summaries", "wrap-descriptions", "tab-width"],
+    )
+    @pytest.mark.parametrize(
+        "value",
+        ["79  # width", "", "x"],
+        ids=["comment", "empty", "word"],
+    )
+    def test_ini_int_option_must_be_an_integer(self, tmp_path, capsys, option, value):
+        """Report a clean error when an integer option is not an integer."""
+        config_file = tmp_path / "setup.cfg"
+        config_file.write_text(
+            f"[docformatter]\n{option} = {value}\n", encoding="utf-8"
+        )
+
+        uut = Configurater(["/path/to/docformatter", "--config", str(config_file), ""])
+        with pytest.raises(SystemExit) as exc:
+            uut.do_parse_arguments()
+
+        assert exc.value.code == 2
+        assert (
+            f"{option} in {config_file} must be an integer" in capsys.readouterr().err
+        )
+
     @pytest.mark.system
     def test_ini_exclude_skips_only_the_named_directory(self, tmp_path):
         """Check every file except those under the excluded directory."""
