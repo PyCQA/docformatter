@@ -420,3 +420,20 @@ def test_do_split_summary_and_description(test_key):
     assert result == expected, (
         f"\nFailed {test_key}:\nExpected {expected}" f"\nGot {result}"
     )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "summary",
+    [
+        "Method of Smith et al. for sorting.",
+        "Sorted vs. unsorted input.",
+        "Compare, cf. the docs.",
+        "Returns approx. 5 items.",
+        "Compute x, viz. the sum.",
+        "Wake the user at 8 a.m. sharp.",
+    ],
+)
+def test_do_split_summary_abbreviation_is_not_sentence_end(summary):
+    """A common abbreviation's period doesn't end the summary."""
+    assert do_split_summary([summary, ""]) == [summary, ""]
