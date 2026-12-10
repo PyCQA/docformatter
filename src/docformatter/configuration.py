@@ -276,6 +276,16 @@ class Configurater:
             "option)",
         )
         self.parser.add_argument(
+            "--preserve-description-line-breaks",
+            action="store_true",
+            default=str(
+                self.flargs.get("preserve-description-line-breaks", "false")
+            ).lower()
+            == "true",
+            help="wrap plain description lines individually, "
+            "keeping existing line breaks",
+        )
+        self.parser.add_argument(
             "--force-wrap",
             action="store_true",
             default=str(self.flargs.get("force-wrap", "false")).lower() == "true",

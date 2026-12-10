@@ -42,7 +42,8 @@ def _help():
 usage: docformatter [-h] [-i | -c] [-d] [-r] [-e [EXCLUDE ...]]
                     [-n [NON-CAP ...]] [-s [style]] [--rest-section-adorns REGEX]
                     [--black] [--wrap-summaries length]
-                    [--wrap-descriptions length] [--force-wrap]
+                    [--wrap-descriptions length]
+                    [--preserve-description-line-breaks] [--force-wrap]
                     [--tab-width width] [--blank] [--pre-summary-newline]
                     [--pre-summary-space] [--make-summary-multi-line]
                     [--close-quotes-on-newline] [--preserve-module-docstrings]
@@ -80,6 +81,9 @@ options:
   --wrap-descriptions length
                         wrap descriptions at this length; set to 0 to disable
                         wrapping (default: 72, 88 with --black option)
+  --preserve-description-line-breaks
+                        wrap plain description lines individually, keeping
+                        existing line breaks (default: False)
   --force-wrap          force descriptions to be wrapped even if it may result
                         in a mess (default: False)
   --tab-width width     tabs in indentation are this many characters when
