@@ -11,6 +11,7 @@ Additional contributions by (sorted by name)
 - 0z5a <dinadegttyarenko6@gmail.com>
 - ANSHUL SINGH <72524975+ekanshul@users.noreply.github.com>
 - Adam Dangoor <adamdangoor@gmail.com>
+- Afshaar Ahmed <72347540+afshaarahmed@users.noreply.github.com>
 - Alec Merdler <alecmerdler@gmail.com>
 - Alexander Biggs <akbiggs@users.noreply.github.com>
 - Alexander Kapshuna <kapsh@kap.sh>
