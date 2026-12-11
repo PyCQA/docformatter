@@ -47,6 +47,7 @@ Additional contributions by (sorted by name)
 - Lisha Li <65045844+lli-fincad@users.noreply.github.com>
 - M001N <mail@dataflowsolutions.sk>
 - Manuel Kaufmann <humitos@gmail.com>
+- MinYi Xie <risky9763@gmail.com>
 - Oliver Sieweke <oliver.sieweke@protonmail.com>
 - Paul Angerer <48882462+dabauxi@users.noreply.github.com>
 - Paul Angerer <48882462+etimoz@users.noreply.github.com>
