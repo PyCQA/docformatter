@@ -998,7 +998,16 @@ class Formatter:
                     f"after/{filename}",
                     lineterm="",
                 )
-                self.stdout.write("\n".join(list(diff) + [""]))
+                diff_text = "\n".join(list(diff) + [""])
+                # The diff is only for display, so escape characters the output
+                # encoding cannot represent (e.g. an emoji on a Windows code page)
+                # instead of failing with UnicodeEncodeError.
+                encoding = getattr(self.stdout, "encoding", None)
+                if encoding:
+                    diff_text = diff_text.encode(
+                        encoding, errors="backslashreplace"
+                    ).decode(encoding)
+                self.stdout.write(diff_text)
 
         return ret
 
