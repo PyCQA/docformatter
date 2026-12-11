@@ -444,7 +444,11 @@ def do_split_summary(lines) -> List[str]:
     # the list of lines.
     if rest_text:
         _pos = 1 if len(lines) >= 3 else 0  # noqa: PLR2004
-        _leading_spaces = " " * (len(lines[_pos]) - len(lines[_pos].lstrip()))
+        # An empty line has no indentation to copy, so use the next line with text.
+        _indented = lines[_pos] or next(
+            (line for line in lines[_pos + 1 :] if line.strip()), ""
+        )
+        _leading_spaces = " " * (len(_indented) - len(_indented.lstrip()))
         _internal_spaces = " " * (_pos)
         lines.insert(1, "")
         if _pos and not lines[_pos + 1].strip() and lines[_pos + 2].strip():
@@ -492,6 +496,14 @@ def do_split_summary_and_description(contents):
             index + 1 < len(split_lines)
             and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
         ):
+            if index > 1 and not split_lines[index].strip():
+                # The summary spans several lines, so a sentence may end after the
+                # first one.  Split it as if it were on one line, which is how the
+                # next run would see it.
+                _summary = " ".join(line.strip() for line in split_lines[:index])
+                _lines = do_split_summary([_summary, *split_lines[index:]])
+                if _lines[0] != _summary:
+                    return do_split_summary_and_description("\n".join(_lines))
             return (
                 "\n".join(split_lines[:index]).strip(),
                 "\n".join(split_lines[index:]).rstrip(),
