@@ -3,12 +3,12 @@ How to Configure docformatter
 
 The command line options for ``docformatter`` can also be stored in a
 configuration file.  The files ``.docformatter.toml``, ``pyproject.toml``, ``setup.cfg``, and
-``tox.ini`` are supported.  The configuration file can be passed with a full
-path.  For example:
+``tox.ini`` are supported.  Pass the configuration path to ``--config`` and give the Python file to format
+as a separate argument. For example:
 
 .. code-block:: console
 
-      $ docformatter --config ~/.secret/path/to/pyproject.toml
+      $ docformatter --config path/to/pyproject.toml example.py
 
 If no configuration file is explicitly passed, ``docformatter`` will search
 the current directory for the supported files and use the first one found.
@@ -48,7 +48,7 @@ And you invoke docformatter as follows:
 
 .. code-block:: console
 
-      $ docformatter --config ~/.secret/path/to/pyproject.toml --wrap-summaries 68
+      $ docformatter --config path/to/pyproject.toml --wrap-summaries 68 example.py
 
 Summaries will be wrapped at 68, not 82.
 
