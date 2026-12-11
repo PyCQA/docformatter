@@ -11,6 +11,7 @@ Additional contributions by (sorted by name)
 - 0z5a <dinadegttyarenko6@gmail.com>
 - ANSHUL SINGH <72524975+ekanshul@users.noreply.github.com>
 - Adam Dangoor <adamdangoor@gmail.com>
+- Afshaar Ahmed <72347540+afshaarahmed@users.noreply.github.com>
 - Alec Merdler <alecmerdler@gmail.com>
 - Alexander Biggs <akbiggs@users.noreply.github.com>
 - Alexander Kapshuna <kapsh@kap.sh>
@@ -47,6 +48,7 @@ Additional contributions by (sorted by name)
 - Lisha Li <65045844+lli-fincad@users.noreply.github.com>
 - M001N <mail@dataflowsolutions.sk>
 - Manuel Kaufmann <humitos@gmail.com>
+- MinYi Xie <risky9763@gmail.com>
 - Oliver Sieweke <oliver.sieweke@protonmail.com>
 - Paul Angerer <48882462+dabauxi@users.noreply.github.com>
 - Paul Angerer <48882462+etimoz@users.noreply.github.com>

@@ -1366,3 +1366,42 @@ expected='''def length_hint(obj, default=0):
     If the object supports len(), the result will be exact.
     """
 '''
+[summary_sentence_ends_on_second_line]
+source='''def get_docstring(node, clean=True):
+    """
+    Return the docstring for the given node or None if no docstring can
+    be found.  If the node provided does not have docstrings a TypeError
+    will be raised.
+
+    If *clean* is `True`, all tabs are expanded to spaces.
+    """
+'''
+expected='''def get_docstring(node, clean=True):
+    """Return the docstring for the given node or None if no docstring can be
+    found.
+
+    If the node provided does not have docstrings a TypeError will be
+    raised.
+
+    If *clean* is `True`, all tabs are expanded to spaces.
+    """
+'''
+[summary_split_keeps_indentation_before_doctest]
+source='''class Counter:
+    def most_common(self, n=None):
+        """List the most common elements.  If n is None, list all of them.
+
+        >>> Counter('abracadabra').most_common(3)
+        [('a', 5), ('b', 2), ('r', 2)]
+        """
+'''
+expected='''class Counter:
+    def most_common(self, n=None):
+        """List the most common elements.
+
+        If n is None, list all of them.
+
+        >>> Counter('abracadabra').most_common(3)
+        [('a', 5), ('b', 2), ('r', 2)]
+        """
+'''

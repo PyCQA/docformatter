@@ -75,6 +75,45 @@ class TestMain:
         )
 
     @pytest.mark.system
+    @pytest.mark.parametrize(
+        "contents",
+        [
+            '''\
+    def foo():
+        """
+        Hello world \U0001f680
+        """
+'''
+        ],
+    )
+    def test_diff_with_unencodable_character(self, temporary_file, contents):
+        """Should escape characters the output encoding can't represent.
+
+        On Windows the output encoding is often a legacy code page such as
+        cp1252 or cp950, which can't encode an emoji.
+        """
+        raw = io.BytesIO()
+        output_file = io.TextIOWrapper(raw, encoding="cp1252", newline="")
+        main._main(
+            argv=["my_fake_program", temporary_file],
+            standard_out=output_file,
+            standard_error=None,
+            standard_in=None,
+        )
+        output_file.flush()
+
+        assert '''\
+@@ -1,4 +1,2 @@
+     def foo():
+-        """
+-        Hello world \\U0001f680
+-        """
++        """Hello world \\U0001f680"""
+''' == "\n".join(
+            raw.getvalue().decode("cp1252").split("\n")[2:]
+        )
+
+    @pytest.mark.system
     def test_diff_with_nonexistent_file(self):
         """Should return error message when file doesn't exist."""
         output_file = io.StringIO()
