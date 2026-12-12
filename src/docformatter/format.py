@@ -1104,6 +1104,9 @@ class Formatter:
                 strict=self.args.non_strict,
                 rest_sections=self.args.rest_section_adorns,
                 style=self.args.style,
+                preserve_line_breaks=getattr(
+                    self.args, "preserve_description_line_breaks", False
+                ),
             ).lstrip()
             pre_summary = "\n" + indentation if self.args.pre_summary_newline else ""
             post_description = "\n" if self.args.post_description_blank else ""
@@ -1256,6 +1259,9 @@ class Formatter:
             strict=self.args.non_strict,
             rest_sections=self.args.rest_section_adorns,
             style=self.args.style,
+            preserve_line_breaks=getattr(
+                self.args, "preserve_description_line_breaks", False
+            ),
         )
         post_description = "\n" if self.args.post_description_blank else ""
         return f'''\
