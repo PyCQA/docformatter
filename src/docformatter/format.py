@@ -99,8 +99,9 @@ def _do_remove_preceding_blank_lines(
     # We need to go in reverse order to prevent the token list indices from
     # getting out of whack.  For example, if _indices_to_remove = [5, 21] and we
     # removed index 5 first, then old index 22 would become the new index 21 and
-    # the next iteration of the loop would remove the wrong token.
-    _indices_to_remove.sort(reverse=True)
+    # the next iteration of the loop would remove the wrong token.  Two docstrings
+    # can look back over the same blank line, so remove each index only once.
+    _indices_to_remove = sorted(set(_indices_to_remove), reverse=True)
 
     # Loop through the token indices in reverse order and remove them from the token
     # line.
