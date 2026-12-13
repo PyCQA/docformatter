@@ -74,6 +74,7 @@ Additional contributions by (sorted by name)
 - joo00der <15151999611@163.com>
 - kelly <kelly@eclipse.id.au>
 - koshiro <163620373+k0shir0@users.noreply.github.com>
+- mdemrc <143207001+mdemrc@users.noreply.github.com>
 - serhiy-yevtushenko <syevtushenko@gmail.com>
 - 神秘的man <2755488504@qq.com>
 - 점[dot] <jum.apzn@gmail.com>
