@@ -998,7 +998,16 @@ class Formatter:
                     f"after/{filename}",
                     lineterm="",
                 )
-                self.stdout.write("\n".join(list(diff) + [""]))
+                diff_text = "\n".join(list(diff) + [""])
+                # The diff is only for display, so escape characters the output
+                # encoding cannot represent (e.g. an emoji on a Windows code page)
+                # instead of failing with UnicodeEncodeError.
+                encoding = getattr(self.stdout, "encoding", None)
+                if encoding:
+                    diff_text = diff_text.encode(
+                        encoding, errors="backslashreplace"
+                    ).decode(encoding)
+                self.stdout.write(diff_text)
 
         return ret
 
@@ -1095,6 +1104,9 @@ class Formatter:
                 strict=self.args.non_strict,
                 rest_sections=self.args.rest_section_adorns,
                 style=self.args.style,
+                preserve_line_breaks=getattr(
+                    self.args, "preserve_description_line_breaks", False
+                ),
             ).lstrip()
             pre_summary = "\n" + indentation if self.args.pre_summary_newline else ""
             post_description = "\n" if self.args.post_description_blank else ""
@@ -1251,6 +1263,9 @@ class Formatter:
             strict=self.args.non_strict,
             rest_sections=self.args.rest_section_adorns,
             style=self.args.style,
+            preserve_line_breaks=getattr(
+                self.args, "preserve_description_line_breaks", False
+            ),
         )
         post_description = "\n" if self.args.post_description_blank else ""
         return f'''\
