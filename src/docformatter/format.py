@@ -229,6 +229,8 @@ def _do_update_token_indices(
         is_multiline = _is_multiline_parameter(tokens, i - 1)
         is_same_line = tokens[i].line == tokens[i - 1].line
         is_same_position = tokens[i].start[0] == _prev_end_row
+        # The rows from the previous token to this one, before either was shifted.
+        _row_gap = tokens[i].start[0] - _prev_end_row
         _prev_end_row = tokens[i].end[0]
         # A backslash continuation between tokens joins two physical lines without
         # an NL token.  A multiline string can start on the previous token's row
@@ -270,6 +272,11 @@ def _do_update_token_indices(
                 tokens[i - 1],
                 _num_rows,
             )
+            # A continuation can go on over lines that hold only a backslash, so
+            # keep every row of it instead of joining the two tokens' lines.
+            if is_backslash_continuation and _row_gap > 1:
+                _start_idx = (_start_idx[0] + _row_gap - 1, _start_idx[1])
+                _end_idx = (_end_idx[0] + _row_gap - 1, _end_idx[1])
 
             tokens[i] = tokens[i]._replace(start=_start_idx)
             tokens[i] = tokens[i]._replace(end=_end_idx)
