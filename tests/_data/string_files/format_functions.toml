@@ -348,6 +348,29 @@ expected = [
     "",
 ]
 
+[do_remove_preceding_blank_lines_shared_blank_line]
+source = '''class A:
+
+    """a"""
+    """b"""
+    """c"""
+'''
+expected = [
+    "class",
+    "A",
+    ":",
+    "\n",
+    "    ",
+    '"""a"""',
+    "\n",
+    '"""b"""',
+    "\n",
+    '"""c"""',
+    "\n",
+    "",
+    "",
+]
+
 [get_unmatched_start_end_indices]
 prev_token = [5, "    ", [2, 0], [2, 4], '''    """This is a docstring.\n''']
 token = [
