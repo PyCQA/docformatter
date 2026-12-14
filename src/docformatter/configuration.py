@@ -105,7 +105,9 @@ class Configurater:
             if _arg == "--":
                 break
             if _arg == "--config":
-                # IndexError keeps the existing report for a missing value.
+                if _index + 1 == len(options):
+                    # Leave the missing path for argparse to report.
+                    return ""
                 config_file = str(options[_index + 1])
             elif _arg.startswith("--config="):
                 config_file = _arg[len("--config=") :]

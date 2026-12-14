@@ -1069,6 +1069,16 @@ class TestConfigArgument:
         assert not uut.args.post_description_blank
 
     @pytest.mark.unit
+    def test_missing_config_path(self, capsys):
+        """Report a trailing --config as a command line error."""
+        with pytest.raises(SystemExit) as excinfo:
+            uut = Configurater(["docformatter", "example.py", "--config"])
+            uut.do_parse_arguments()
+
+        assert excinfo.value.code == 2
+        assert "argument --config: expected one argument" in capsys.readouterr().err
+
+    @pytest.mark.unit
     def test_mixed_repeated_config_uses_the_last_value(self, tmp_path):
         """Load the same file argparse reports when --config is repeated."""
         first = tmp_path / "first" / "pyproject.toml"
