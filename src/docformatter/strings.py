@@ -366,6 +366,11 @@ def do_split_description(
     return _lines
 
 
+def _ends_with_ellipsis(text: str) -> bool:
+    """Return True if text ends with an ellipsis rather than a sentence period."""
+    return text.endswith(("...", "…"))
+
+
 def do_split_first_sentence(text):
     """Split text into first sentence and the rest.
 
@@ -389,8 +394,8 @@ def do_split_first_sentence(text):
 
         sentence += previous_delimiter + word
 
-        if sentence.endswith(ABBREVIATIONS):
-            # Ignore false end of sentence.
+        if sentence.endswith(ABBREVIATIONS) or _ends_with_ellipsis(sentence):
+            # Ignore false end of sentence (abbreviations and ellipses).
             pass
         elif sentence.endswith((".", "?", "!")):
             break
@@ -428,6 +433,7 @@ def do_split_summary(lines) -> List[str]:
 
         if (
             token.endswith(".")
+            and not _ends_with_ellipsis(token)
             and not _in_inline_literal
             and not any(_so_far.strip().endswith(abbr) for abbr in ABBREVIATIONS)
         ):
@@ -478,6 +484,7 @@ def _ends_summary_before_new_sentence(lines) -> bool:
         len(lines) > 2  # noqa: PLR2004
         and any(not line.strip() for line in lines[2:])
         and lines[0].endswith(".")
+        and not _ends_with_ellipsis(lines[0])
         and not lines[0].endswith(ABBREVIATIONS)
         and lines[0].count("``") % 2 == 0
         and lines[1].lstrip()[:1].isupper()
