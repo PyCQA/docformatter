@@ -125,3 +125,11 @@ expected = "Part 4\n......"
 [is_not_rest_section_header_unknown_adornments]
 instring = "??????\nPart 5\n??????\na part with unknown adornments"
 expected = "None"
+
+[is_not_rest_section_header_prose_starred_args]
+instring = "collected through the starred\n*args parameter and forwarded"
+expected = "None"
+
+[is_not_rest_section_header_prose_ellipsis]
+instring = "the sentence goes on until the\n... ellipsis starts the next line"
+expected = "None"
