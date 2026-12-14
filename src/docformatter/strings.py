@@ -74,6 +74,7 @@ def description_to_list(
         return textwrap.wrap(
             textwrap.dedent(description).lstrip("\n"),
             width=wrap_length,
+            break_on_hyphens=False,
             initial_indent=indentation,
             subsequent_indent=indentation,
         )
@@ -84,6 +85,7 @@ def description_to_list(
         _wrapped_line = textwrap.wrap(
             textwrap.dedent(_line),
             width=wrap_length,
+            break_on_hyphens=False,
             initial_indent=indentation,
             subsequent_indent=indentation,
         )
