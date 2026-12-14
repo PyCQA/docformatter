@@ -68,8 +68,11 @@ def description_to_list(
     """
     # This is a description containing only one paragraph.
     if len(re.findall(r"\n\n", description)) <= 0:
+        # textwrap.wrap turns a leading newline into a leading space on the
+        # first wrapped line. Drop those newlines; they are only separators
+        # left after a prior URL or field segment.
         return textwrap.wrap(
-            textwrap.dedent(description),
+            textwrap.dedent(description).lstrip("\n"),
             width=wrap_length,
             initial_indent=indentation,
             subsequent_indent=indentation,
