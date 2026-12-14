@@ -20,6 +20,7 @@ Additional contributions by (sorted by name)
 - Andrew Howe <howeaj@users.noreply.github.com>
 - Andrii Makarenko <123010023+andymkr@users.noreply.github.com>
 - Andy Hayden <andyhayden1@gmail.com>
+- Andy Zhang <andypandy0527@berkeley.edu>
 - Anthony Sottile <asottile@umich.edu>
 - Antoine Dechaume <AntoineD@users.noreply.github.com>
 - Anubhav Lal <67056859+anubhavlal07@users.noreply.github.com>
