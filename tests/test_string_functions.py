@@ -420,3 +420,34 @@ def test_do_split_summary_and_description(test_key):
     assert result == expected, (
         f"\nFailed {test_key}:\nExpected {expected}" f"\nGot {result}"
     )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "summary",
+    [
+        "Method of Smith et al. for sorting.",
+        "Sorted vs. unsorted input.",
+        "Compare, cf. the docs.",
+        "Returns approx. 5 items.",
+        "Compute x, viz. the sum.",
+        "Wake the user at 8 a.m. sharp.",
+    ],
+)
+def test_do_split_summary_abbreviation_is_not_sentence_end(summary):
+    """A common abbreviation's period doesn't end the summary."""
+    assert do_split_summary([summary, ""]) == [summary, ""]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "summary",
+    [
+        "Render the graph with Graphviz. Requires dot on PATH.",
+        "List the virtualenvs. Include only active environments.",
+    ],
+)
+def test_do_split_summary_word_ending_like_abbreviation_is_sentence_end(summary):
+    """A word that merely ends like an abbreviation still ends the sentence."""
+    first, rest = summary.split(". ", 1)
+    assert do_split_summary([summary, ""]) == [first + ".", rest, ""]
