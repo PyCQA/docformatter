@@ -81,8 +81,11 @@ def description_to_list(
     # This is a description containing multiple paragraphs.
     _wrapped_lines = []
     for _line in description.split("\n\n"):
+        # Splitting on blank lines can leave a newline at the start of a
+        # paragraph that followed several of them; textwrap.wrap would turn
+        # it into a leading space.
         _wrapped_line = textwrap.wrap(
-            textwrap.dedent(_line),
+            textwrap.dedent(_line).lstrip("\n"),
             width=wrap_length,
             initial_indent=indentation,
             subsequent_indent=indentation,
