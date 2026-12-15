@@ -135,7 +135,7 @@ REST_INLINE_REGEX = r"(?<!^\.{2} )(:)*([*]{1,2}|_?[`]{1,2}|[|\[])[\w <>:.-]+([*]
 """Regular expression to use for finding inline reST markup."""
 
 REST_SECTION_REGEX = (
-    r"(^ *[#\*=\-^\'\"\+_\~`\.\:]+\n)?[\w ]+\n *[#\*=\-^\'\"\+_\~`\.\:]+"
+    r"(^ *[#\*=\-^\'\"\+_\~`\.\:]+\n)?[\w ]+\n *[#\*=\-^\'\"\+_\~`\.\:]+(?= *(?:\n|\Z))"
 )
 """Regular expression to use for finding reST section headers."""
 

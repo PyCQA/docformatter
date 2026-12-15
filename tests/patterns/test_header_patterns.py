@@ -88,6 +88,8 @@ with open("tests/_data/string_files/header_patterns.toml", "rb") as f:
         ("is_rest_section_header_period", is_rest_section_header),
         ("is_rest_section_header_colon", is_rest_section_header),
         ("is_not_rest_section_header_unknown_adornments", is_rest_section_header),
+        ("is_not_rest_section_header_prose_starred_args", is_rest_section_header),
+        ("is_not_rest_section_header_prose_ellipsis", is_rest_section_header),
     ],
 )
 def test_is_header(test_key, patternizer):
