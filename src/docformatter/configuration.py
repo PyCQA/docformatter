@@ -30,6 +30,7 @@
 import argparse
 import ast
 import os
+import re
 import sys
 from configparser import ConfigParser
 from typing import Dict, List, Sequence, Union
@@ -481,6 +482,13 @@ class Configurater:
             "docformatter",
         ]:
             if _section in config.sections():
+                # Escape bare percent signs in names before ConfigParser expands
+                # substitutions. Consume existing %% escapes as a pair.
+                for option in ("exclude", "non-cap"):
+                    value = config.get(_section, option, raw=True, fallback="")
+                    if "%" in value:
+                        config.set(_section, option, re.sub(r"%%|%(?!\()", "%%", value))
+
                 self.flargs = {
                     k: v if isinstance(v, list) else str(v)
                     for k, v in config[_section].items()

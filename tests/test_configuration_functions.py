@@ -1209,6 +1209,25 @@ class TestListOptionsFromConfigFile:
         assert uut.args.non_cap == expected
 
     @pytest.mark.unit
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    def test_ini_percent_in_list_options(self, tmp_path, filename):
+        """Keep literal percent signs alongside INI escapes and substitutions."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            "[docformatter]\n"
+            "base = build\n"
+            'exclude = ["100%-done", "%(base)s", "50%%"]\n'
+            "non-cap = 100%-done %(base)s 50%%\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["docformatter", "--config", str(config_file), "file.py"])
+        uut.do_parse_arguments()
+
+        assert uut.args.exclude == ["100%-done", "build", "50%"]
+        assert uut.args.non_cap == ["100%-done", "build", "50%"]
+
+    @pytest.mark.unit
     @pytest.mark.parametrize(
         "value,expected",
         [('"build"', ["build"]), ('["build", "dist"]', ["build", "dist"])],
