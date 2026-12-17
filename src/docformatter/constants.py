@@ -257,7 +257,7 @@ URL_REGEX = (
     rf"({URL_PATTERNS}):(\//)?(\S*)>?"
 )
 
-URL_SKIP_REGEX = rf"({URL_PATTERNS}):(/){{0,2}}(``|')"
+URL_SKIP_REGEX = rf"({URL_PATTERNS}):(/){{0,2}}(``|'|[)\]}}>.,;:!?\"]*$)"
 """The regex used to ignore found hyperlinks.
 
 URLs that don't actually contain a domain, but only the URL pattern should be treated
@@ -266,7 +266,8 @@ like simple text. This will ignore URLs like ``http://`` or
 
 ({URL_PATTERNS}) matches one of the URL patterns.
 :(/){{0,2}} matches a colon followed by up to two forward slashes.
-(``|') matches a double back-tick or single quote.
+(``|'|[...]*$) matches a double back-tick, a single quote, or nothing but closing
+punctuation (a bracket, quote, comma, period, etc.) up to the end of the found link.
 """
 
 # Keep these constants as constants.
