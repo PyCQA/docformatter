@@ -482,14 +482,17 @@ class Configurater:
             "docformatter",
         ]:
             if _section in config.sections():
-                # Escape bare percent signs in names before ConfigParser expands
-                # substitutions. Consume existing %% escapes as a pair.
+                # Keep %% and complete %(key)s references intact. Percent
+                # signs inside a key are part of its name.
+                overrides = {}
                 for option in ("exclude", "non-cap"):
                     value = config.get(_section, option, raw=True, fallback="")
                     if "%" in value:
-                        config.set(_section, option, re.sub(r"%%|%(?!\()", "%%", value))
+                        overrides[option] = re.sub(
+                            r"%%|%\([^)]+\)s|%(?!\()",
+                            lambda m: "%%" if m[0] == "%" else m[0],
+                            value,
+                        )
 
-                self.flargs = {
-                    k: v if isinstance(v, list) else str(v)
-                    for k, v in config[_section].items()
-                }
+                # ConfigParser.set() rejects some valid keys, such as %(%%)s.
+                self.flargs = dict(config.items(_section, vars=overrides))
