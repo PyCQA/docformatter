@@ -321,7 +321,8 @@ class Configurater:
             dest="post_description_blank",
             action="store_true",
             default=str(self.flargs.get("blank", "false")).lower() == "true",
-            help="add blank line after description (default: False)",
+            help="add a blank line between the description and the "
+            "closing triple quotes (default: False)",
         )
         self.parser.add_argument(
             "--pre-summary-newline",

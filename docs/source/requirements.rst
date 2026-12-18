@@ -276,8 +276,8 @@ with *convention* requirements.
         Boolean to indicate whether to format docstrings to be compatible
         with black.
     --blank [boolean, default False]
-        Boolean to indicate whether to add a blank line after the
-        elaborate description.
+        Boolean to indicate whether to add a blank line between the
+        elaborate description and the closing triple quotes.
     --close-quotes-on-newline [boolean, default False]
         Boolean to indicate whether to place closing triple quotes on new line
         for wrapped one-line docstrings.
