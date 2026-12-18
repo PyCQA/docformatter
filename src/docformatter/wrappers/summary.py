@@ -78,6 +78,7 @@ def do_wrap_summary(
         return textwrap.fill(
             do_unwrap_summary(summary),
             width=wrap_length,
+            break_on_hyphens=False,
             initial_indent=initial_indent,
             subsequent_indent=subsequent_indent,
         ).strip()

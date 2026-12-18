@@ -163,6 +163,7 @@ def _do_wrap_field(field_name, field_body, indentation, wrap_length):
     _wrapped_field = textwrap.wrap(
         textwrap.dedent(f"{field_name}{field_body}"),
         width=wrap_length,
+        break_on_hyphens=False,
         initial_indent=indentation,
         subsequent_indent=_subsequent,
     )
@@ -273,6 +274,7 @@ def _do_wrap_google_entry(  # noqa: PLR0913
         return textwrap.wrap(
             description,
             width=wrap_length,
+            break_on_hyphens=False,
             initial_indent=_entry_indent,
             subsequent_indent=_entry_indent,
         )
@@ -285,6 +287,7 @@ def _do_wrap_google_entry(  # noqa: PLR0913
     _wrapped = textwrap.wrap(
         _text,
         width=wrap_length,
+        break_on_hyphens=False,
         initial_indent=_entry_indent,
         subsequent_indent=_continuation,
     )
