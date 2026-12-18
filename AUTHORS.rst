@@ -74,6 +74,7 @@ Additional contributions by (sorted by name)
 - Yuriy Tumanov <57435526+Eljees@users.noreply.github.com>
 - Yushuo Sun <135411736+yushuosun@users.noreply.github.com>
 - akul1809 <158052839+akul-ameya@users.noreply.github.com>
+- anticipate218 <3481402509@qq.com>
 - finswimmer <finswimmer77@gmail.com>
 - fudian <fudianchn@gmail.com>
 - happlebao <c.x.bao@student.ucc.ie>
