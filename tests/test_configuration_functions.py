@@ -1069,6 +1069,28 @@ class TestConfigArgument:
         assert not uut.args.post_description_blank
 
     @pytest.mark.unit
+    @CONFIG_ARGUMENTS
+    def test_nonexistent_config_file(self, tmp_path, config_arguments, capsys):
+        """Reject an explicit missing config before changing the input file."""
+        config_file = tmp_path / "pyproject.toml"
+        source = tmp_path / "example.py"
+        original = '"""hello world"""\n'
+        source.write_text(original, encoding="utf-8")
+        args = [
+            "docformatter",
+            "--in-place",
+            *config_arguments(str(config_file)),
+            str(source),
+        ]
+
+        with pytest.raises(SystemExit) as excinfo:
+            main._main(args, sys.stdout, sys.stderr, sys.stdin)
+
+        assert excinfo.value.code == 2
+        assert str(config_file) in capsys.readouterr().err
+        assert source.read_text(encoding="utf-8") == original
+
+    @pytest.mark.unit
     def test_missing_config_path(self, capsys):
         """Report a trailing --config as a command line error."""
         with pytest.raises(SystemExit) as excinfo:

@@ -410,6 +410,11 @@ class Configurater:
 
         if self.args_lst is not None:
             self.args = self.parser.parse_args(self.args_lst[1:])
+            config_name = os.path.basename(self.args.config)
+            if config_name in self.configuration_file_lst and not os.path.isfile(
+                self.args.config
+            ):
+                self.parser.error(f"--config: file not found: {self.args.config}")
             # Standard in has no file to change and no directory to walk, so
             # drop a configured in-place or recursive mode.  An explicit
             # --in-place or --recursive still errors.
