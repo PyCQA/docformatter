@@ -1169,3 +1169,18 @@ expected='''"""
     :param caplog: Pytest caplog fixture.
     :yield: Until test complete, then run cleanup.
     """'''
+
+[bare_url_scheme]
+# a URL scheme with no host or path is plain text and must not be split onto its own line
+source='''"""Summary line.
+
+    This is a long description that talks about several things before it
+    gets to the point where it mentions the scheme (e.g. file://) in passing and
+    then keeps going on for a little while after that.
+    """'''
+expected='''"""Summary line.
+
+    This is a long description that talks about several things before it
+    gets to the point where it mentions the scheme (e.g. file://) in passing and
+    then keeps going on for a little while after that.
+    """'''
