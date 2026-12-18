@@ -34,6 +34,7 @@ Additional contributions by (sorted by name)
 - Casey Korver <84342833+korverdev@users.noreply.github.com>
 - Chandan Kumar <99543778+RavSinghChandan@users.noreply.github.com>
 - Daniel Goldman <danielgoldman4@gmail.com>
+- Devansh <shahdevansh@users.noreply.github.com>
 - Doyle Rowland <doyle.rowland@reliaqual.com>
 - Eljees <57435526+Eljees@users.noreply.github.com>
 - Elliot Ford <elliot.ford@astrazeneca.com>
@@ -45,6 +46,7 @@ Additional contributions by (sorted by name)
 - Jonas Haag <jonas@lophus.org>
 - Josef Kemetmüller <josef.kemetmueller@gmail.com>
 - Kapshuna Alexander <kapsh@kap.sh>
+- Karim Masmoudi <125830216+Kernel-Hunter@users.noreply.github.com>
 - Kian-Meng Ang <kianmeng.ang@gmail.com>
 - Kothapalli Johnvaraprasad <160283000+Johnkothapalli@users.noreply.github.com>
 - KotlinIsland <65446343+KotlinIsland@users.noreply.github.com>
@@ -68,6 +70,7 @@ Additional contributions by (sorted by name)
 - TIM ANDERSON <timothyanderson096@gmail.com>
 - Thomas Denewiler <tdenewiler@gmail.com>
 - WolfGanG <169568318+wolfgang-aura@users.noreply.github.com>
+- Yoshihito Shinnaka <lkjsxc@gmail.com>
 - Yuriy Tumanov <57435526+Eljees@users.noreply.github.com>
 - Yushuo Sun <135411736+yushuosun@users.noreply.github.com>
 - akul1809 <158052839+akul-ameya@users.noreply.github.com>

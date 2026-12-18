@@ -88,7 +88,8 @@ options:
                         in a mess (default: False)
   --tab-width width     tabs in indentation are this many characters when
                         wrapping lines (default: 1)
-  --blank               add blank line after description (default: False)
+  --blank               add a blank line between the description and the
+                        closing triple quotes (default: False)
   --pre-summary-newline
                         add a newline before the summary of a multi-line
                         docstring (default: False)

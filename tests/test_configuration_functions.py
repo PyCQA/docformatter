@@ -1231,6 +1231,47 @@ class TestListOptionsFromConfigFile:
         assert uut.args.non_cap == expected
 
     @pytest.mark.unit
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    def test_ini_percent_in_list_options(self, tmp_path, filename):
+        """Keep literal percent signs alongside INI escapes and substitutions."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            "[docformatter]\n"
+            "base = build\n"
+            'exclude = ["100%-done", "%(base)s", "50%%"]\n'
+            "non-cap = 100%-done %(base)s 50%%\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["docformatter", "--config", str(config_file), "file.py"])
+        uut.do_parse_arguments()
+
+        assert uut.args.exclude == ["100%-done", "build", "50%"]
+        assert uut.args.non_cap == ["100%-done", "build", "50%"]
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    @pytest.mark.parametrize("key", ["dir%name", "%%"])
+    def test_ini_percent_in_interpolation_keys(self, tmp_path, filename, key):
+        """Preserve percent signs in option names referenced by list values."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            "[DEFAULT]\n"
+            f"{key} = build\n"
+            "dir%%name = dist\n"
+            "[docformatter]\n"
+            f"exclude = %({key})s\n"
+            f"non-cap = 100%-done %({key})s\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["docformatter", "--config", str(config_file), "file.py"])
+        uut.do_parse_arguments()
+
+        assert uut.args.exclude == ["build"]
+        assert uut.args.non_cap == ["100%-done", "build"]
+
+    @pytest.mark.unit
     @pytest.mark.parametrize(
         "value,expected",
         [('"build"', ["build"]), ('["build", "dist"]', ["build", "dist"])],

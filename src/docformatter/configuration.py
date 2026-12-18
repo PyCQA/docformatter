@@ -30,6 +30,7 @@
 import argparse
 import ast
 import os
+import re
 import sys
 from configparser import ConfigParser
 from typing import Dict, List, Sequence, Union
@@ -320,7 +321,8 @@ class Configurater:
             dest="post_description_blank",
             action="store_true",
             default=str(self.flargs.get("blank", "false")).lower() == "true",
-            help="add blank line after description (default: False)",
+            help="add a blank line between the description and the "
+            "closing triple quotes (default: False)",
         )
         self.parser.add_argument(
             "--pre-summary-newline",
@@ -486,7 +488,17 @@ class Configurater:
             "docformatter",
         ]:
             if _section in config.sections():
-                self.flargs = {
-                    k: v if isinstance(v, list) else str(v)
-                    for k, v in config[_section].items()
-                }
+                # Keep %% and complete %(key)s references intact. Percent
+                # signs inside a key are part of its name.
+                overrides = {}
+                for option in ("exclude", "non-cap"):
+                    value = config.get(_section, option, raw=True, fallback="")
+                    if "%" in value:
+                        overrides[option] = re.sub(
+                            r"%%|%\([^)]+\)s|%(?!\()",
+                            lambda m: "%%" if m[0] == "%" else m[0],
+                            value,
+                        )
+
+                # ConfigParser.set() rejects some valid keys, such as %(%%)s.
+                self.flargs = dict(config.items(_section, vars=overrides))

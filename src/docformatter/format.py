@@ -374,8 +374,7 @@ def _get_function_docstring_newlines(  # noqa: PLR0911
     """Return number of newlines after a function or method docstring.
 
     PEP_257_9.5: No blank lines after a function or method docstring.
-    docformatter_9.6: One blank line after a function or method docstring if there is
-    an inner function definition when in black mode.
+    docformatter_9.6: One blank line before a nested function or class definition.
     docformatter_9.7: Two blank lines after a function docstring if the stub function
     has no code.
     docformatter_9.8: One blank line after a method docstring if the stub method has
@@ -424,8 +423,7 @@ def _get_function_docstring_newlines(  # noqa: PLR0911
 
             return 0
 
-        # There is a method definition or nested function or class definition following
-        # the docstring and docformatter is running in black mode.
+        # The docstring is followed by a nested function or class definition.
         if _classify.is_nested_definition_line(tokens[j]):
             return 1
 
