@@ -833,6 +833,32 @@ class TestRestSectionAdornsConfigKey:
         assert uut.args.rest_section_adorns == DEFAULT_ADORNS
 
     @pytest.mark.unit
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    @pytest.mark.parametrize(
+        "value,expected",
+        [
+            ("[!%&]+", "[!%&]+"),
+            ("[!%%&]+", "[!%&]+"),
+            ("[%(mark)s%&]+", "[!%&]+"),
+        ],
+        ids=["literal", "escaped", "reference"],
+    )
+    def test_ini_percent_in_rest_section_adorns(
+        self, tmp_path, filename, value, expected
+    ):
+        """Keep a literal percent sign in an INI option other than a list."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            "[docformatter]\nmark = !\n" + f"rest-section-adorns = {value}\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["docformatter", "--config", str(config_file), "file.py"])
+        uut.do_parse_arguments()
+
+        assert uut.args.rest_section_adorns == expected
+
+    @pytest.mark.unit
     def test_command_line_overrides_the_configuration_file(self, tmp_path):
         """Let --rest-section-adorns beat the configuration file."""
         config_file = _write_pyproject(tmp_path, 'rest-section-adorns = "[!]{4,}"\n')
