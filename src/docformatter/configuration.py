@@ -488,11 +488,12 @@ class Configurater:
             "docformatter",
         ]:
             if _section in config.sections():
-                # Keep %% and complete %(key)s references intact. Percent
-                # signs inside a key are part of its name.
+                # Keep lone % signs in any option as literal text, while %%
+                # and complete %(key)s references keep their INI meaning.
+                # Percent signs inside a key are part of its name.
                 overrides = {}
-                for option in ("exclude", "non-cap"):
-                    value = config.get(_section, option, raw=True, fallback="")
+                for option in config.options(_section):
+                    value = config.get(_section, option, raw=True)
                     if "%" in value:
                         overrides[option] = re.sub(
                             r"%%|%\([^)]+\)s|%(?!\()",
