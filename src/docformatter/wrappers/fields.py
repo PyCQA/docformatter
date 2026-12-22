@@ -220,7 +220,10 @@ def do_wrap_google_description(
         _header_line = text[_start:_body_start].splitlines()[0].rstrip()
         _lines.append(_header_line)
 
-        if _name.lower() in GOOGLE_WRAPPABLE_SECTIONS:
+        if (
+            _name.lower() in GOOGLE_WRAPPABLE_SECTIONS
+            and _patterns.is_wrappable_google_section(_name, _body)
+        ):
             _lines.extend(
                 _do_wrap_google_section_body(
                     _body,
