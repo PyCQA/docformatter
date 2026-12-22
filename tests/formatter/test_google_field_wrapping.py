@@ -329,6 +329,34 @@ def load(cfg):
 @pytest.mark.integration
 @pytest.mark.order(7)
 @pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize("name", ["Parameters", "Keyword Args", "Keyword Arguments"])
+def test_preserves_other_parameter_sections(test_args, args, name):
+    """Other sections with parameters aren't joined to the text around them."""
+    source = f'''\
+def load(cfg, **kwargs):
+    """Load a model from a configuration file.
+
+    {name}:
+        cfg: Path to the model configuration file.
+        task: The specific task for the model.
+
+    Args:
+        cfg: Path to the model configuration file.
+
+    {name}:
+        task: The specific task for the model.
+
+    Returns:
+        The model.
+    """
+'''
+    uut = _formatter(test_args)
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.order(7)
+@pytest.mark.parametrize("args", [NO_ARGS])
 def test_leaves_url_in_prose_before_args(test_args, args):
     """A URL in the description before Args: does not destroy the section."""
     source = '''\
