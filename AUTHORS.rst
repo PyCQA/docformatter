@@ -11,6 +11,8 @@ Additional contributions by (sorted by name)
 - 0z5a <dinadegttyarenko6@gmail.com>
 - ANSHUL SINGH <72524975+ekanshul@users.noreply.github.com>
 - Adam Dangoor <adamdangoor@gmail.com>
+- Afshaar Ahmed <72347540+afshaarahmed@users.noreply.github.com>
+- Ahmed Haidar <151373555+TheeCoderAhmed@users.noreply.github.com>
 - Alec Merdler <alecmerdler@gmail.com>
 - Alexander Biggs <akbiggs@users.noreply.github.com>
 - Alexander Kapshuna <kapsh@kap.sh>
@@ -19,10 +21,12 @@ Additional contributions by (sorted by name)
 - Andrew Howe <howeaj@users.noreply.github.com>
 - Andrii Makarenko <123010023+andymkr@users.noreply.github.com>
 - Andy Hayden <andyhayden1@gmail.com>
+- Andy Zhang <andypandy0527@berkeley.edu>
 - Anthony Sottile <asottile@umich.edu>
 - Antoine Dechaume <AntoineD@users.noreply.github.com>
 - Anubhav Lal <67056859+anubhavlal07@users.noreply.github.com>
 - Apoorv Darshan <ad13dtu@gmail.com>
+- Arav-Bhandari <204187985+Arav-Bhandari@users.noreply.github.com>
 - Asher Foa <asher@toolchain.com>
 - Benjamin Schubert <contact@benschubert.me>
 - Björn Holtvogt <bjoern.holtvogt@gmail.com>
@@ -30,6 +34,7 @@ Additional contributions by (sorted by name)
 - Casey Korver <84342833+korverdev@users.noreply.github.com>
 - Chandan Kumar <99543778+RavSinghChandan@users.noreply.github.com>
 - Daniel Goldman <danielgoldman4@gmail.com>
+- Devansh <shahdevansh@users.noreply.github.com>
 - Doyle Rowland <doyle.rowland@reliaqual.com>
 - Eljees <57435526+Eljees@users.noreply.github.com>
 - Elliot Ford <elliot.ford@astrazeneca.com>
@@ -41,12 +46,15 @@ Additional contributions by (sorted by name)
 - Jonas Haag <jonas@lophus.org>
 - Josef Kemetmüller <josef.kemetmueller@gmail.com>
 - Kapshuna Alexander <kapsh@kap.sh>
+- Karim Masmoudi <125830216+Kernel-Hunter@users.noreply.github.com>
 - Kian-Meng Ang <kianmeng.ang@gmail.com>
 - Kothapalli Johnvaraprasad <160283000+Johnkothapalli@users.noreply.github.com>
 - KotlinIsland <65446343+KotlinIsland@users.noreply.github.com>
 - Lisha Li <65045844+lli-fincad@users.noreply.github.com>
 - M001N <mail@dataflowsolutions.sk>
 - Manuel Kaufmann <humitos@gmail.com>
+- MinYi Xie <risky9763@gmail.com>
+- Muhammad Abdullah Butt <168034895+1AbdullahButt@users.noreply.github.com>
 - Oliver Sieweke <oliver.sieweke@protonmail.com>
 - Paul Angerer <48882462+dabauxi@users.noreply.github.com>
 - Paul Angerer <48882462+etimoz@users.noreply.github.com>
@@ -62,9 +70,11 @@ Additional contributions by (sorted by name)
 - TIM ANDERSON <timothyanderson096@gmail.com>
 - Thomas Denewiler <tdenewiler@gmail.com>
 - WolfGanG <169568318+wolfgang-aura@users.noreply.github.com>
+- Yoshihito Shinnaka <lkjsxc@gmail.com>
 - Yuriy Tumanov <57435526+Eljees@users.noreply.github.com>
 - Yushuo Sun <135411736+yushuosun@users.noreply.github.com>
 - akul1809 <158052839+akul-ameya@users.noreply.github.com>
+- anticipate218 <3481402509@qq.com>
 - finswimmer <finswimmer77@gmail.com>
 - fudian <fudianchn@gmail.com>
 - happlebao <c.x.bao@student.ucc.ie>
@@ -72,6 +82,7 @@ Additional contributions by (sorted by name)
 - joo00der <15151999611@163.com>
 - kelly <kelly@eclipse.id.au>
 - koshiro <163620373+k0shir0@users.noreply.github.com>
+- mdemrc <143207001+mdemrc@users.noreply.github.com>
 - serhiy-yevtushenko <syevtushenko@gmail.com>
 - 神秘的man <2755488504@qq.com>
 - 점[dot] <jum.apzn@gmail.com>

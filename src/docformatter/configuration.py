@@ -30,6 +30,7 @@
 import argparse
 import ast
 import os
+import re
 import sys
 from configparser import ConfigParser
 from typing import Dict, List, Sequence, Union
@@ -105,7 +106,9 @@ class Configurater:
             if _arg == "--":
                 break
             if _arg == "--config":
-                # IndexError keeps the existing report for a missing value.
+                if _index + 1 == len(options):
+                    # Leave the missing path for argparse to report.
+                    return ""
                 config_file = str(options[_index + 1])
             elif _arg.startswith("--config="):
                 config_file = _arg[len("--config=") :]
@@ -155,6 +158,18 @@ class Configurater:
         if len(numbers) != 2:  # noqa: PLR2004
             self.parser.error(f"{option} in {self.config_file} must be two integers")
         return numbers
+
+    def _do_get_int_option(self, option: str, default: int) -> int:
+        """Return an integer option from the configuration file.
+
+        INI files give a str such as ``79``.  argparse does not convert a default, so
+        report a value that is not an integer here instead of raising.
+        """
+        value = self.flargs.get(option, default)
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            self.parser.error(f"{option} in {self.config_file} must be an integer")
 
     def do_parse_arguments(self) -> None:  # noqa: PLR0915
         """Parse configuration file and command line arguments."""
@@ -257,7 +272,7 @@ class Configurater:
         )
         self.parser.add_argument(
             "--wrap-summaries",
-            default=int(self.flargs.get("wrap-summaries", _default_wrap_summaries)),
+            default=self._do_get_int_option("wrap-summaries", _default_wrap_summaries),
             type=int,
             metavar="length",
             help="wrap long summary lines at this length; "
@@ -266,14 +281,24 @@ class Configurater:
         )
         self.parser.add_argument(
             "--wrap-descriptions",
-            default=int(
-                self.flargs.get("wrap-descriptions", _default_wrap_descriptions)
+            default=self._do_get_int_option(
+                "wrap-descriptions", _default_wrap_descriptions
             ),
             type=int,
             metavar="length",
             help="wrap descriptions at this length; "
             "set to 0 to disable wrapping (default: 72, 88 with --black "
             "option)",
+        )
+        self.parser.add_argument(
+            "--preserve-description-line-breaks",
+            action="store_true",
+            default=str(
+                self.flargs.get("preserve-description-line-breaks", "false")
+            ).lower()
+            == "true",
+            help="wrap plain description lines individually, "
+            "keeping existing line breaks",
         )
         self.parser.add_argument(
             "--force-wrap",
@@ -287,7 +312,7 @@ class Configurater:
             type=int,
             dest="tab_width",
             metavar="width",
-            default=int(self.flargs.get("tab-width", 1)),
+            default=self._do_get_int_option("tab-width", 1),
             help="tabs in indentation are this many characters when "
             "wrapping lines (default: 1)",
         )
@@ -296,7 +321,8 @@ class Configurater:
             dest="post_description_blank",
             action="store_true",
             default=str(self.flargs.get("blank", "false")).lower() == "true",
-            help="add blank line after description (default: False)",
+            help="add a blank line between the description and the "
+            "closing triple quotes (default: False)",
         )
         self.parser.add_argument(
             "--pre-summary-newline",
@@ -384,6 +410,11 @@ class Configurater:
 
         if self.args_lst is not None:
             self.args = self.parser.parse_args(self.args_lst[1:])
+            config_name = os.path.basename(self.args.config)
+            if config_name in self.configuration_file_lst and not os.path.isfile(
+                self.args.config
+            ):
+                self.parser.error(f"--config: file not found: {self.args.config}")
             # Standard in has no file to change and no directory to walk, so
             # drop a configured in-place or recursive mode.  An explicit
             # --in-place or --recursive still errors.
@@ -457,7 +488,18 @@ class Configurater:
             "docformatter",
         ]:
             if _section in config.sections():
-                self.flargs = {
-                    k: v if isinstance(v, list) else str(v)
-                    for k, v in config[_section].items()
-                }
+                # Keep lone % signs in any option as literal text, while %%
+                # and complete %(key)s references keep their INI meaning.
+                # Percent signs inside a key are part of its name.
+                overrides = {}
+                for option in config.options(_section):
+                    value = config.get(_section, option, raw=True)
+                    if "%" in value:
+                        overrides[option] = re.sub(
+                            r"%%|%\([^)]+\)s|%(?!\()",
+                            lambda m: "%%" if m[0] == "%" else m[0],
+                            value,
+                        )
+
+                # ConfigParser.set() rejects some valid keys, such as %(%%)s.
+                self.flargs = dict(config.items(_section, vars=overrides))

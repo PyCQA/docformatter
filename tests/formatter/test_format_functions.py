@@ -210,6 +210,10 @@ def test_get_start_end_indices(test_key):
         ("do_remove_preceding_blank_lines_class", [(0, 7, "class")]),
         ("do_remove_preceding_blank_lines_function", [(0, 9, "function")]),
         ("do_remove_preceding_blank_lines_attribute", [(1, 6, "attribute")]),
+        (
+            "do_remove_preceding_blank_lines_shared_blank_line",
+            [(0, 6, "class"), (0, 10, "class")],
+        ),
     ],
 )
 def test_do_remove_preceding_blank_lines(test_key, block):
@@ -219,6 +223,7 @@ def test_do_remove_preceding_blank_lines(test_key, block):
     tokens = list(tokenize.generate_tokens(StringIO(source, newline="").readline))
 
     result = _format._do_remove_preceding_blank_lines(tokens, block)
+    assert len(result) == len(expected), f"\nFailed {test_key}"
     for _idx in range(len(result)):
         assert (
             result[_idx].string == expected[_idx]

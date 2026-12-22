@@ -19,6 +19,16 @@ A module-level attribute docstring followed directly by a top-level ``def`` or
 ``class`` is separated from that definition by two blank lines. This applies
 wherever the attribute appears in the file, without requiring ``--black``.
 
+``--blank`` inserts a blank line between the description and the closing
+triple quotes. A summary-only docstring is unaffected, even with
+``--make-summary-multi-line``.
+
+Within a function or method body, ``docformatter`` leaves no blank line
+between the docstring and a following assignment or ``return`` statement.
+It inserts one blank line before a nested function or class definition
+indented by at least four spaces. These spacing rules apply with or
+without ``--blank`` and ``--black``.
+
 ``docformatter`` recognizes a number of options for controlling how the tool
 runs as well as how it will treat various patterns in the docstrings.  The
 help output provides a summary of these options:
@@ -70,8 +80,8 @@ help output provides a summary of these options:
                             tabs in indentation are this many characters when
                             wrapping lines (default: 1)
       --blank
-                            add blank line after elaborate description
-                            (default: False)
+                            add a blank line between the description and the
+                            closing triple quotes (default: False)
       --pre-summary-newline
                             add a newline before one-line or the summary of a
                             multi-line docstring

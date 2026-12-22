@@ -48,11 +48,11 @@ def _ends_with_abbreviation(text: str) -> bool:
     """Return True if text ends with an abbreviation that starts a word.
 
     A plain ``endswith`` would also match words that merely end in the same
-    letters, e.g., ``Graphviz.`` for ``viz.``.
+    letters, e.g., ``Graphviz.`` or ``enable_viz.`` for ``viz.``.
     """
     return any(
         text.endswith(abbr)
-        and (len(text) == len(abbr) or not text[-len(abbr) - 1].isalnum())
+        and re.match(r"\w", text[: -len(abbr)][-1:]) is None
         for abbr in ABBREVIATIONS
     )
 
@@ -81,8 +81,11 @@ def description_to_list(
     """
     # This is a description containing only one paragraph.
     if len(re.findall(r"\n\n", description)) <= 0:
+        # textwrap.wrap turns a leading newline into a leading space on the
+        # first wrapped line. Drop those newlines; they are only separators
+        # left after a prior URL or field segment.
         return textwrap.wrap(
-            textwrap.dedent(description),
+            textwrap.dedent(description).lstrip("\n"),
             width=wrap_length,
             initial_indent=indentation,
             subsequent_indent=indentation,
@@ -91,8 +94,11 @@ def description_to_list(
     # This is a description containing multiple paragraphs.
     _wrapped_lines = []
     for _line in description.split("\n\n"):
+        # Splitting on blank lines can leave a newline at the start of a
+        # paragraph that followed several of them; textwrap.wrap would turn
+        # it into a leading space.
         _wrapped_line = textwrap.wrap(
-            textwrap.dedent(_line),
+            textwrap.dedent(_line).lstrip("\n"),
             width=wrap_length,
             initial_indent=indentation,
             subsequent_indent=indentation,
@@ -376,6 +382,11 @@ def do_split_description(
     return _lines
 
 
+def _ends_with_ellipsis(text: str) -> bool:
+    """Return True if text ends with an ellipsis rather than a sentence period."""
+    return text.endswith(("...", "…"))
+
+
 def do_split_first_sentence(text):
     """Split text into first sentence and the rest.
 
@@ -399,8 +410,8 @@ def do_split_first_sentence(text):
 
         sentence += previous_delimiter + word
 
-        if _ends_with_abbreviation(sentence):
-            # Ignore false end of sentence.
+        if _ends_with_abbreviation(sentence) or _ends_with_ellipsis(sentence):
+            # Ignore false end of sentence (abbreviations and ellipses).
             pass
         elif sentence.endswith((".", "?", "!")):
             break
@@ -438,6 +449,7 @@ def do_split_summary(lines) -> List[str]:
 
         if (
             token.endswith(".")
+            and not _ends_with_ellipsis(token)
             and not _in_inline_literal
             and not _ends_with_abbreviation(_so_far.strip())
         ):
@@ -457,7 +469,11 @@ def do_split_summary(lines) -> List[str]:
     # the list of lines.
     if rest_text:
         _pos = 1 if len(lines) >= 3 else 0  # noqa: PLR2004
-        _leading_spaces = " " * (len(lines[_pos]) - len(lines[_pos].lstrip()))
+        # An empty line has no indentation to copy, so use the next line with text.
+        _indented = lines[_pos] or next(
+            (line for line in lines[_pos + 1 :] if line.strip()), ""
+        )
+        _leading_spaces = " " * (len(_indented) - len(_indented.lstrip()))
         _internal_spaces = " " * (_pos)
         lines.insert(1, "")
         if _pos and not lines[_pos + 1].strip() and lines[_pos + 2].strip():
@@ -484,6 +500,7 @@ def _ends_summary_before_new_sentence(lines) -> bool:
         len(lines) > 2  # noqa: PLR2004
         and any(not line.strip() for line in lines[2:])
         and lines[0].endswith(".")
+        and not _ends_with_ellipsis(lines[0])
         and not _ends_with_abbreviation(lines[0])
         and lines[0].count("``") % 2 == 0
         and lines[1].lstrip()[:1].isupper()
@@ -505,6 +522,14 @@ def do_split_summary_and_description(contents):
             index + 1 < len(split_lines)
             and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
         ):
+            if index > 1 and not split_lines[index].strip():
+                # The summary spans several lines, so a sentence may end after the
+                # first one.  Split it as if it were on one line, which is how the
+                # next run would see it.
+                _summary = " ".join(line.strip() for line in split_lines[:index])
+                _lines = do_split_summary([_summary, *split_lines[index:]])
+                if _lines[0] != _summary:
+                    return do_split_summary_and_description("\n".join(_lines))
             return (
                 "\n".join(split_lines[:index]).strip(),
                 "\n".join(split_lines[index:]).rstrip(),

@@ -445,6 +445,7 @@ def test_do_split_summary_abbreviation_is_not_sentence_end(summary):
     [
         "Render the graph with Graphviz. Requires dot on PATH.",
         "List the virtualenvs. Include only active environments.",
+        "Set enable_viz. Requires dot on PATH.",
     ],
 )
 def test_do_split_summary_word_ending_like_abbreviation_is_sentence_end(summary):

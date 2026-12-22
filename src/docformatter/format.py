@@ -99,8 +99,9 @@ def _do_remove_preceding_blank_lines(
     # We need to go in reverse order to prevent the token list indices from
     # getting out of whack.  For example, if _indices_to_remove = [5, 21] and we
     # removed index 5 first, then old index 22 would become the new index 21 and
-    # the next iteration of the loop would remove the wrong token.
-    _indices_to_remove.sort(reverse=True)
+    # the next iteration of the loop would remove the wrong token.  Two docstrings
+    # can look back over the same blank line, so remove each index only once.
+    _indices_to_remove = sorted(set(_indices_to_remove), reverse=True)
 
     # Loop through the token indices in reverse order and remove them from the token
     # line.
@@ -229,6 +230,8 @@ def _do_update_token_indices(
         is_multiline = _is_multiline_parameter(tokens, i - 1)
         is_same_line = tokens[i].line == tokens[i - 1].line
         is_same_position = tokens[i].start[0] == _prev_end_row
+        # The rows from the previous token to this one, before either was shifted.
+        _row_gap = tokens[i].start[0] - _prev_end_row
         _prev_end_row = tokens[i].end[0]
         # A backslash continuation between tokens joins two physical lines without
         # an NL token.  A multiline string can start on the previous token's row
@@ -270,6 +273,11 @@ def _do_update_token_indices(
                 tokens[i - 1],
                 _num_rows,
             )
+            # A continuation can go on over lines that hold only a backslash, so
+            # keep every row of it instead of joining the two tokens' lines.
+            if is_backslash_continuation and _row_gap > 1:
+                _start_idx = (_start_idx[0] + _row_gap - 1, _start_idx[1])
+                _end_idx = (_end_idx[0] + _row_gap - 1, _end_idx[1])
 
             tokens[i] = tokens[i]._replace(start=_start_idx)
             tokens[i] = tokens[i]._replace(end=_end_idx)
@@ -366,8 +374,7 @@ def _get_function_docstring_newlines(  # noqa: PLR0911
     """Return number of newlines after a function or method docstring.
 
     PEP_257_9.5: No blank lines after a function or method docstring.
-    docformatter_9.6: One blank line after a function or method docstring if there is
-    an inner function definition when in black mode.
+    docformatter_9.6: One blank line before a nested function or class definition.
     docformatter_9.7: Two blank lines after a function docstring if the stub function
     has no code.
     docformatter_9.8: One blank line after a method docstring if the stub method has
@@ -416,8 +423,7 @@ def _get_function_docstring_newlines(  # noqa: PLR0911
 
             return 0
 
-        # There is a method definition or nested function or class definition following
-        # the docstring and docformatter is running in black mode.
+        # The docstring is followed by a nested function or class definition.
         if _classify.is_nested_definition_line(tokens[j]):
             return 1
 
@@ -998,7 +1004,16 @@ class Formatter:
                     f"after/{filename}",
                     lineterm="",
                 )
-                self.stdout.write("\n".join(list(diff) + [""]))
+                diff_text = "\n".join(list(diff) + [""])
+                # The diff is only for display, so escape characters the output
+                # encoding cannot represent (e.g. an emoji on a Windows code page)
+                # instead of failing with UnicodeEncodeError.
+                encoding = getattr(self.stdout, "encoding", None)
+                if encoding:
+                    diff_text = diff_text.encode(
+                        encoding, errors="backslashreplace"
+                    ).decode(encoding)
+                self.stdout.write(diff_text)
 
         return ret
 
@@ -1095,6 +1110,9 @@ class Formatter:
                 strict=self.args.non_strict,
                 rest_sections=self.args.rest_section_adorns,
                 style=self.args.style,
+                preserve_line_breaks=getattr(
+                    self.args, "preserve_description_line_breaks", False
+                ),
             ).lstrip()
             pre_summary = "\n" + indentation if self.args.pre_summary_newline else ""
             post_description = "\n" if self.args.post_description_blank else ""
@@ -1247,6 +1265,9 @@ class Formatter:
             strict=self.args.non_strict,
             rest_sections=self.args.rest_section_adorns,
             style=self.args.style,
+            preserve_line_breaks=getattr(
+                self.args, "preserve_description_line_breaks", False
+            ),
         )
         post_description = "\n" if self.args.post_description_blank else ""
         return f'''\

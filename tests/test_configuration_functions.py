@@ -833,6 +833,32 @@ class TestRestSectionAdornsConfigKey:
         assert uut.args.rest_section_adorns == DEFAULT_ADORNS
 
     @pytest.mark.unit
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    @pytest.mark.parametrize(
+        "value,expected",
+        [
+            ("[!%&]+", "[!%&]+"),
+            ("[!%%&]+", "[!%&]+"),
+            ("[%(mark)s%&]+", "[!%&]+"),
+        ],
+        ids=["literal", "escaped", "reference"],
+    )
+    def test_ini_percent_in_rest_section_adorns(
+        self, tmp_path, filename, value, expected
+    ):
+        """Keep a literal percent sign in an INI option other than a list."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            "[docformatter]\nmark = !\n" + f"rest-section-adorns = {value}\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["docformatter", "--config", str(config_file), "file.py"])
+        uut.do_parse_arguments()
+
+        assert uut.args.rest_section_adorns == expected
+
+    @pytest.mark.unit
     def test_command_line_overrides_the_configuration_file(self, tmp_path):
         """Let --rest-section-adorns beat the configuration file."""
         config_file = _write_pyproject(tmp_path, 'rest-section-adorns = "[!]{4,}"\n')
@@ -1069,6 +1095,38 @@ class TestConfigArgument:
         assert not uut.args.post_description_blank
 
     @pytest.mark.unit
+    @CONFIG_ARGUMENTS
+    def test_nonexistent_config_file(self, tmp_path, config_arguments, capsys):
+        """Reject an explicit missing config before changing the input file."""
+        config_file = tmp_path / "pyproject.toml"
+        source = tmp_path / "example.py"
+        original = '"""hello world"""\n'
+        source.write_text(original, encoding="utf-8")
+        args = [
+            "docformatter",
+            "--in-place",
+            *config_arguments(str(config_file)),
+            str(source),
+        ]
+
+        with pytest.raises(SystemExit) as excinfo:
+            main._main(args, sys.stdout, sys.stderr, sys.stdin)
+
+        assert excinfo.value.code == 2
+        assert str(config_file) in capsys.readouterr().err
+        assert source.read_text(encoding="utf-8") == original
+
+    @pytest.mark.unit
+    def test_missing_config_path(self, capsys):
+        """Report a trailing --config as a command line error."""
+        with pytest.raises(SystemExit) as excinfo:
+            uut = Configurater(["docformatter", "example.py", "--config"])
+            uut.do_parse_arguments()
+
+        assert excinfo.value.code == 2
+        assert "argument --config: expected one argument" in capsys.readouterr().err
+
+    @pytest.mark.unit
     def test_mixed_repeated_config_uses_the_last_value(self, tmp_path):
         """Load the same file argparse reports when --config is repeated."""
         first = tmp_path / "first" / "pyproject.toml"
@@ -1199,6 +1257,47 @@ class TestListOptionsFromConfigFile:
         assert uut.args.non_cap == expected
 
     @pytest.mark.unit
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    def test_ini_percent_in_list_options(self, tmp_path, filename):
+        """Keep literal percent signs alongside INI escapes and substitutions."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            "[docformatter]\n"
+            "base = build\n"
+            'exclude = ["100%-done", "%(base)s", "50%%"]\n'
+            "non-cap = 100%-done %(base)s 50%%\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["docformatter", "--config", str(config_file), "file.py"])
+        uut.do_parse_arguments()
+
+        assert uut.args.exclude == ["100%-done", "build", "50%"]
+        assert uut.args.non_cap == ["100%-done", "build", "50%"]
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    @pytest.mark.parametrize("key", ["dir%name", "%%"])
+    def test_ini_percent_in_interpolation_keys(self, tmp_path, filename, key):
+        """Preserve percent signs in option names referenced by list values."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            "[DEFAULT]\n"
+            f"{key} = build\n"
+            "dir%%name = dist\n"
+            "[docformatter]\n"
+            f"exclude = %({key})s\n"
+            f"non-cap = 100%-done %({key})s\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["docformatter", "--config", str(config_file), "file.py"])
+        uut.do_parse_arguments()
+
+        assert uut.args.exclude == ["build"]
+        assert uut.args.non_cap == ["100%-done", "build"]
+
+    @pytest.mark.unit
     @pytest.mark.parametrize(
         "value,expected",
         [('"build"', ["build"]), ('["build", "dist"]', ["build", "dist"])],
@@ -1283,6 +1382,32 @@ class TestListOptionsFromConfigFile:
         uut.do_parse_arguments()
 
         assert uut.args.line_range == [1, 3]
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize(
+        "option",
+        ["wrap-summaries", "wrap-descriptions", "tab-width"],
+    )
+    @pytest.mark.parametrize(
+        "value",
+        ["79  # width", "", "x"],
+        ids=["comment", "empty", "word"],
+    )
+    def test_ini_int_option_must_be_an_integer(self, tmp_path, capsys, option, value):
+        """Report a clean error when an integer option is not an integer."""
+        config_file = tmp_path / "setup.cfg"
+        config_file.write_text(
+            f"[docformatter]\n{option} = {value}\n", encoding="utf-8"
+        )
+
+        uut = Configurater(["/path/to/docformatter", "--config", str(config_file), ""])
+        with pytest.raises(SystemExit) as exc:
+            uut.do_parse_arguments()
+
+        assert exc.value.code == 2
+        assert (
+            f"{option} in {config_file} must be an integer" in capsys.readouterr().err
+        )
 
     @pytest.mark.system
     def test_ini_exclude_skips_only_the_named_directory(self, tmp_path):
