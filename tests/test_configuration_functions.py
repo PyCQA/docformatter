@@ -877,6 +877,22 @@ class TestRestSectionAdornsConfigKey:
 
         assert uut.args.rest_section_adorns == "[~]{4,}"
 
+    @pytest.mark.unit
+    def test_invalid_regex_is_an_error(self, capsys):
+        """Report an invalid regex as a command line error."""
+        uut = Configurater(
+            ["/path/to/docformatter", "--rest-section-adorns", "[=", "file.py"]
+        )
+
+        with pytest.raises(SystemExit) as error:
+            uut.do_parse_arguments()
+
+        assert error.value.code == 2
+        assert (
+            "--rest-section-adorns: invalid regular expression"
+            in capsys.readouterr().err
+        )
+
 
 # filename, configuration body, and the flargs each file type produces.
 CONFIG_FILE_TYPES = [

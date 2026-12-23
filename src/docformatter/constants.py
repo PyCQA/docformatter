@@ -139,6 +139,9 @@ REST_SECTION_REGEX = (
 )
 """Regular expression to use for finding reST section headers."""
 
+DEFAULT_REST_SECTION_ADORNS = r"[!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~]{4,}"
+"""Default regular expression for the --rest-section-adorns option."""
+
 # Field names are extensible. Match the reST marker separately so custom fields
 # do not need to be added to Sphinx's legacy, permissive pattern below.
 # https://docutils.sourceforge.io/docs/ref/rst/restructuredtext.html#field-lists
