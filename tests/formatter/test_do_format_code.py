@@ -310,6 +310,22 @@ def test_nested_definition_blank_line_kept(test_args, args, source):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize("last_line", ["class body.", "def line.", "async def line."])
+def test_docstring_text_is_not_a_nested_definition(test_args, args, last_line):
+    """Add no blank line when the last docstring line only reads like a definition."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = (
+        "def outer(token):\n"
+        '    """Return the first token of the statement that directly follows the whole\n'
+        f'    {last_line}"""\n'
+        "    return token\n"
+    )
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("indentation", ["", "    "])
 @pytest.mark.parametrize("target", [".. _a long link reference:", ".. _a.link:"])
 def test_keep_long_hyperlink_target_together(test_args, args, indentation, target):
