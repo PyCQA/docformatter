@@ -94,9 +94,50 @@ def do_wrap_field_lists(  # noqa: PLR0913
                 _do_wrap_field(_field_name, _field_body, indentation, wrap_length)
             )
 
+        _text_after = _do_split_field_body(text, field_idx, _idx)[1]
+        if _text_after:
+            lines.extend(["", *_text_after.splitlines()])
+            if _idx + 1 < len(field_idx):
+                lines.append("")
+
         text_idx = _field_idx[1]
 
     return lines, text_idx
+
+
+def _do_split_field_body(
+    text: str, field_idx: list[tuple[int, int]], idx: int
+) -> tuple[str, str]:
+    """Split the text between two field names into the field body and other text.
+
+    After a blank line, only text that is indented deeper than the field belongs to
+    the field.
+
+    Parameters
+    ----------
+    text : str
+        The docstring long description text that contains field lists.
+    field_idx : list
+        The list of tuples containing the found field list start and end position.
+    idx : int
+        The index of the tuple in the field_idx list to extract the field body.
+
+    Returns
+    -------
+    _field_body, _text_after : tuple
+        The field body and the paragraphs that follow the field.
+    """
+    _start, _end = field_idx[idx]
+    _next = field_idx[idx + 1][0] if idx + 1 < len(field_idx) else len(text)
+    _body = text[_end:_next].rstrip()
+
+    _line = text[text.rfind("\n", 0, _start) + 1 :]
+    _indent = len(_line) - len(_line.lstrip(" \t"))
+    _paragraph = re.search(rf"\n[ \t]*\n(?=[ \t]{{0,{_indent}}}\S)", _body)
+    if _paragraph is None:
+        return _body, ""
+
+    return _body[: _paragraph.start()], _body[_paragraph.end() :]
 
 
 def _do_join_field_body(text: str, field_idx: list[tuple[int, int]], idx: int) -> str:
@@ -116,21 +157,17 @@ def _do_join_field_body(text: str, field_idx: list[tuple[int, int]], idx: int) -
     _field_body : str
         The field body collapsed into a single line.
     """
-    try:
-        _field_body = text[field_idx[idx][1] : field_idx[idx + 1][0]].strip()
-    except IndexError:
-        _field_body = text[field_idx[idx][1] :].strip()
-
+    _field_body, _text_after = _do_split_field_body(text, field_idx, idx)
     _field_body = " ".join(
-        [_line.strip() for _line in _field_body.splitlines()]
-    ).strip()
+        [_line.strip() for _line in _field_body.splitlines() if _line.strip()]
+    )
 
     # Field markers require whitespace before any body, including inline links.
     if _field_body:
         _field_body = f" {_field_body}"
 
     # Is there a blank line between field lists?  Keep it if so.
-    if text[field_idx[idx][1] : field_idx[idx][1] + 2] == "\n\n":
+    elif not _text_after and text[field_idx[idx][1] :].startswith("\n\n"):
         _field_body = "\n"
 
     return _field_body
@@ -220,7 +257,10 @@ def do_wrap_google_description(
         _header_line = text[_start:_body_start].splitlines()[0].rstrip()
         _lines.append(_header_line)
 
-        if _name.lower() in GOOGLE_WRAPPABLE_SECTIONS:
+        if (
+            _name.lower() in GOOGLE_WRAPPABLE_SECTIONS
+            and _patterns.is_wrappable_google_section(_name, _body)
+        ):
             _lines.extend(
                 _do_wrap_google_section_body(
                     _body,
