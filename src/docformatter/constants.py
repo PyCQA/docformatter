@@ -112,13 +112,15 @@ GOOGLE_WRAPPABLE_SECTIONS = frozenset(
 """Google section names whose entries should be wrapped independently."""
 
 GOOGLE_ENTRY_REGEX = (
-    r"^([ \t]*)(\*{0,2}[A-Za-z_][\w]*)[ \t]*(?:\(([^)]*)\))?[ \t]*:" r"[ \t]*(.*)$"
+    r"^([ \t]*)(\*{0,2}[A-Za-z_][\w]*)[ \t]*(?:\(([^)]*)\))?[ \t]*:"
+    r"(?![\w+.:-]+:`)[ \t]*(.*)$"
 )
 """Regular expression to use for finding Google-style section entries.
 
 Notes
 -----
-Matches lines such as::
+The colon must not start a role, as in ``to :meth:`connect```.  Matches lines such
+as::
 
     host: Hostname used by the database connection.
     stream (BinaryIO): Binary stream (usually a file object).

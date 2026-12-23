@@ -395,3 +395,99 @@ def add(left, right):
 '''
     uut = _formatter(test_args)
     assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.order(7)
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize(
+    "body",
+    [
+        """\
+    Args:
+        mode: How to load the model.
+            fast: Do not check the file.
+            safe: Check the file.
+        task: The specific task for the model.
+
+    Returns:
+        dict: The model and its settings.
+            model: The model.
+            settings: The settings.
+""",
+        """\
+    Args:
+        mode: How to load the model.
+
+            The safe mode checks the file.
+        task: The specific task for the model.
+
+    Returns:
+        The model.
+
+        It can be used at once.
+""",
+        """\
+    Args:
+        size (tuple(int, int)): The size of the model.
+        first, second: The settings.
+        shape (tuple(int, int)): The shape of the model.
+""",
+        """\
+    Arguments:
+    mode -- how to load the model
+    task -- the specific task for the model
+
+    Return the model.
+""",
+        """\
+    Args:
+    ----
+        mode: How to load the model.
+
+    Returns:
+    -------
+        The model.
+""",
+        """\
+    Args:
+        mode: How to load the model.
+
+    The model can be used at once.
+""",
+    ],
+    ids=["nested", "paragraphs", "other names", "dashes", "underline", "text after"],
+)
+def test_preserves_structure_of_google_section(test_args, args, body):
+    """Sections with more than plain entries are left unchanged."""
+    source = f'def load(mode, task):\n    """Load a model.\n\n{body}    """\n'
+    uut = _formatter(test_args)
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.order(7)
+@pytest.mark.parametrize("args", [NO_ARGS])
+def test_wraps_google_entry_with_role_in_continuation(test_args, args):
+    """A continuation line with a role after the first word isn't an entry."""
+    source = '''\
+def connect(configuration):
+    """Connect to the configured database.
+
+    Args:
+        configuration: Configuration containing authentication information, passed
+            to :meth:`connect` and used when establishing the database connection.
+    """
+'''
+    expected = '''\
+def connect(configuration):
+    """Connect to the configured database.
+
+    Args:
+        configuration: Configuration containing authentication
+            information, passed to :meth:`connect` and used when
+            establishing the database connection.
+    """
+'''
+    uut = _formatter(test_args)
+    assert uut._do_format_code(source) == expected
