@@ -44,6 +44,19 @@ from docformatter.constants import (
 )
 
 
+def _ends_with_abbreviation(text: str) -> bool:
+    """Return True if text ends with an abbreviation that starts a word.
+
+    A plain ``endswith`` would also match words that merely end in the same
+    letters, e.g., ``Graphviz.`` or ``enable_viz.`` for ``viz.``.
+    """
+    return any(
+        text.endswith(abbr)
+        and re.match(r"\w", text[: -len(abbr)][-1:]) is None
+        for abbr in ABBREVIATIONS
+    )
+
+
 def description_to_list(
     description: str,
     indentation: str,
@@ -397,7 +410,7 @@ def do_split_first_sentence(text):
 
         sentence += previous_delimiter + word
 
-        if sentence.endswith(ABBREVIATIONS) or _ends_with_ellipsis(sentence):
+        if _ends_with_abbreviation(sentence) or _ends_with_ellipsis(sentence):
             # Ignore false end of sentence (abbreviations and ellipses).
             pass
         elif sentence.endswith((".", "?", "!")):
@@ -438,7 +451,7 @@ def do_split_summary(lines) -> List[str]:
             token.endswith(".")
             and not _ends_with_ellipsis(token)
             and not _in_inline_literal
-            and not any(_so_far.strip().endswith(abbr) for abbr in ABBREVIATIONS)
+            and not _ends_with_abbreviation(_so_far.strip())
         ):
             i += 1
             break
@@ -488,7 +501,7 @@ def _ends_summary_before_new_sentence(lines) -> bool:
         and any(not line.strip() for line in lines[2:])
         and lines[0].endswith(".")
         and not _ends_with_ellipsis(lines[0])
-        and not lines[0].endswith(ABBREVIATIONS)
+        and not _ends_with_abbreviation(lines[0])
         and lines[0].count("``") % 2 == 0
         and lines[1].lstrip()[:1].isupper()
     )
