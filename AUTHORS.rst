@@ -55,6 +55,7 @@ Additional contributions by (sorted by name)
 - Manuel Kaufmann <humitos@gmail.com>
 - MinYi Xie <risky9763@gmail.com>
 - Muhammad Abdullah Butt <168034895+1AbdullahButt@users.noreply.github.com>
+- Musaab1103 <119215109+Musaab1103@users.noreply.github.com>
 - Oliver Sieweke <oliver.sieweke@protonmail.com>
 - Paul Angerer <48882462+dabauxi@users.noreply.github.com>
 - Paul Angerer <48882462+etimoz@users.noreply.github.com>
