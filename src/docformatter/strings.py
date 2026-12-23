@@ -494,6 +494,20 @@ def _ends_summary_before_new_sentence(lines) -> bool:
     )
 
 
+def _continues_sentence(previous: str, line: str) -> bool:
+    """Check if the line goes on with the sentence of the previous line.
+
+    A one-word line is a title, not a wrapped sentence, and a line such as "name -
+    description" is an entry of a parameter list.
+    """
+    return (
+        len(previous.split()) > 1
+        and not previous.rstrip().endswith((".", ":", ";", "!", "?"))
+        and re.match(r"\s*(?:[a-z]|--?\w)", line) is not None
+        and re.match(r"\s*\S+\s+[-@*]\s", line) is None
+    )
+
+
 def do_split_summary_and_description(contents):
     """Split docstring into summary and description.
 
@@ -508,6 +522,7 @@ def do_split_summary_and_description(contents):
         if not split_lines[index].strip() or (
             index + 1 < len(split_lines)
             and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
+            and not _continues_sentence(split_lines[index - 1], split_lines[index])
         ):
             if index > 1 and not split_lines[index].strip():
                 # The summary spans several lines, so a sentence may end after the
