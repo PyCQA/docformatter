@@ -360,3 +360,14 @@ def test_preserve_click_no_wrap_paragraphs(test_args, args, indentation, summary
     assert protected.replace("\n", "\n" + indentation) in result
     assert "Ordinary text continues here." in result
     assert uut._do_format_code(result) == result
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
+def test_inline_literal_in_one_line_docstring(test_args, args):
+    """Keep the directive inside the literal on a single line (issue #353)."""
+    source = 'def f():\n    """Return the ``.. deprecated::`` block."""\n    pass\n'
+    formatter = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    formatted = formatter._do_format_code(source)
+    assert formatted == source
+    assert formatter._do_format_code(formatted) == source
