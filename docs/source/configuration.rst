@@ -106,13 +106,16 @@ sign (>).  Four repetitions was selected because:
     * Doctests begin with >>>.
     * It would be rare for a section header to consist of fewer than four characters.
 
+Shorter underlines made of the recommended adornment characters are also recognized
+unless you set your own regular expression.
+
 The user can override this default list of characters by passing a regex from the
 command line or setting the ``rest-section-adorns`` option in the configuration file.
 It may be usefule to set this regex to only include the subset of characters you
-actually use in your docstrings.  For example, to only recognize the recommended list
-in the ReStructuredText Markup Specification, the following regular expression would
-be used:
+actually use in your docstrings.  The regex has to match the whole underline.  For
+example, to only recognize the recommended list in the ReStructuredText Markup
+Specification, the following regular expression would be used:
 
 .. code-block::
 
-    [=-`:.'"~^_*+#]{4,}
+    [-=`:.'"~^_*+#]{4,}
