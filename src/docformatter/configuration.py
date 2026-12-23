@@ -33,6 +33,7 @@ import os
 import re
 import sys
 from configparser import ConfigParser
+from configparser import Error as ConfigParserError
 from typing import Dict, List, Sequence, Union
 
 try:
@@ -452,7 +453,10 @@ class Configurater:
         if argfile in (".docformatter.toml", "pyproject.toml"):
             self._do_read_toml_configuration()
         elif argfile in ("setup.cfg", "tox.ini"):
-            self._do_read_parser_configuration()
+            try:
+                self._do_read_parser_configuration()
+            except ConfigParserError as exc:
+                self.parser.error(f"{self.config_file}: {exc}")
 
     def _do_read_toml_configuration(self) -> None:
         """Load configuration information from a *.toml file."""
@@ -469,7 +473,10 @@ class Configurater:
             )
             return
         with open(self.config_file, "rb") as f:
-            config = tomllib.load(f)
+            try:
+                config = tomllib.load(f)
+            except tomllib.TOMLDecodeError as exc:
+                self.parser.error(f"{self.config_file}: {exc}")
 
         result = config.get("tool", {}).get("docformatter", None)
         if result is not None:
