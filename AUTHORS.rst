@@ -14,6 +14,7 @@ Additional contributions by (sorted by name)
 - Afshaar Ahmed <72347540+afshaarahmed@users.noreply.github.com>
 - Ahmed Haidar <151373555+TheeCoderAhmed@users.noreply.github.com>
 - Alec Merdler <alecmerdler@gmail.com>
+- Alejandro Gonzalez-Anleo Alonso <alejandrogonzalezanleo@gmail.com>
 - Alexander Biggs <akbiggs@users.noreply.github.com>
 - Alexander Kapshuna <kapsh@kap.sh>
 - Alexander Puck Neuwirth <APN-Pucky@users.noreply.github.com>
