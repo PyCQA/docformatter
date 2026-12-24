@@ -38,6 +38,7 @@ import docformatter.util as _util
 import docformatter.wrappers as _wrappers
 from docformatter.constants import (
     ABBREVIATIONS,
+    GOOGLE_SECTION_REGEX,
     QUOTE_TYPES,
     RAW_QUOTE_TYPES,
     UCODE_QUOTE_TYPES,
@@ -505,9 +506,14 @@ def do_split_summary_and_description(contents):
     for index in range(1, len(split_lines)):
         # Empty line separation would indicate the rest is the description or
         # symbol on second line probably is a description with a list.
-        if not split_lines[index].strip() or (
-            index + 1 < len(split_lines)
-            and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
+        # A Google section header (e.g. ``Args:``) also starts the description.
+        if (
+            not split_lines[index].strip()
+            or re.match(GOOGLE_SECTION_REGEX, split_lines[index], re.IGNORECASE)
+            or (
+                index + 1 < len(split_lines)
+                and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
+            )
         ):
             if index > 1 and not split_lines[index].strip():
                 # The summary spans several lines, so a sentence may end after the
