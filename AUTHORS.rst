@@ -11,6 +11,7 @@ Additional contributions by (sorted by name)
 - 0z5a <dinadegttyarenko6@gmail.com>
 - ANSHUL SINGH <72524975+ekanshul@users.noreply.github.com>
 - Adam Dangoor <adamdangoor@gmail.com>
+- AdamT77 <248704068+AdamT77@users.noreply.github.com>
 - Afshaar Ahmed <72347540+afshaarahmed@users.noreply.github.com>
 - Ahmed Haidar <151373555+TheeCoderAhmed@users.noreply.github.com>
 - Alec Merdler <alecmerdler@gmail.com>
