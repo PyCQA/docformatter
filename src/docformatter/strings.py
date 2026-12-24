@@ -132,7 +132,7 @@ def do_clean_excess_whitespace(text: str, indentation: str) -> str:
     _lines = text.splitlines()
 
     for _idx, _line in enumerate(_lines):
-        if indentation and _line[: len(indentation)] == indentation:
+        if _idx > 0 and _line.strip():
             _lines[_idx] = f" {_line.strip()}"
 
     return f'{indentation}{"".join(list(_lines))}'
