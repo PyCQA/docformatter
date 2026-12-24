@@ -14,6 +14,7 @@ Additional contributions by (sorted by name)
 - Afshaar Ahmed <72347540+afshaarahmed@users.noreply.github.com>
 - Ahmed Haidar <151373555+TheeCoderAhmed@users.noreply.github.com>
 - Alec Merdler <alecmerdler@gmail.com>
+- Alejandro Gonzalez-Anleo Alonso <alejandrogonzalezanleo@gmail.com>
 - Alexander Biggs <akbiggs@users.noreply.github.com>
 - Alexander Kapshuna <kapsh@kap.sh>
 - Alexander Puck Neuwirth <APN-Pucky@users.noreply.github.com>
@@ -50,17 +51,20 @@ Additional contributions by (sorted by name)
 - Kian-Meng Ang <kianmeng.ang@gmail.com>
 - Kothapalli Johnvaraprasad <160283000+Johnkothapalli@users.noreply.github.com>
 - KotlinIsland <65446343+KotlinIsland@users.noreply.github.com>
+- Leo.chen <leo.chen@felo.ai>
 - Lisha Li <65045844+lli-fincad@users.noreply.github.com>
 - M001N <mail@dataflowsolutions.sk>
 - Manuel Kaufmann <humitos@gmail.com>
 - MinYi Xie <risky9763@gmail.com>
 - Muhammad Abdullah Butt <168034895+1AbdullahButt@users.noreply.github.com>
+- Musaab1103 <119215109+Musaab1103@users.noreply.github.com>
 - Oliver Sieweke <oliver.sieweke@protonmail.com>
 - Paul Angerer <48882462+dabauxi@users.noreply.github.com>
 - Paul Angerer <48882462+etimoz@users.noreply.github.com>
 - Peter Boothe <pboothe@pboothe2.nyc.corp.google.com>
 - Peter Cock <p.j.a.cock@googlemail.com>
 - Roman Claudiu (ClaW) <94641613+RClaudiuM@users.noreply.github.com>
+- S7GMA <104693586+7GMA@users.noreply.github.com>
 - SU, Yanyu <238259854+TohruSu@users.noreply.github.com>
 - Sanjay Santhanam <51058514+Sanjays2402@users.noreply.github.com>
 - Sebastian Weigand <s.weigand.phy@gmail.com>

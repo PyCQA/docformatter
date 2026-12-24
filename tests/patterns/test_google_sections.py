@@ -93,3 +93,49 @@ def test_parse_entry_with_type_hint():
     assert entries == [
         ("cfg", "str", "Path to the model configuration file."),
     ]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Args",
+        "Arguments",
+        "Attention",
+        "Attributes",
+        "Caution",
+        "Danger",
+        "Error",
+        "Example",
+        "Examples",
+        "Hint",
+        "Important",
+        "Keyword Args",
+        "Keyword Arguments",
+        "Methods",
+        "Note",
+        "Notes",
+        "Other Parameters",
+        "Parameters",
+        "Raise",
+        "Raises",
+        "Receive",
+        "Receives",
+        "References",
+        "Return",
+        "Returns",
+        "See Also",
+        "Tip",
+        "Todo",
+        "Warn",
+        "Warning",
+        "Warnings",
+        "Warns",
+        "Yield",
+        "Yields",
+    ],
+)
+def test_find_all_napoleon_section_headers(name):
+    """All section names of the Sphinx extension napoleon are recognized."""
+    headers = do_find_google_section_headers(f"    {name}:\n        Text.\n")
+    assert [header[2] for header in headers] == [name]

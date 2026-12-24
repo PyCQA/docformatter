@@ -1146,6 +1146,7 @@ class Formatter:
                     "\n" in summary and not _patterns.is_heuristic_list(contents, False)
                 ),
                 style=self.args.style,
+                rest_sections=self.args.rest_section_adorns,
             )
             or _patterns.do_find_links(summary)
         ):
