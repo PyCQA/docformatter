@@ -217,6 +217,21 @@ def foo():
     pass
 '''
 
+[find_function_docstring_with_equal_sign]
+instring = '''
+def foo():
+    """Function docstring.
+
+    The default is x = 1.
+    """
+    pass
+'''
+
+[find_assigned_string]
+instring = '''
+foo = """Not a docstring."""
+'''
+
 [find_function_docstring_with_decorator]
 instring = '''
 @decorator
