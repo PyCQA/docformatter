@@ -63,6 +63,7 @@ Additional contributions by (sorted by name)
 - Peter Boothe <pboothe@pboothe2.nyc.corp.google.com>
 - Peter Cock <p.j.a.cock@googlemail.com>
 - Roman Claudiu (ClaW) <94641613+RClaudiuM@users.noreply.github.com>
+- S7GMA <104693586+7GMA@users.noreply.github.com>
 - SU, Yanyu <238259854+TohruSu@users.noreply.github.com>
 - Sanjay Santhanam <51058514+Sanjays2402@users.noreply.github.com>
 - Sebastian Weigand <s.weigand.phy@gmail.com>
