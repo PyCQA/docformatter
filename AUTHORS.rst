@@ -81,6 +81,7 @@ Additional contributions by (sorted by name)
 - anticipate218 <3481402509@qq.com>
 - finswimmer <finswimmer77@gmail.com>
 - fudian <fudianchn@gmail.com>
+- goddaehee <59759594+goddaehee@users.noreply.github.com>
 - happlebao <c.x.bao@student.ucc.ie>
 - icp <pangolin@vivaldi.net>
 - joo00der <15151999611@163.com>
