@@ -482,7 +482,12 @@ def is_nested_definition_line(token: tokenize.TokenInfo) -> bool:
     bool
         True if the token is a nested definition line, False otherwise.
     """
-    return re.match(r"^ {4,}(?:async def|class|def) ", token.line) is not None
+    # The NEWLINE after a docstring carries the docstring's last line, which is prose
+    # and may start with one of these words.
+    return (
+        token.type == tokenize.NAME
+        and re.match(r"^ {4,}(?:async def|class|def) ", token.line) is not None
+    )
 
 
 def is_newline_continuation(
