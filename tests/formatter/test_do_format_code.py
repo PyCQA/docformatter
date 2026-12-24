@@ -227,15 +227,16 @@ def test_do_format_code_inline_comment_after_docstring(test_args, args):
 @pytest.mark.parametrize("prefix_lines", [0, 12])
 @pytest.mark.parametrize("blank_lines", [0, 1, 2, 3])
 @pytest.mark.parametrize("definition", ["def f():\n    pass\n", "class C:\n    pass\n"])
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
 def test_attribute_docstring_before_definition(
-    test_args, args, prefix_lines, blank_lines, definition
+    test_args, args, prefix_lines, blank_lines, definition, newline
 ):
     """Keep two blank lines before definitions regardless of docstring position."""
     uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
     prefix = "".join(f"_filler_{i} = {i}\n" for i in range(prefix_lines))
     attribute = prefix + 'x = 1\n"""Docstring."""\n'
-    source = attribute + "\n" * blank_lines + definition
-    expected = attribute + "\n\n" + definition
+    source = (attribute + "\n" * blank_lines + definition).replace("\n", newline)
+    expected = (attribute + "\n\n" + definition).replace("\n", newline)
 
     result = uut._do_format_code(source)
 
@@ -360,3 +361,14 @@ def test_preserve_click_no_wrap_paragraphs(test_args, args, indentation, summary
     assert protected.replace("\n", "\n" + indentation) in result
     assert "Ordinary text continues here." in result
     assert uut._do_format_code(result) == result
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
+def test_inline_literal_in_one_line_docstring(test_args, args):
+    """Keep the directive inside the literal on a single line (issue #353)."""
+    source = 'def f():\n    """Return the ``.. deprecated::`` block."""\n    pass\n'
+    formatter = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    formatted = formatter._do_format_code(source)
+    assert formatted == source
+    assert formatter._do_format_code(formatted) == source

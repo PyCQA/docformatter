@@ -117,6 +117,57 @@ def do_find_google_section_headers(
     return _headers
 
 
+def is_wrappable_google_section(name: str, body: str) -> bool:
+    """Check if wrapping the entries of a Google section keeps its structure.
+
+    Each entry is joined to a single line before it is wrapped.  That only works if
+    the entries are single paragraphs without nested entries.
+
+    Parameters
+    ----------
+    name : str
+        The name of the section.
+    body : str
+        Text after the section header, up to the next header or the end.
+
+    Returns
+    -------
+    bool
+        False if the section has nested entries, entries with several paragraphs or
+        other text that must not be joined.
+    """
+    _lines = body.expandtabs().strip("\n").splitlines()
+    if not _lines:
+        return True
+
+    _entry_pattern = re.compile(GOOGLE_ENTRY_REGEX)
+    _has_arguments = name.lower() in ("args", "arguments")
+    _has_entries = _entry_pattern.match(_lines[0]) is not None
+    _is_underlined = not _lines[0].strip(" -")
+    if _is_underlined or (_has_arguments and not _has_entries):
+        return False
+
+    _entry_indent = len(_lines[0]) - len(_lines[0].lstrip())
+    for _previous, _line in zip(_lines, _lines[1:]):
+        if not _line.strip():
+            continue
+
+        _indent = len(_line) - len(_line.lstrip())
+        _is_entry = _entry_pattern.match(_line) is not None
+        if _is_entry and _has_entries and _indent == _entry_indent:
+            continue
+
+        if (
+            _is_entry
+            or not _previous.strip()
+            or _indent < _entry_indent
+            or (_has_arguments and _indent == _entry_indent)
+        ):
+            return False
+
+    return True
+
+
 def do_parse_google_entries(
     body: str,
 ) -> List[Tuple[Optional[str], Optional[str], str]]:

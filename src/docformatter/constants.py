@@ -63,12 +63,22 @@ GOOGLE_REGEX = r"^ *[a-zA-Z0-9_\- ]*:$"
 GOOGLE_SECTION_NAMES = (
     "Args",
     "Arguments",
+    "Attention",
     "Attributes",
+    "Caution",
+    "Danger",
+    "Error",
     "Example",
     "Examples",
+    "Hint",
+    "Important",
+    "Keyword Args",
+    "Keyword Arguments",
+    "Methods",
     "Note",
     "Notes",
     "Other Parameters",
+    "Parameters",
     "Raises",
     "Raise",
     "Receives",
@@ -77,6 +87,9 @@ GOOGLE_SECTION_NAMES = (
     "Returns",
     "Return",
     "See Also",
+    "Tip",
+    "Todo",
+    "Warn",
     "Warns",
     "Warning",
     "Warnings",
@@ -99,13 +112,15 @@ GOOGLE_WRAPPABLE_SECTIONS = frozenset(
 """Google section names whose entries should be wrapped independently."""
 
 GOOGLE_ENTRY_REGEX = (
-    r"^([ \t]*)(\*{0,2}[A-Za-z_][\w]*)[ \t]*(?:\(([^)]*)\))?[ \t]*:" r"[ \t]*(.*)$"
+    r"^([ \t]*)(\*{0,2}[A-Za-z_][\w]*)[ \t]*(?:\(([^)]*)\))?[ \t]*:"
+    r"(?![\w+.:-]+:`)[ \t]*(.*)$"
 )
 """Regular expression to use for finding Google-style section entries.
 
 Notes
 -----
-Matches lines such as::
+The colon must not start a role, as in ``to :meth:`connect```.  Matches lines such
+as::
 
     host: Hostname used by the database connection.
     stream (BinaryIO): Binary stream (usually a file object).
@@ -138,6 +153,9 @@ REST_SECTION_REGEX = (
     r"(^ *[#\*=\-^\'\"\+_\~`\.\:]+\n)?[\w ]+\n *[#\*=\-^\'\"\+_\~`\.\:]+(?= *(?:\n|\Z))"
 )
 """Regular expression to use for finding reST section headers."""
+
+DEFAULT_REST_SECTION_ADORNS = r"[!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~]{4,}"
+"""Default regular expression for the --rest-section-adorns option."""
 
 # Field names are extensible. Match the reST marker separately so custom fields
 # do not need to be added to Sphinx's legacy, permissive pattern below.
