@@ -383,6 +383,7 @@ def do_split_first_sentence(text):
     rest = text
     delimiter = ""
     previous_delimiter = ""
+    in_inline_literal = False
 
     while rest:
         split = re.split(r"(\s)", rest, maxsplit=1)
@@ -396,9 +397,15 @@ def do_split_first_sentence(text):
             rest = ""
 
         sentence += previous_delimiter + word
+        if word.count("``") % 2:
+            in_inline_literal = not in_inline_literal
 
-        if sentence.endswith(ABBREVIATIONS) or _ends_with_ellipsis(sentence):
-            # Ignore false end of sentence (abbreviations and ellipses).
+        if (
+            sentence.endswith(ABBREVIATIONS)
+            or _ends_with_ellipsis(sentence)
+            or in_inline_literal
+        ):
+            # Ignore punctuation in abbreviations, ellipses and inline literals.
             pass
         elif sentence.endswith((".", "?", "!")):
             break
