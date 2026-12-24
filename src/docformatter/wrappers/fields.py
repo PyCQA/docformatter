@@ -197,18 +197,14 @@ def _do_wrap_field(field_name, field_body, indentation, wrap_length):
     else:
         _subsequent = 2 * indentation
 
-    _wrapped_field = textwrap.wrap(
-        textwrap.dedent(f"{field_name}{field_body}"),
+    # Collapse repeated spaces before wrapping. Doing it afterwards leaves lines
+    # that are too short, which the next run would wrap differently.
+    return textwrap.wrap(
+        re.sub(" +", " ", textwrap.dedent(f"{field_name}{field_body}")),
         width=wrap_length,
         initial_indent=indentation,
         subsequent_indent=_subsequent,
     )
-
-    for _idx, _field in enumerate(_wrapped_field):
-        _indent = indentation if _idx == 0 else _subsequent
-        _wrapped_field[_idx] = f"{_indent}{re.sub(' +', ' ', _field.strip())}"
-
-    return _wrapped_field
 
 
 def do_wrap_google_description(
