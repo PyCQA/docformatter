@@ -273,6 +273,23 @@ def test_do_split_summary_preserves_continuation_and_paragraph():
 
 
 @pytest.mark.unit
+def test_do_split_summary_keeps_tab_indentation():
+    """Indent the remainder of the summary with the characters of the docstring."""
+    lines = [
+        "First sentence. Second sentence is long",
+        "\t\tand continues here.",
+        "\t\tThis is the last line.",
+    ]
+
+    assert do_split_summary(lines) == [
+        "First sentence.",
+        "",
+        "\t\tSecond sentence is long and continues here.",
+        "\t\tThis is the last line.",
+    ]
+
+
+@pytest.mark.unit
 @pytest.mark.parametrize(
     "test_key",
     [

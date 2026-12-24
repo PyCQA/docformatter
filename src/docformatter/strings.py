@@ -460,7 +460,7 @@ def do_split_summary(lines) -> List[str]:
         _indented = lines[_pos] or next(
             (line for line in lines[_pos + 1 :] if line.strip()), ""
         )
-        _leading_spaces = " " * (len(_indented) - len(_indented.lstrip()))
+        _leading_spaces = _indented[: len(_indented) - len(_indented.lstrip())]
         _internal_spaces = " " * (_pos)
         lines.insert(1, "")
         if _pos and not lines[_pos + 1].strip() and lines[_pos + 2].strip():
