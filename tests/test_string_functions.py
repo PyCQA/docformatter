@@ -420,3 +420,14 @@ def test_do_split_summary_and_description(test_key):
     assert result == expected, (
         f"\nFailed {test_key}:\nExpected {expected}" f"\nGot {result}"
     )
+
+
+@pytest.mark.unit
+def test_inline_literal_in_single_line_summary():
+    """The fallback sentence splitter must also skip literal punctuation."""
+    summary = "Return the ``.. deprecated::`` block."
+    assert do_split_summary_and_description(summary) == (summary, "")
+    assert do_split_summary_and_description(summary + " See below.") == (
+        summary,
+        "See below.",
+    )
