@@ -41,7 +41,7 @@ ABBREVIATIONS = (
 ALEMBIC_REGEX = r"^(Revision ID|Revises|Create Date): {0,}"
 """Regular expression to use for finding alembic headers."""
 
-BULLET_REGEX = r"\s*[*\-+] [\S ]+"
+BULLET_REGEX = r"\s*[*\-+\u2022\u2023\u2043] [\S ]+"
 """Regular expression to use for finding bullet lists."""
 
 CODE_PATTERN_REGEX = (
@@ -51,7 +51,7 @@ CODE_PATTERN_REGEX = (
 )
 """Regular expression to use for finding code patterns."""
 
-ENUM_REGEX = r"\s*\d\."
+ENUM_REGEX = r"\s*(\d\.|(#\.|\(?[\d#]\)) )"
 """Regular expression to use for finding enumerated lists."""
 
 EPYTEXT_REGEX = r"@[a-zA-Z0-9_\-\s]+:"
