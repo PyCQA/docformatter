@@ -55,6 +55,7 @@ def do_wrap_summary(
     initial_indent: str,
     subsequent_indent: str,
     wrap_length: int,
+    break_after_colon: bool = True,
 ) -> str:
     """Return line-wrapped summary text.
 
@@ -71,6 +72,8 @@ def do_wrap_summary(
         The indentation string for all the other lines of the summary.
     wrap_length : int
         The column position to wrap the summary lines.
+    break_after_colon : bool
+        Whether a wrapped line may end with a colon.
 
     Returns
     -------
@@ -78,12 +81,24 @@ def do_wrap_summary(
         The summary text from the docstring wrapped at wrap_length columns.
     """
     if wrap_length > 0:
-        return textwrap.fill(
-            do_unwrap_summary(summary),
+        text = do_unwrap_summary(summary)
+        wrapped = textwrap.fill(
+            text,
             width=wrap_length,
             initial_indent=initial_indent,
             subsequent_indent=subsequent_indent,
             **_strings.get_textwrap_options(),
-        ).strip()
+        )
+        if not break_after_colon and ":\n" in wrapped:
+            # Join each colon to the next word so that textwrap can't split them.
+            options = {**_strings.get_textwrap_options(), "break_long_words": False}
+            wrapped = textwrap.fill(
+                re.sub(r":\s+", ":\0", text),
+                width=wrap_length,
+                initial_indent=initial_indent,
+                subsequent_indent=subsequent_indent,
+                **options,
+            ).replace("\0", " ")
+        return wrapped.strip()
     else:
         return summary
