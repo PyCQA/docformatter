@@ -262,17 +262,26 @@ Based on the table at
 #
 #   ? matches the previous pattern between zero or one times.
 #
-# <?({URL_PATTERNS}):(//)?(\S*)>? is used to find the actual link.
+# <?(?<![A-Za-z0-9_./+-])({URL_PATTERNS}):(?!`)(//)?(\S*)>? is used to find
+# the actual link.
 #   <? matches the character < between zero and one times.
+#   (?<![A-Za-z0-9_./+-]) makes sure the scheme is not the end of a longer word.
+#   This ignores words like: profile:read or path/to/file:12
+#   Only ASCII letters count, since a link can follow other scripts without a
+#   space, as in Chinese or Japanese text.
+#
 #   ({URL_PATTERNS}) matches one of the strings in the variable
 #   URL_PATTERNS
 #   : matches a colon.
+#   (?!`) makes sure the colon does not end the name of a reST role.
+#   This ignores roles like: :file:`/etc/hosts`
+#
 #   (//)? matches two forward slashes zero or one time.
 #   (\S*) matches any non-whitespace character between zero and infinity times.
 #   >? matches the character > between zero and one times.
 URL_REGEX = (
     rf"(__ |`{{2}}|`\w[\w. :#\n]*(?=<)|\.\. _[\w. :]+|')?<?"
-    rf"({URL_PATTERNS}):(\//)?(\S*)>?"
+    rf"(?<![A-Za-z0-9_./+-])({URL_PATTERNS}):(?!`)(\//)?(\S*)>?"
 )
 
 URL_SKIP_REGEX = rf"({URL_PATTERNS}):(/){{0,2}}(``|'|[)\]}}>.,;:!?\"]*$)"
