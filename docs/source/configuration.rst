@@ -107,7 +107,8 @@ sign (>).  Four repetitions was selected because:
     * It would be rare for a section header to consist of fewer than four characters.
 
 Shorter underlines made of the recommended adornment characters are also recognized
-unless you set your own regular expression.
+unless you set your own regular expression.  Under a title that contains punctuation,
+the underline has to match the regex and repeat a single character.
 
 The user can override this default list of characters by passing a regex from the
 command line or setting the ``rest-section-adorns`` option in the configuration file.
