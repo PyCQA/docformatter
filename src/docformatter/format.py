@@ -633,6 +633,19 @@ def _get_unmatched_start_end_indices(
 class _Untokenizer(tokenize.Untokenizer):
     __line = ""
 
+    @property
+    def prev_type(self):
+        """Hide the type of the previous token.
+
+        Python 3.12.3 to 3.12.9, 3.13.0 and 3.13.1 use it to add another space
+        between two strings.
+        """
+        return None
+
+    @prev_type.setter
+    def prev_type(self, value):
+        pass
+
     def untokenize(self, iterable):
         def _remember_line(tokens):
             for tok in tokens:
