@@ -84,3 +84,30 @@ def test_numpy_section_is_kept_with_other_adornments(test_args, args):
     formatter = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
 
     assert formatter._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [[""]])
+@pytest.mark.parametrize(
+    "title, underline",
+    [
+        ("sphinx.util.docutils", "~~~~~~~~~~~~~~~~~~~~"),
+        ("Command-line interface", "======================"),
+        ("Clustering package (:mod:`scipy.cluster`)", "=" * 41),
+    ],
+)
+def test_section_title_with_punctuation_is_kept(title, underline, test_args, args):
+    """Keep a punctuated title if a matching underline repeats one character."""
+    summary = f'"""{title}\n{underline}\n\nText.\n"""\n'
+    description = f'"""Do it.\n\n{title}\n{underline}\n{BODY}\n"""\n'
+    mixed = description.replace(underline, "=-=-=-")
+    short = description.replace(underline, "===")
+    # An adornment line after a blank line is a transition, not an underline.
+    transition = f'"""Do it.\n\n{BODY}\n\n{underline}\n\nText.\n"""\n'
+    formatter = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+
+    assert formatter._do_format_code(summary) == summary
+    assert formatter._do_format_code(description) == description
+    assert f"{title} =-=-=- This" in formatter._do_format_code(mixed)
+    assert f"{title} === This" in formatter._do_format_code(short)
+    assert BODY not in formatter._do_format_code(transition)
