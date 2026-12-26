@@ -91,7 +91,7 @@ def _do_remove_preceding_blank_lines(
                     break
                 elif (
                     tokens[j].type in (tokenize.NEWLINE, tokenize.NL)
-                    and tokens[j].line == "\n"
+                    and tokens[j].line in ("\n", "\r\n")
                     and not tokens[j - 1].line.startswith("#")
                 ):
                     _indices_to_remove.append(j)

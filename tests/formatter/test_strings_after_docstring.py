@@ -12,6 +12,7 @@ from docformatter import Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
 @pytest.mark.parametrize("args", [[""], ["--black", ""]])
 @pytest.mark.parametrize(
     "source, expected",
@@ -30,8 +31,10 @@ from docformatter import Formatter
         ),
     ],
 )
-def test_strings_after_docstring(source, expected, test_args, args):
+def test_strings_after_docstring(source, expected, newline, test_args, args):
     """Keep the indentation when two docstrings remove the same blank line."""
+    source = source.replace("\n", newline)
+    expected = expected.replace("\n", newline)
     formatter = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
 
     formatted = formatter._do_format_code(source)
