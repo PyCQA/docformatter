@@ -77,10 +77,11 @@ def test_section_with_other_underline_is_wrapped(build, underline, test_args, ar
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("name", ["Notes", "Attributes", "Methods"])
 @pytest.mark.parametrize("args", [["--rest-section-adorns", "[~]{4,}", ""]])
-def test_numpy_section_is_kept_with_other_adornments(test_args, args):
+def test_numpy_section_is_kept_with_other_adornments(test_args, args, name):
     """Keep NumPy sections whatever the reST adornments are."""
-    source = _function("-----").replace("Usage", "Notes")
+    source = _function("-----").replace("Usage", name)
     formatter = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
 
     assert formatter._do_format_code(source) == source

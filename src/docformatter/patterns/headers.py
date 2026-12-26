@@ -89,6 +89,8 @@ def is_numpy_section_header(line: str) -> Union[Match[str], None]:
         * Notes
         * See Also
         * Examples
+        * Attributes
+        * Methods
 
     Returns
     -------
