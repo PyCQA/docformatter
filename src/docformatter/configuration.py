@@ -50,6 +50,7 @@ except ImportError:
 
 # docformatter Package Imports
 from docformatter import __pkginfo__
+from docformatter.constants import DEFAULT_REST_SECTION_ADORNS
 
 
 class Configurater:
@@ -264,10 +265,7 @@ class Configurater:
             dest="rest_section_adorns",
             default=self.flargs.get(
                 "rest-section-adorns",
-                self.flargs.get(
-                    "rest_section_adorns",
-                    r"[!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~]{4,}",
-                ),
+                self.flargs.get("rest_section_adorns", DEFAULT_REST_SECTION_ADORNS),
             ),
             help="regex for identifying reST section header adornments",
         )
@@ -416,6 +414,12 @@ class Configurater:
                 self.args.config
             ):
                 self.parser.error(f"--config: file not found: {self.args.config}")
+            try:
+                re.compile(self.args.rest_section_adorns)
+            except re.error as error:
+                self.parser.error(
+                    f"--rest-section-adorns: invalid regular expression: {error}"
+                )
             # Standard in has no file to change and no directory to walk, so
             # drop a configured in-place or recursive mode.  An explicit
             # --in-place or --recursive still errors.

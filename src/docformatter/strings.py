@@ -71,11 +71,11 @@ def description_to_list(
         # textwrap.wrap turns a leading newline into a leading space on the
         # first wrapped line. Drop those newlines; they are only separators
         # left after a prior URL or field segment.
-        return textwrap.wrap(
+        return do_wrap_text(
             textwrap.dedent(description).lstrip("\n"),
-            width=wrap_length,
-            initial_indent=indentation,
-            subsequent_indent=indentation,
+            wrap_length,
+            indentation,
+            indentation,
         )
 
     # This is a description containing multiple paragraphs.
@@ -84,11 +84,11 @@ def description_to_list(
         # Splitting on blank lines can leave a newline at the start of a
         # paragraph that followed several of them; textwrap.wrap would turn
         # it into a leading space.
-        _wrapped_line = textwrap.wrap(
+        _wrapped_line = do_wrap_text(
             textwrap.dedent(_line).lstrip("\n"),
-            width=wrap_length,
-            initial_indent=indentation,
-            subsequent_indent=indentation,
+            wrap_length,
+            indentation,
+            indentation,
         )
 
         if _wrapped_line:
@@ -383,6 +383,7 @@ def do_split_first_sentence(text):
     rest = text
     delimiter = ""
     previous_delimiter = ""
+    in_inline_literal = False
 
     while rest:
         split = re.split(r"(\s)", rest, maxsplit=1)
@@ -396,9 +397,15 @@ def do_split_first_sentence(text):
             rest = ""
 
         sentence += previous_delimiter + word
+        if word.count("``") % 2:
+            in_inline_literal = not in_inline_literal
 
-        if sentence.endswith(ABBREVIATIONS) or _ends_with_ellipsis(sentence):
-            # Ignore false end of sentence (abbreviations and ellipses).
+        if (
+            sentence.endswith(ABBREVIATIONS)
+            or _ends_with_ellipsis(sentence)
+            or in_inline_literal
+        ):
+            # Ignore punctuation in abbreviations, ellipses and inline literals.
             pass
         elif sentence.endswith((".", "?", "!")):
             break
@@ -494,6 +501,25 @@ def _ends_summary_before_new_sentence(lines) -> bool:
     )
 
 
+def _continues_sentence(lines, index) -> bool:
+    """Check if the line at index continues the sentence of the line before it.
+
+    A list item, such as `name - description`, isn't a continuation.
+    """
+    _line = lines[index].strip()
+    _previous = lines[index - 1].rstrip()
+
+    return (
+        _line[:1].islower()
+        and not re.match(r"\S+\s*(--?|:|=)\s", _line)
+        and not _patterns.is_probably_beginning_of_sentence(_line)
+        and (
+            not _previous.endswith((".", "?", "!", ":"))
+            or _previous.endswith(ABBREVIATIONS)
+        )
+    )
+
+
 def do_split_summary_and_description(contents):
     """Split docstring into summary and description.
 
@@ -503,6 +529,21 @@ def do_split_summary_and_description(contents):
     split_lines = do_split_summary(split_lines)
 
     for index in range(1, len(split_lines)):
+        if (
+            index + 1 < len(split_lines)
+            and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
+            and _continues_sentence(split_lines, index)
+        ):
+            # Splitting before this line would cut the sentence in two.
+            if not re.match(r"\s*([-*]\s|@)", split_lines[index + 1]):
+                # The symbol is a part of the text, e.g. `a * b`.
+                continue
+            if split_lines[index].rstrip().endswith((".", "?", "!", ":")):
+                return (
+                    "\n".join(split_lines[: index + 1]).strip(),
+                    "\n".join(split_lines[index + 1 :]).rstrip(),
+                )
+
         # Empty line separation would indicate the rest is the description or
         # symbol on second line probably is a description with a list.
         if not split_lines[index].strip() or (
@@ -579,3 +620,59 @@ def do_strip_leading_blank_lines(text):
     found = next((index for index, line in enumerate(split) if line.strip()), 0)
 
     return "\n".join(split[found:])
+
+
+def do_wrap_text(
+    text: str,
+    wrap_length: int,
+    initial_indent: str,
+    subsequent_indent: str,
+) -> List[str]:
+    """Wrap text so that wrapping the result again does not change it.
+
+    A line break replaces the whole gap between two words. When that gap was wider
+    than one space, the next word may fit on the line once the gap is a single
+    space, so the text is wrapped again until the line breaks no longer move.
+
+    Parameters
+    ----------
+    text : str
+        The text to wrap.
+    wrap_length : int
+        The column to wrap each line at.
+    initial_indent : str
+        The indentation to place in front of the first line.
+    subsequent_indent : str
+        The indentation to place in front of all other lines.
+
+    Returns
+    -------
+    _lines : list
+        A list containing each line of the text wrapped at wrap_length.
+    """
+    _wrapper = textwrap.TextWrapper(
+        width=wrap_length,
+        initial_indent=initial_indent,
+        subsequent_indent=subsequent_indent,
+    )
+    text = re.sub(r"[\t\n\v\f\r]", " ", text.expandtabs()).rstrip(" ")
+
+    while True:
+        _lines = _wrapper.wrap(text)
+
+        # Rebuild the text with a single space wherever a line break replaced a gap.
+        # Words that were split at a hyphen have no gap and stay in one piece.
+        _rest = text
+        _narrowed = ""
+        for _idx, _line in enumerate(_lines):
+            _indent = subsequent_indent if _idx else initial_indent
+            _length = len(_line) - len(_indent)
+            _narrowed += _rest[:_length]
+            _rest = _rest[_length:]
+            if _rest.startswith(" "):
+                _narrowed += " "
+                _rest = _rest.lstrip(" ")
+
+        if _narrowed == text:
+            return _lines
+        text = _narrowed

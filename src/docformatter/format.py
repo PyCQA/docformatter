@@ -311,7 +311,7 @@ def _get_attribute_docstring_newlines(
     _offset = 2
 
     for i in range(index + 2, _num_tokens):
-        if tokens[i].line == "\n":
+        if tokens[i].line in ("\n", "\r\n"):
             _offset += 1
         else:
             break
@@ -1146,6 +1146,7 @@ class Formatter:
                     "\n" in summary and not _patterns.is_heuristic_list(contents, False)
                 ),
                 style=self.args.style,
+                rest_sections=self.args.rest_section_adorns,
             )
             or _patterns.do_find_links(summary)
         ):

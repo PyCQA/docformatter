@@ -29,7 +29,7 @@
 # Standard Library Imports
 import re
 from re import Match
-from typing import Union
+from typing import Optional, Union
 
 # docformatter Package Imports
 from docformatter.constants import (
@@ -94,6 +94,7 @@ def is_type_of_list(
     text: str,
     strict: bool,
     style: str,
+    rest_sections: Optional[str] = None,
 ) -> bool:
     """Determine if docstring line is a list.
 
@@ -106,6 +107,8 @@ def is_type_of_list(
         even heuristic lists will be wrapped.
     style : str
         The docstring style in use.  One of 'epytext', 'sphinx', numpy', or 'googlw'.
+    rest_sections : str, optional
+        A regular expression used to find reST section header adornments.
 
     Returns
     -------
@@ -146,7 +149,9 @@ def is_type_of_list(
     # These require looking at consecutive lines together.
     multiline_windows = _create_multiline_windows(split_lines, window_size=2)
     for window in multiline_windows:
-        if is_rest_section_header(window) or is_numpy_section_header(window):
+        if is_rest_section_header(window, rest_sections) or is_numpy_section_header(
+            window
+        ):
             return True
 
     # Check single-line patterns.
@@ -187,6 +192,7 @@ def is_bullet_list(line: str) -> Union[Match[str], None]:
         - item
         * item
         + item
+        • item
 
     See <https://docutils.sourceforge.io/docs/user/rst/quickref.html#bullet-lists>`_
     """
@@ -233,7 +239,9 @@ def is_enumerated_list(line: str) -> Union[Match[str], None]:
     -----
     Enumerated list items have the following pattern:
         1. item
-        2. item
+        2) item
+        (3) item
+        #. item
 
     See <https://docutils.sourceforge.io/docs/user/rst/quickref.html#enumerated-lists>`_
     """
