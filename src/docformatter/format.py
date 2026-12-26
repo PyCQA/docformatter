@@ -1194,6 +1194,7 @@ class Formatter:
         wrap_length = self.args.wrap_summaries - indentation.count("\t") * (
             self.args.tab_width - 1
         )
+        # A line that ends with a colon would be split from the rest on the next run.
         if self.args.make_summary_multi_line:
             beginning = f"{open_quote}\n{indentation}"
             ending = f'\n{indentation}"""'
@@ -1202,6 +1203,7 @@ class Formatter:
                 wrap_length=wrap_length,
                 initial_indent=indentation,
                 subsequent_indent=indentation,
+                break_after_colon=False,
             ).strip()
             return f"{beginning}{summary_wrapped}{ending}"
         else:
@@ -1212,6 +1214,7 @@ class Formatter:
                 wrap_length=wrap_length,
                 initial_indent=indentation,
                 subsequent_indent=indentation,
+                break_after_colon=False,
             ).strip()
             if self.args.close_quotes_on_newline and "\n" in summary_wrapped:
                 summary_wrapped = (
