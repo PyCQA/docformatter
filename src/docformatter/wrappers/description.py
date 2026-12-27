@@ -120,7 +120,7 @@ def do_wrap_description(  # noqa: PLR0913
         and (
             _patterns.is_some_sort_of_code(text)
             or _patterns.do_find_rest_directives(text)
-            or _patterns.is_type_of_list(text, strict, style)
+            or _patterns.is_type_of_list(text, strict, style, rest_sections)
         )
     ):
         if wrap_first_line and wrap_length > 0:

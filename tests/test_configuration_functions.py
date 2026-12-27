@@ -42,6 +42,7 @@ from docformatter.configuration import Configurater
 WRAP_72 = 72
 WRAP_80 = 80
 WRAP_88 = 88
+ARGUMENT_ERROR = 2
 
 
 @pytest.mark.unit
@@ -877,6 +878,22 @@ class TestRestSectionAdornsConfigKey:
 
         assert uut.args.rest_section_adorns == "[~]{4,}"
 
+    @pytest.mark.unit
+    def test_invalid_regex_is_an_error(self, capsys):
+        """Report an invalid regex as a command line error."""
+        uut = Configurater(
+            ["/path/to/docformatter", "--rest-section-adorns", "[=", "file.py"]
+        )
+
+        with pytest.raises(SystemExit) as error:
+            uut.do_parse_arguments()
+
+        assert error.value.code == 2
+        assert (
+            "--rest-section-adorns: invalid regular expression"
+            in capsys.readouterr().err
+        )
+
 
 # filename, configuration body, and the flargs each file type produces.
 CONFIG_FILE_TYPES = [
@@ -1115,6 +1132,26 @@ class TestConfigArgument:
         assert excinfo.value.code == 2
         assert str(config_file) in capsys.readouterr().err
         assert source.read_text(encoding="utf-8") == original
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize(
+        "filename, contents",
+        [
+            ("pyproject.toml", "[tool.docformatter]\nblank =\n"),
+            ("setup.cfg", "[docformatter\nblank = true\n"),
+            ("tox.ini", "[docformatter]\nexclude = %(missing)s\n"),
+        ],
+    )
+    def test_invalid_config_syntax(self, tmp_path, capsys, filename, contents):
+        """Report the offending file without a parser traceback."""
+        config_file = tmp_path / filename
+        config_file.write_text(contents, encoding="utf-8")
+
+        with pytest.raises(SystemExit) as excinfo:
+            Configurater(["docformatter", "--config", str(config_file), "example.py"])
+
+        assert excinfo.value.code == ARGUMENT_ERROR
+        assert str(config_file) in capsys.readouterr().err
 
     @pytest.mark.unit
     def test_missing_config_path(self, capsys):

@@ -56,6 +56,11 @@ with open("tests/_data/string_files/list_patterns.toml", "rb") as f:
     [
         "is_bullet_list",
         "is_enum_list",
+        "is_unicode_bullet_list",
+        "is_enum_list_right_parenthesis",
+        "is_enum_list_parentheses",
+        "is_enum_list_auto_numbered",
+        "is_not_enum_list_without_space",
         "is_option_list",
         "is_option_list_indented",
         "is_list_with_single_hyphen",

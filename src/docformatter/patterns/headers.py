@@ -29,11 +29,12 @@
 # Standard Library Imports
 import re
 from re import Match
-from typing import Union
+from typing import Optional, Union
 
 # docformatter Package Imports
 from docformatter.constants import (
     ALEMBIC_REGEX,
+    DEFAULT_REST_SECTION_ADORNS,
     NUMPY_SECTION_REGEX,
     REST_SECTION_REGEX,
 )
@@ -98,13 +99,18 @@ def is_numpy_section_header(line: str) -> Union[Match[str], None]:
     return re.match(NUMPY_SECTION_REGEX, line)
 
 
-def is_rest_section_header(line: str) -> Union[Match[str], None]:
+def is_rest_section_header(
+    line: str, adornments: Optional[str] = None
+) -> Union[Match[str], None]:
     r"""Check if the line is a reST section header.
 
     Parameters
     ----------
     line : str
         The line to check for reST section header patterns.
+    adornments : str, optional
+        A regular expression the whole underline has to match.  The adornments listed
+        below are used when it is not given.
 
     Notes
     -----
@@ -139,4 +145,15 @@ def is_rest_section_header(line: str) -> Union[Match[str], None]:
     bool
         True if the line matches a reST section header pattern, False otherwise.
     """
-    return re.match(REST_SECTION_REGEX, line)
+    header = re.match(REST_SECTION_REGEX, line)
+
+    # The default asks for four characters, but shorter underlines are valid reST and
+    # have to stay recognized unless the user narrows the adornments.
+    if adornments is None or (header and adornments == DEFAULT_REST_SECTION_ADORNS):
+        return header
+
+    title, _, underline = line.partition("\n")
+    if not re.fullmatch(r"[\w ]+", title):
+        return None
+
+    return re.fullmatch(adornments, underline.strip())

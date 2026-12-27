@@ -38,6 +38,9 @@ import tempfile
 # Third Party Imports
 import pytest
 
+# docformatter Package Imports
+from docformatter.constants import DEFAULT_REST_SECTION_ADORNS
+
 # Root directory is up one because we're in tests/.
 ROOT_DIRECTORY = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
@@ -180,7 +183,7 @@ def test_args(args):
     )
     parser.add_argument(
         "--rest-section-adorns",
-        default=r"[=\-`:'\"~^_*+#<>]{4,}",
+        default=DEFAULT_REST_SECTION_ADORNS,
     )
     parser.add_argument(
         "--wrap-summaries",
