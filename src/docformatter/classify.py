@@ -60,20 +60,17 @@ def do_find_docstring_blocks(tokens: list[TokenInfo]) -> list[tuple[int, int, st
     docstring_blocks = []
 
     for i, token in enumerate(tokens):
-        if (
-            token.type != tokenize.STRING
-            or not (
-                token.string.startswith('"""')
-                or token.string.startswith('r"""')
-                or token.string.startswith('R"""')
-                or token.string.startswith('u"""')
-                or token.string.startswith('U"""')
-                or token.string.startswith("'''")
-                or token.string.startswith("r'''")
-                or token.string.startswith("R'''")
-                or token.string.startswith("u'''")
-                or token.string.startswith("U'''")
-            )
+        if token.type != tokenize.STRING or not (
+            token.string.startswith('"""')
+            or token.string.startswith('r"""')
+            or token.string.startswith('R"""')
+            or token.string.startswith('u"""')
+            or token.string.startswith('U"""')
+            or token.string.startswith("'''")
+            or token.string.startswith("r'''")
+            or token.string.startswith("R'''")
+            or token.string.startswith("u'''")
+            or token.string.startswith("U'''")
         ):
             continue
 
