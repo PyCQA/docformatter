@@ -311,7 +311,7 @@ def _get_attribute_docstring_newlines(
     _offset = 2
 
     for i in range(index + 2, _num_tokens):
-        if tokens[i].line == "\n":
+        if tokens[i].line in ("\n", "\r\n"):
             _offset += 1
         else:
             break

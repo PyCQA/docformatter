@@ -14,6 +14,43 @@ strict = false
 style = "sphinx"
 expected = true
 
+[is_unicode_bullet_list]
+instring = """• parameter\n
+            ‣ parameter\n
+            ⁃ parameter\n"""
+strict = true
+style = "sphinx"
+expected = true
+
+[is_enum_list_right_parenthesis]
+instring = """1) parameter\n
+            2) parameter\n"""
+strict = true
+style = "sphinx"
+expected = true
+
+[is_enum_list_parentheses]
+instring = """(1) parameter\n
+            (2) parameter\n"""
+strict = true
+style = "sphinx"
+expected = true
+
+[is_enum_list_auto_numbered]
+instring = """#. parameter\n
+            #. parameter\n"""
+strict = true
+style = "sphinx"
+expected = true
+
+[is_not_enum_list_without_space]
+instring = """The first line calls the function f with
+            (1)(2) and the hash of the next line is
+            #.x which is not a list marker."""
+strict = true
+style = "sphinx"
+expected = false
+
 [is_option_list]
 instring = """
 -a include all the stuff\n

@@ -11,6 +11,7 @@ Additional contributions by (sorted by name)
 - 0z5a <dinadegttyarenko6@gmail.com>
 - ANSHUL SINGH <72524975+ekanshul@users.noreply.github.com>
 - Adam Dangoor <adamdangoor@gmail.com>
+- AdamT77 <248704068+AdamT77@users.noreply.github.com>
 - Afshaar Ahmed <72347540+afshaarahmed@users.noreply.github.com>
 - Ahmed Haidar <151373555+TheeCoderAhmed@users.noreply.github.com>
 - Alec Merdler <alecmerdler@gmail.com>
@@ -51,6 +52,7 @@ Additional contributions by (sorted by name)
 - Kian-Meng Ang <kianmeng.ang@gmail.com>
 - Kothapalli Johnvaraprasad <160283000+Johnkothapalli@users.noreply.github.com>
 - KotlinIsland <65446343+KotlinIsland@users.noreply.github.com>
+- Leo.chen <leo.chen@felo.ai>
 - Lisha Li <65045844+lli-fincad@users.noreply.github.com>
 - M001N <mail@dataflowsolutions.sk>
 - Manuel Kaufmann <humitos@gmail.com>
@@ -63,6 +65,7 @@ Additional contributions by (sorted by name)
 - Peter Boothe <pboothe@pboothe2.nyc.corp.google.com>
 - Peter Cock <p.j.a.cock@googlemail.com>
 - Roman Claudiu (ClaW) <94641613+RClaudiuM@users.noreply.github.com>
+- S7GMA <104693586+7GMA@users.noreply.github.com>
 - SU, Yanyu <238259854+TohruSu@users.noreply.github.com>
 - Sanjay Santhanam <51058514+Sanjays2402@users.noreply.github.com>
 - Sebastian Weigand <s.weigand.phy@gmail.com>
@@ -79,6 +82,7 @@ Additional contributions by (sorted by name)
 - anticipate218 <3481402509@qq.com>
 - finswimmer <finswimmer77@gmail.com>
 - fudian <fudianchn@gmail.com>
+- goddaehee <59759594+goddaehee@users.noreply.github.com>
 - happlebao <c.x.bao@student.ucc.ie>
 - icp <pangolin@vivaldi.net>
 - joo00der <15151999611@163.com>
@@ -86,5 +90,7 @@ Additional contributions by (sorted by name)
 - koshiro <163620373+k0shir0@users.noreply.github.com>
 - mdemrc <143207001+mdemrc@users.noreply.github.com>
 - serhiy-yevtushenko <syevtushenko@gmail.com>
+- sol <68471507+SolRaze@users.noreply.github.com>
+- tathankochi <75437017+tathankochi@users.noreply.github.com>
 - 神秘的man <2755488504@qq.com>
 - 점[dot] <jum.apzn@gmail.com>
