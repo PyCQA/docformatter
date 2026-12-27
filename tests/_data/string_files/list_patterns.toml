@@ -51,6 +51,40 @@ strict = true
 style = "sphinx"
 expected = false
 
+[is_line_block]
+instring = """Lines are kept as the sender wrote them.
+
+            | 221B Baker Street
+            |
+            | London"""
+strict = true
+style = "sphinx"
+expected = true
+
+[is_line_block_google_args]
+instring = """| 221B Baker Street
+            | London
+
+            Args:
+                name: the person who lives there"""
+strict = true
+style = "sphinx"
+expected = true
+
+[is_not_line_block_inside_paragraph]
+instring = """The value that was passed by the caller, an int
+            | None when the caller did not pass one."""
+strict = true
+style = "sphinx"
+expected = false
+
+[is_not_line_block_substitution]
+instring = """|version| is replaced with the version of the
+            package."""
+strict = true
+style = "sphinx"
+expected = false
+
 [is_option_list]
 instring = """
 -a include all the stuff\n

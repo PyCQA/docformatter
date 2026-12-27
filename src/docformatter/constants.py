@@ -128,6 +128,9 @@ as::
     **kwargs: Arbitrary keyword arguments.
 """
 
+LINE_BLOCK_REGEX = r"(\A|\n[ \t]*\n)[ \t]*\|( |\n|\Z)"
+"""Regular expression to use for finding reST line blocks."""
+
 LITERAL_REGEX = r"[\S ]*::"
 """Regular expression to use for finding literal blocks."""
 
