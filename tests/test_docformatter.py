@@ -267,6 +267,28 @@ def foo():
         assert ret_code == 1
 
     @pytest.mark.system
+    @pytest.mark.parametrize("needs_formatting", [False, True])
+    def test_missing_directory_with_python_file(self, tmp_path, needs_formatting):
+        """Report a missing path even when another input yields a Python file."""
+        existing = tmp_path / "example.py"
+        source = '"""   Needs fixing.   """\n' if needs_formatting else "pass\n"
+        existing.write_text(source)
+        missing = tmp_path / "missing"
+        stderr = io.StringIO()
+
+        ret_code = main._main(
+            argv=["docformatter", "-cr", str(existing), str(missing)],
+            standard_out=io.StringIO(),
+            standard_error=stderr,
+            standard_in=None,
+        )
+
+        assert ret_code == 1
+        assert str(missing) in stderr.getvalue()
+        if needs_formatting:
+            assert str(existing) in stderr.getvalue()
+
+    @pytest.mark.system
     def test_no_python_files_exit_code(self, temporary_directory):
         """Return error code 0 when the paths hold no Python files.
 
