@@ -65,6 +65,7 @@ Additional contributions by (sorted by name)
 - Peter Boothe <pboothe@pboothe2.nyc.corp.google.com>
 - Peter Cock <p.j.a.cock@googlemail.com>
 - Roman Claudiu (ClaW) <94641613+RClaudiuM@users.noreply.github.com>
+- Rustam (Russ) Mukhtarov <118051706+Rustam751@users.noreply.github.com>
 - S7GMA <104693586+7GMA@users.noreply.github.com>
 - SU, Yanyu <238259854+TohruSu@users.noreply.github.com>
 - Sanjay Santhanam <51058514+Sanjays2402@users.noreply.github.com>
@@ -90,6 +91,7 @@ Additional contributions by (sorted by name)
 - koshiro <163620373+k0shir0@users.noreply.github.com>
 - mdemrc <143207001+mdemrc@users.noreply.github.com>
 - serhiy-yevtushenko <syevtushenko@gmail.com>
+- sol <68471507+SolRaze@users.noreply.github.com>
 - tathankochi <75437017+tathankochi@users.noreply.github.com>
 - 神秘的man <2755488504@qq.com>
 - 점[dot] <jum.apzn@gmail.com>
