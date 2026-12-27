@@ -1,19 +1,13 @@
-# This workflow runs when a pull request is closed.
+# This workflow runs when a release pull request is merged.
 #
-# - Gets list of PR labels.
-# - If 'release' label:
-#   - Get release version using Poetry.
-#   - Build the release.
-#   - Draft a new GitHub release.
-#   - Upload the wheel to the new GitHub release.
-#   - Upload wheel to Test PyPi if build succeeds. (Future)
-#   - Test install from Test PyPi. (Future)
-#   - Upload wheel to PyPi if install test succeeds. (Future)
-#   - Generate new CHANGELOG.
-#   - Get next semantic version.
-#   - Close old milestones.
-#   - Create new minor version milestone.
-#   - Create new major version milestone.
+# A release pull request comes from a release/vX.Y.Z branch in this repository,
+# which is created by: python scripts/release.py prepare X.Y.Z
+#
+# - Check that the version files match the branch name.
+# - Create the vX.Y.Z tag and GitHub release, using the CHANGELOG.md section as
+#   the release notes, and attach the wheel.
+#
+# Uploading to PyPI is done by: python scripts/release.py publish X.Y.Z
 name: Do Release Workflow
 
 on:
@@ -23,152 +17,42 @@ on:
     types:
       - closed
 
+permissions:
+  contents: write
+
 jobs:
   create_new_release:
     name: Create New Release
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'release/v')
     runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
 
-      - name: Get PR labels
-        id: prlabels
-        uses: joerick/pr-labels-action@main
-
-      - name: Get release version
-        id: relversion
-        if: contains(steps.prlabels.outputs.labels, ' release ')
+      - name: Check versions and get release notes
         run: |
-          pip install poetry
-          echo "version=$(echo $(poetry version | cut -d' ' -f2))" >> $GITHUB_OUTPUT
-          if [[ $version != *"-rc"* ]]; then
-            echo "do_release=1" >> $GITHUB_ENV
-            echo "do_changelog=1" >> $GITHUB_ENV
-            echo "do_milestones=1" >> $GITHUB_ENV
-          fi
+          version="${BRANCH#release/v}"
+          python3 scripts/release.py check "$version"
+          python3 scripts/release.py notes "$version" > "$RUNNER_TEMP/notes.md"
 
-      - name: Build release
-        id: build
-        if: ${{ env.do_release == 1 }}
+      - name: Build wheel
+        run: pipx run build --wheel
+
+      - name: Create tag and GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          pip install -U pip poetry twine
-          poetry build && twine check dist/* && echo "build_ok=1" >> $GITHUB_ENV
-
-      - name: Cut the release
-        id: cutrelease
-        if: ${{ env.build_ok == 1 }}
-        uses: release-drafter/release-drafter@main
-        with:
-          name: "${{ steps.relversion.outputs.new_tag }}"
-          tag: "${{ steps.relversion.outputs.new_tag }}"
-          version: "${{ steps.relversion.outputs.new_tag }}"
-          prerelease: false
-          publish: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload wheel to GitHub release
-        id: upload-wheel
-        if: ${{ env.build_ok == 1 }}
-        uses: shogo82148/actions-upload-release-asset@main
-        with:
-          upload_url: ${{ steps.cutrelease.outputs.upload_url }}
-          asset_path: ./dist/*.whl
-
-#      - name: Publish to Test PyPi
-#        if: ${{ env.build_ok == 1 }}
-#        uses: pypa/gh-action-pypi-publish@release/v1
-#        with:
-#          user: __token__
-#          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
-#          repository_url: https://test.pypi.org/legacy/
-
-#      - name: Test install from Test PyPI
-#        if: ${{ env.build_ok == 1 }}
-#        run: |
-#          sudo apt-get update
-#          pip install \
-#          --index-url https://test.pypi.org/simple/ \
-#          --extra-index-url https://pypi.org/simple \
-#          docformatter==${{ steps.newversion.outputs.new_version }} && echo "install_ok=1" >> $GITHUB_ENV
-
-#      - name: Publish to PyPi
-#        if: ${{ env.install_ok == 1 }}
-#        uses: pypa/gh-action-pypi-publish@release/v1
-#        with:
-#          user: __token__
-#          password: ${{ secrets.PYPI_API_TOKEN }}
-
-      - name: Generate release changelog
-        uses: heinrichreimer/github-changelog-generator-action@master
-        if: ${{ env.do_changelog == 1 }}
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          sinceTag: "v1.3.1"
-          excludeTagsRegex: "-rc[0-9]"
-          breakingLabel: "Breaking Changes"
-          breakingLabels: "V: major"
-          enhancementLabel: "Features"
-          enhancementLabels: "P: enhancement"
-          bugsLabel: "Bug Fixes"
-          bugLabels: "P: bug"
-          excludeLabels: "release"
-          issues: false
-          issuesWoLabels: false
-          maxIssues: 100
-          pullRequests: true
-          prWoLabels: false
-          author: true
-          unreleased: true
-          compareLink: true
-          stripGeneratorNotice: true
-          verbose: true
-
-      - name: Check if diff
-        if: ${{ env.do_changelog == 1 }}
-        continue-on-error: true
-        run: >
-          git diff --exit-code CHANGELOG.md &&
-          (echo "### No update" && exit 1) || (echo "### Commit update")
-
-      - uses: EndBug/add-and-commit@main
-        name: Commit and push if diff
-        if: ${{ env.do_changelog == 1 }}
-        with:
-          add: CHANGELOG.md
-          message: 'chore: update CHANGELOG.md for new release'
-          author_name: GitHub Actions
-          author_email: action@github.com
-          committer_name: GitHub Actions
-          committer_email: actions@github.com
-          push: true
-
-      - name: Get next semantic version
-        id: nextversion
-        if: ${{ env.do_milestones == 1 }}
-        uses: WyriHaximus/github-action-next-semvers@master
-        with:
-          version: ${{ steps.relversion.outputs.version }}
-
-      - name: Close old milestone
-        if: ${{ env.do_milestones == 1 }}
-        uses: WyriHaximus/github-action-close-milestone@master
-        with:
-          number: ${{ steps.relversion.outputs.version }}
-
-      - name: Create new minor release milestone
-        if: ${{ env.do_milestones == 1 }}
-        uses: WyriHaximus/github-action-create-milestone@master
-        with:
-          title: "${{ steps.nextversion.outputs.v_minor }}"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Create new major release milestone
-        if: ${{ env.do_milestones == 1 }}
-        uses: WyriHaximus/github-action-create-milestone@master
-        with:
-          title: "${{ steps.nextversion.outputs.v_major }}"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          tag="${BRANCH#release/}"
+          gh release create "$tag" dist/*.whl \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$MERGE_SHA" \
+            --title "${tag#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md"
