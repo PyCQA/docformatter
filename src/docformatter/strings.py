@@ -556,12 +556,17 @@ def do_split_summary_and_description(contents):
                 and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
             )
         ):
-            if index > 1 and not split_lines[index].strip():
+            _is_blank = not split_lines[index].strip()
+            if index > 1 and (
+                _is_blank
+                or re.match(GOOGLE_SECTION_REGEX, split_lines[index], re.IGNORECASE)
+            ):
                 # The summary spans several lines, so a sentence may end after the
                 # first one.  Split it as if it were on one line, which is how the
                 # next run would see it.
                 _summary = " ".join(line.strip() for line in split_lines[:index])
-                _lines = do_split_summary([_summary, *split_lines[index:]])
+                _separator = [] if _is_blank else [""]
+                _lines = do_split_summary([_summary, *_separator, *split_lines[index:]])
                 if _lines[0] != _summary:
                     return do_split_summary_and_description("\n".join(_lines))
             return (
