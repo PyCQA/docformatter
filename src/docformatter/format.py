@@ -1318,12 +1318,6 @@ class Formatter:
                 _last_idx = _do_skip_newlines(tokens, _docstr_idx)
                 _skip_indices.update(range(_anchor_idx + 1, _last_idx))
 
-                # The indices in _blocks point into the original token list.  Once
-                # a docstring gains or loses blank lines, they no longer match
-                # self.new_tokens, so record where this docstring lands in the new
-                # list for the blank line removal below.
-                _new_blocks.append((_anchor_idx, len(self.new_tokens), _type))
-
                 _docstring_token = tokens[_docstr_idx]
                 _blank_line_count = _get_newlines_by_type(
                     tokens,
@@ -1343,6 +1337,9 @@ class Formatter:
                     )
                     and not _patterns.is_string_constant(tokens[_docstr_idx - 1])
                 ):
+                    # Remove preceding blank lines only for selected docstrings.
+                    # Earlier edits may have shifted their output token indices.
+                    _new_blocks.append((_anchor_idx, len(self.new_tokens), _type))
                     self._do_add_formatted_docstring(
                         _docstring_token,
                         tokens[_idx + 1],
