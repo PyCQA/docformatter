@@ -521,6 +521,24 @@ def _continues_sentence(lines, index) -> bool:
     )
 
 
+def _is_google_section_header(lines, index) -> bool:
+    """Check if the line at index is a Google section header, such as `Args:`.
+
+    A lowercase name can also be the last word of the sentence that the line before it
+    started. Then it's only a header if indented entries follow it.
+    """
+    _line = lines[index]
+    if not re.match(GOOGLE_SECTION_REGEX, _line, re.IGNORECASE):
+        return False
+
+    _next = lines[index + 1] if index + 1 < len(lines) else ""
+    _has_entries = bool(_next.strip()) and (
+        len(_next) - len(_next.lstrip()) > len(_line) - len(_line.lstrip())
+    )
+
+    return _has_entries or not _continues_sentence(lines, index)
+
+
 def do_split_summary_and_description(contents):
     """Split docstring into summary and description.
 
@@ -550,7 +568,7 @@ def do_split_summary_and_description(contents):
         # A Google section header (e.g. ``Args:``) also starts the description.
         if (
             not split_lines[index].strip()
-            or re.match(GOOGLE_SECTION_REGEX, split_lines[index], re.IGNORECASE)
+            or _is_google_section_header(split_lines, index)
             or (
                 index + 1 < len(split_lines)
                 and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
