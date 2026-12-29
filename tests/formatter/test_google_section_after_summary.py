@@ -46,3 +46,33 @@ def test_google_section_header_ends_summary(header, entry):
     formatted = formatter._do_format_code(source)
     assert formatted == expected
     assert formatter._do_format_code(formatted) == expected
+
+
+@pytest.mark.integration
+def test_section_header_after_summary_with_two_sentences():
+    """The summary is split after its first sentence on the first run."""
+    source = (
+        "def f(x):\n"
+        '    """Compute the value of x, using the settings that the caller\n'
+        "    has passed in. The result is rounded to the number of digits\n"
+        "    from the settings.\n"
+        "    Returns:\n"
+        "        int: The value.\n"
+        '    """\n'
+        "    return x\n"
+    )
+    expected = (
+        "def f(x):\n"
+        '    """Compute the value of x, using the settings that the caller has passed in.\n'
+        "\n"
+        "    The result is rounded to the number of digits from the settings.\n"
+        "\n"
+        "    Returns:\n"
+        "        int: The value.\n"
+        '    """\n'
+        "    return x\n"
+    )
+    formatter = _formatter()
+    formatted = formatter._do_format_code(source)
+    assert formatted == expected
+    assert formatter._do_format_code(formatted) == expected
