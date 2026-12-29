@@ -134,3 +134,27 @@ Arguments
 )
 def test_summary_is_split_before_a_list(source, expected):
     assert _format(source) == expected
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("word", ["attributes", "example", "methods"])
+def test_section_name_that_ends_a_sentence(word):
+    """A section name in lowercase that ends the summary isn't a section header."""
+    source = (
+        '"""Look up the value of x, depending on the following\n'
+        f"{word}:\n"
+        "\n"
+        "* one\n"
+        "* two\n"
+        '"""\n'
+    )
+
+    assert _format(source) == source
+
+
+@pytest.mark.integration
+def test_lowercase_section_header_after_summary():
+    """A lowercase header with indented entries still starts the description."""
+    source = '"""Compute the value\nargs:\n    x: The input.\n"""\n'
+
+    assert _format(source) == source.replace("value\n", "value.\n\n")
