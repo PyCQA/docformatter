@@ -79,10 +79,14 @@ def do_wrap_urls(
         # we need to split the description before the URL, wrap the pre-URL
         # text, and add the URL as a separate line.
         if len(text[text_idx : _url[1]]) > (wrap_length - len(indentation)):
+            _pre_url = text[text_idx:_start]
+            if text_idx:
+                _pre_url = _strings.do_indent_rest_of_line(_pre_url, indentation)
+
             # Wrap everything in the description before the first URL.
             _lines.extend(
                 _strings.description_to_list(
-                    text[text_idx:_start],
+                    _pre_url,
                     indentation,
                     wrap_length,
                 )
