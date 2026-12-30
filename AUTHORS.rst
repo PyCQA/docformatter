@@ -32,6 +32,7 @@ Additional contributions by (sorted by name)
 - Arav-Bhandari <204187985+Arav-Bhandari@users.noreply.github.com>
 - Aryan Katiyar <138711717+Kelpy2004@users.noreply.github.com>
 - Asher Foa <asher@toolchain.com>
+- Ayesha Shafique <Shafiqr504@gmail.com>
 - Benjamin Schubert <contact@benschubert.me>
 - Björn Holtvogt <bjoern.holtvogt@gmail.com>
 - Bob <justaemailbob@gmail.com>
