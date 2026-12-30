@@ -71,6 +71,7 @@ Additional contributions by (sorted by name)
 - Rustam (Russ) Mukhtarov <118051706+Rustam751@users.noreply.github.com>
 - S7GMA <104693586+7GMA@users.noreply.github.com>
 - SU, Yanyu <238259854+TohruSu@users.noreply.github.com>
+- Sadiq Khan <sadiqkhan795@gmail.com>
 - Sanjay Santhanam <51058514+Sanjays2402@users.noreply.github.com>
 - Sebastian Weigand <s.weigand.phy@gmail.com>
 - Shashank Yadav <65058495+shashank11yadav@users.noreply.github.com>
