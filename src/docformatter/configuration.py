@@ -482,11 +482,19 @@ class Configurater:
             except tomllib.TOMLDecodeError as exc:
                 self.parser.error(f"{self.config_file}: {exc}")
 
-        result = config.get("tool", {}).get("docformatter", None)
-        if result is not None:
-            self.flargs = {
-                k: v if isinstance(v, list) else str(v) for k, v in result.items()  # type: ignore
-            }
+        tool = config.get("tool", {})
+        if not isinstance(tool, dict):
+            self.parser.error(f"{self.config_file}: tool must be a table")
+
+        result = tool.get("docformatter")
+        if result is None:
+            return
+        if not isinstance(result, dict):
+            self.parser.error(f"{self.config_file}: tool.docformatter must be a table")
+
+        self.flargs = {
+            k: v if isinstance(v, list) else str(v) for k, v in result.items()  # type: ignore
+        }
 
     def _do_read_parser_configuration(self) -> None:
         """Load configuration information from a *.cfg or *.ini file."""
