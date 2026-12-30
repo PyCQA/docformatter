@@ -205,6 +205,7 @@ def _do_wrap_field(field_name, field_body, indentation, wrap_length):
         width=wrap_length,
         initial_indent=indentation,
         subsequent_indent=_subsequent,
+        **_strings.get_textwrap_options(),
     )
 
 
@@ -312,6 +313,7 @@ def _do_wrap_google_entry(  # noqa: PLR0913
             width=wrap_length,
             initial_indent=_entry_indent,
             subsequent_indent=_entry_indent,
+            **_strings.get_textwrap_options(),
         )
 
     _type_part = f" ({type_hint})" if type_hint else ""
@@ -324,6 +326,7 @@ def _do_wrap_google_entry(  # noqa: PLR0913
         width=wrap_length,
         initial_indent=_entry_indent,
         subsequent_indent=_continuation,
+        **_strings.get_textwrap_options(),
     )
     return _wrapped or [f"{_entry_indent}{_text}"]
 

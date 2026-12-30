@@ -187,6 +187,8 @@ def test_is_f_string():
         ("find_module_docstring", [(0, 1, "module")]),
         ("find_class_docstring", [(1, 6, "class")]),
         ("find_function_docstring", [(1, 8, "function")]),
+        ("find_function_docstring_with_equal_sign", [(1, 8, "function")]),
+        ("find_assigned_string", []),
         ("find_function_docstring_with_decorator", [(4, 11, "function")]),
         ("find_attribute_docstring", [(1, 5, "attribute")]),
         (
