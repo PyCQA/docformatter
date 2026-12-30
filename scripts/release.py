@@ -4,9 +4,10 @@
 The usual sequence is:
 
 1. ``python scripts/release.py status`` to see what has been merged since the
-   last release.
-2. ``python scripts/release.py prepare X.Y.Z`` to create and push the
-   ``release/vX.Y.Z`` branch.  Open the pull request from the link it prints.
+   last release and the suggested next version.
+2. ``python scripts/release.py prepare`` to create and push the
+   ``release/vX.Y.Z`` branch.  Give it a version to override the suggested one.
+   Open the pull request from the link it prints.
 3. Review and merge the pull request.  The ``do-release.yml`` workflow then
    creates the tag and the GitHub release.
 4. ``python scripts/release.py publish X.Y.Z`` to build from the tag and upload
@@ -51,14 +52,20 @@ NOISE = re.compile(
     re.IGNORECASE,
 )
 
+# The Conventional Commits types that do-check-pr-title.yml accepts.
+COMMIT_TYPES = "build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test"
+CONVENTIONAL = re.compile(
+    rf"({COMMIT_TYPES})(\([^()]+\))?(?P<breaking>!)?: \S", re.IGNORECASE
+)
+
 # The first matching pattern decides the section a commit is listed under.
 SECTIONS = (
-    ("Features", re.compile(r"(feat|feature)\b", re.IGNORECASE)),
+    ("Features", re.compile(r"feat(\([^()]+\))?!?: ", re.IGNORECASE)),
     ("Bug Fixes", re.compile(r"(fix|fixes|fixed|bug|bugfix)\b", re.IGNORECASE)),
     (
         "Maintenance",
         re.compile(
-            r"(build|chore|ci|docs?|perf|refactor|style|tests?)\b", re.IGNORECASE
+            r"(build|chore|ci|docs?|perf|refactor|revert|style|tests?)\b", re.IGNORECASE
         ),
     ),
     ("Other Changes", re.compile("")),
@@ -161,6 +168,49 @@ def merged_changes(since, ref):
     return sections, skipped
 
 
+def breaking_changes(since, ref):
+    """Return the subjects of commits marked as breaking changes."""
+    subjects = git("log", "--no-merges", "--format=%s", f"{since}..{ref}").splitlines()
+    footers = git(
+        "log",
+        "--no-merges",
+        "--extended-regexp",
+        "--grep=^BREAKING[ -]CHANGE: ",
+        "--format=%s",
+        f"{since}..{ref}",
+    ).splitlines()
+    return [
+        subject
+        for subject in subjects
+        if subject in footers
+        or ((match := CONVENTIONAL.match(subject)) and match["breaking"])
+    ]
+
+
+def suggest_version(previous, sections):
+    """Return the next version and the reason, or None if nothing has changed.
+
+    Any feature bumps the minor version.  Anything else bumps the micro version.
+    """
+    if not any(sections.values()):
+        return None
+    major, minor, micro = version_key(parse_version(previous))
+    features = len(sections["Features"])
+    if features:
+        return f"{major}.{minor + 1}.0", f"minor bump, feat: {features}"
+    fixes = len(sections["Bug Fixes"])
+    return f"{major}.{minor}.{micro + 1}", f"micro bump, feat: 0, fix: {fixes}"
+
+
+def warn_breaking(since, ref):
+    """Warn about breaking changes, which never bump the major version."""
+    breaking = breaking_changes(since, ref)
+    if breaking:
+        print("\nWARNING: breaking changes; consider choosing a major version:")
+        for subject in breaking:
+            print(f"  {subject}")
+
+
 def changelog_entry(subject, author):
     """Return the changelog line for a change."""
     match = re.fullmatch(r"(.*?)\s*\(#(\d+)\)", subject)
@@ -221,11 +271,26 @@ def status(_args):
                 print(f"  {subject}")
     print(f"\nNot shown: {skipped} dependency, AUTHORS and release commits.")
 
+    unclear = [
+        subject
+        for changes in sections.values()
+        for subject, _ in changes
+        if not CONVENTIONAL.match(subject)
+    ]
+    if unclear:
+        print("\nCheck these for features, as they have no valid type prefix:")
+        for subject in unclear:
+            print(f"  {subject}")
+    warn_breaking(tag, ref)
+    suggestion = suggest_version(tag, sections)
+    if suggestion:
+        print(f"\nSuggested next version: {suggestion[0]} ({suggestion[1]})")
+    else:
+        print("\nThere is nothing to release.")
+
 
 def prepare(args):
     """Create, commit and push the release branch."""
-    version, tag, branch = args.version, f"v{args.version}", f"release/v{args.version}"
-
     if git("branch", "--show-current") != MAIN_BRANCH:
         raise ReleaseError(f"switch to {MAIN_BRANCH} first")
     if git("status", "--porcelain"):
@@ -233,16 +298,26 @@ def prepare(args):
     fetch()
     if git("rev-parse", "HEAD") != git("rev-parse", f"origin/{MAIN_BRANCH}"):
         raise ReleaseError(f"{MAIN_BRANCH} does not match origin; run git pull first")
+
+    previous = last_tag("HEAD")
+    sections, _ = merged_changes(previous, "HEAD")
+    version = args.version
+    if not version:
+        suggestion = suggest_version(previous, sections)
+        if not suggestion:
+            raise ReleaseError(f"nothing to release since {previous}")
+        version, reason = suggestion
+        print(f"Using suggested version {version} ({reason}).")
+    tag, branch = f"v{version}", f"release/v{version}"
+
     if git("tag", "--list", tag):
         raise ReleaseError(f"tag {tag} already exists")
     if git("branch", "--list", branch) or git("ls-remote", "--heads", "origin", branch):
         raise ReleaseError(f"branch {branch} already exists")
-    previous = last_tag("HEAD")
     if version_key(version) <= version_key(parse_version(previous)):
         raise ReleaseError(f"{version} is not newer than {previous}")
     read_versions(ROOT)
 
-    sections, _ = merged_changes(previous, "HEAD")
     changelog = (ROOT / CHANGELOG).read_text(encoding="utf-8")
     heading, separator, history = changelog.partition("\n## ")
     if not separator:
@@ -257,6 +332,7 @@ def prepare(args):
 
     files = (*VERSION_FILES, CHANGELOG)
     run("git", "--no-pager", "diff", "--", *files)
+    warn_breaking(previous, "HEAD")
     print(f"\nYou can edit {CHANGELOG} now, before answering.")
     if not confirm(f"Commit and push {branch}? (No discards the branch and edits)"):
         run("git", "restore", "--", *files)
@@ -340,7 +416,14 @@ def main():
     for command in (status, prepare, publish, check, notes):
         subparser = commands.add_parser(command.__name__, help=command.__doc__)
         subparser.set_defaults(command=command)
-        if command is not status:
+        if command is prepare:
+            subparser.add_argument(
+                "version",
+                nargs="?",
+                type=parse_version,
+                help="such as 1.7.9 (default: the suggested version)",
+            )
+        elif command is not status:
             subparser.add_argument("version", type=parse_version, help="such as 1.7.9")
     args = parser.parse_args()
     try:
