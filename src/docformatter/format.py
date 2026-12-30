@@ -637,8 +637,8 @@ class _Untokenizer(tokenize.Untokenizer):
     def prev_type(self):
         """Hide the type of the previous token.
 
-        Python 3.12.3 to 3.12.9, 3.13.0 and 3.13.1 use it to add another space
-        between two strings.
+        Python 3.12.3 to 3.12.9, 3.13.0 and 3.13.1 use it to add another space between
+        two strings.
         """
         return None
 
