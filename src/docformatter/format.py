@@ -91,7 +91,7 @@ def _do_remove_preceding_blank_lines(
                     break
                 elif (
                     tokens[j].type in (tokenize.NEWLINE, tokenize.NL)
-                    and tokens[j].line == "\n"
+                    and tokens[j].line in ("\n", "\r\n")
                     and not tokens[j - 1].line.startswith("#")
                 ):
                     _indices_to_remove.append(j)
@@ -633,6 +633,19 @@ def _get_unmatched_start_end_indices(
 class _Untokenizer(tokenize.Untokenizer):
     __line = ""
 
+    @property
+    def prev_type(self):
+        """Hide the type of the previous token.
+
+        Python 3.12.3 to 3.12.9, 3.13.0 and 3.13.1 use it to add another space between
+        two strings.
+        """
+        return None
+
+    @prev_type.setter
+    def prev_type(self, value):
+        pass
+
     def untokenize(self, iterable):
         def _remember_line(tokens):
             for tok in tokens:
@@ -801,13 +814,18 @@ class Formatter:
             FormatResult.ok,
         ]
 
-        _files_to_format = _util.find_py_files(
-            list(self.args.files), self.args.recursive, self.args.exclude
-        )
+        # Check explicit paths before discovery filters out non-Python inputs.
+        sources = []
+        for path in self.args.files:
+            if os.path.exists(path):
+                sources.append(path)
+            elif path != "-":
+                outcomes[FormatResult.error] += 1
+                print(f"file not found: {path}", file=self.stderror)
 
-        is_empty = True
-        for filename in _files_to_format:
-            is_empty = False
+        for filename in _util.find_py_files(
+            sources, self.args.recursive, self.args.exclude
+        ):
             try:
                 result = self._do_format_file(filename)
                 outcomes[result] += 1
@@ -815,14 +833,6 @@ class Formatter:
                 outcomes[FormatResult.error] += 1
                 # noinspection PyTypeChecker
                 print(unicode(exception), file=self.stderror)
-
-        # There were no Python files to process.  This is only an error when a
-        # path that was explicitly passed on the command line doesn't exist;
-        # finding no Python files in an existing file or directory is a no-op.
-        if is_empty and any(
-            not os.path.exists(_file) for _file in self.args.files if _file != "-"
-        ):
-            outcomes[FormatResult.error] += 1
 
         for code in return_codes:
             if outcomes[code]:
@@ -1064,7 +1074,11 @@ class Formatter:
             )
 
             # Perform docstring rewriting
-            self._do_rewrite_docstring_blocks(tokens)
+            with _strings.use_textwrap_options(
+                break_on_hyphens=getattr(self.args, "break_on_hyphens", True),
+                break_long_words=getattr(self.args, "break_long_words", True),
+            ):
+                self._do_rewrite_docstring_blocks(tokens)
             _code = _Untokenizer().untokenize(self.new_tokens)
 
             return _strings.do_normalize_line_endings(

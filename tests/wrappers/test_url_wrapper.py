@@ -77,3 +77,28 @@ def test_do_wrap_urls(test_key, url_idx, text_idx):
     # TOML file.
     result = list(do_wrap_urls(source, url_idx, text_idx, "    ", 72))
     assert result == expected, f"\nFailed {test_key}\nExpected {expected}\nGot {result}"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "before, word",
+    [
+        ("Read the page at", "`https://docs.example.com/page`"),
+        ("Read the page", "(https://docs.example.com/page)"),
+        ("Read the", "[page](https://docs.example.com/page)"),
+        ("Install it from", "git+https://git.example.com/page.git"),
+        ("Pass", "--url=https://docs.example.com/page"),
+        ('Read the "page"', "https://docs.example.com/page"),
+    ],
+)
+def test_do_wrap_urls_keeps_word_together(before, word):
+    """Break the line before the word that holds the URL, not inside it."""
+    source = f"{before} {word} for more."
+    end = source.index(" for more.")
+
+    lines, text_idx = do_wrap_urls(
+        source, [(source.index("https"), end)], 0, "    ", 40
+    )
+
+    assert lines == [f"    {before}", f"    {word}"]
+    assert text_idx == end

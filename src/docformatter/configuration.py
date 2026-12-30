@@ -309,6 +309,20 @@ class Configurater:
             "result in a mess (default: False)",
         )
         self.parser.add_argument(
+            "--break-on-hyphens",
+            action=argparse.BooleanOptionalAction,
+            default=str(self.flargs.get("break-on-hyphens", "true")).lower() == "true",
+            help="let wrapping break a line after a hyphen in a word "
+            "(default: True)",
+        )
+        self.parser.add_argument(
+            "--break-long-words",
+            action=argparse.BooleanOptionalAction,
+            default=str(self.flargs.get("break-long-words", "true")).lower() == "true",
+            help="let wrapping split a word longer than the wrap length "
+            "(default: True)",
+        )
+        self.parser.add_argument(
             "--tab-width",
             type=int,
             dest="tab_width",

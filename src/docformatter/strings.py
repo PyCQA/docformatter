@@ -28,9 +28,10 @@
 
 # Standard Library Imports
 import contextlib
+import contextvars
 import re
 import textwrap
-from typing import Iterable, List, Optional, Tuple, Union
+from typing import Iterable, Iterator, List, Optional, Tuple, TypedDict, Union
 
 # docformatter Package Imports
 import docformatter.patterns as _patterns
@@ -38,11 +39,64 @@ import docformatter.util as _util
 import docformatter.wrappers as _wrappers
 from docformatter.constants import (
     ABBREVIATIONS,
+    EPYTEXT_REGEX,
     GOOGLE_SECTION_REGEX,
     QUOTE_TYPES,
     RAW_QUOTE_TYPES,
+    REST_FIELD_REGEX,
+    SPHINX_REGEX,
     UCODE_QUOTE_TYPES,
 )
+
+
+class TextwrapOptions(TypedDict):
+    """The textwrap options that docformatter lets the user set."""
+
+    break_on_hyphens: bool
+    break_long_words: bool
+
+
+_TEXTWRAP_OPTIONS: contextvars.ContextVar[TextwrapOptions] = contextvars.ContextVar(
+    "textwrap_options",
+    default={"break_on_hyphens": True, "break_long_words": True},
+)
+
+
+def get_textwrap_options() -> TextwrapOptions:
+    """Return the options passed to textwrap when wrapping docstring text.
+
+    Returns
+    -------
+    dict
+        The break_on_hyphens and break_long_words options for textwrap.
+    """
+    _options = _TEXTWRAP_OPTIONS.get()
+    return {
+        "break_on_hyphens": _options["break_on_hyphens"],
+        "break_long_words": _options["break_long_words"],
+    }
+
+
+@contextlib.contextmanager
+def use_textwrap_options(
+    *, break_on_hyphens: bool, break_long_words: bool
+) -> Iterator[None]:
+    """Use the given textwrap options for all wrapping inside the block.
+
+    Parameters
+    ----------
+    break_on_hyphens : bool
+        Whether textwrap may break a line after a hyphen in a word.
+    break_long_words : bool
+        Whether textwrap may break a word longer than the wrap length.
+    """
+    _token = _TEXTWRAP_OPTIONS.set(
+        {"break_on_hyphens": break_on_hyphens, "break_long_words": break_long_words}
+    )
+    try:
+        yield
+    finally:
+        _TEXTWRAP_OPTIONS.reset(_token)
 
 
 def description_to_list(
@@ -521,6 +575,19 @@ def _continues_sentence(lines, index) -> bool:
     )
 
 
+def _starts_section_or_field(line) -> bool:
+    """Check if the line is a Google section header or starts a field.
+
+    A role at the start of a line, such as :class:`Foo`, isn't a field.
+    """
+    return bool(
+        re.match(GOOGLE_SECTION_REGEX, line, re.IGNORECASE)
+        or re.match(
+            rf"\s*({REST_FIELD_REGEX}|{SPHINX_REGEX}|{EPYTEXT_REGEX})(?!`)", line
+        )
+    )
+
+
 def do_split_summary_and_description(contents):
     """Split docstring into summary and description.
 
@@ -530,6 +597,13 @@ def do_split_summary_and_description(contents):
     split_lines = do_split_summary(split_lines)
 
     for index in range(1, len(split_lines)):
+        # A doctest is never a part of the summary.
+        if split_lines[index].lstrip().startswith(">>>"):
+            return (
+                "\n".join(split_lines[:index]).strip(),
+                "\n".join(split_lines[index:]).rstrip(),
+            )
+
         if (
             index + 1 < len(split_lines)
             and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
@@ -547,21 +621,25 @@ def do_split_summary_and_description(contents):
 
         # Empty line separation would indicate the rest is the description or
         # symbol on second line probably is a description with a list.
-        # A Google section header (e.g. ``Args:``) also starts the description.
+        # A Google section header (e.g. ``Args:``) or a field (e.g. ``:return:``)
+        # also starts the description.
+        _is_blank = not split_lines[index].strip()
+        _is_section_or_field = _starts_section_or_field(split_lines[index])
         if (
-            not split_lines[index].strip()
-            or re.match(GOOGLE_SECTION_REGEX, split_lines[index], re.IGNORECASE)
+            _is_blank
+            or _is_section_or_field
             or (
                 index + 1 < len(split_lines)
                 and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
             )
         ):
-            if index > 1 and not split_lines[index].strip():
+            if index > 1 and (_is_blank or _is_section_or_field):
                 # The summary spans several lines, so a sentence may end after the
                 # first one.  Split it as if it were on one line, which is how the
                 # next run would see it.
                 _summary = " ".join(line.strip() for line in split_lines[:index])
-                _lines = do_split_summary([_summary, *split_lines[index:]])
+                _separator = [] if _is_blank else [""]
+                _lines = do_split_summary([_summary, *_separator, *split_lines[index:]])
                 if _lines[0] != _summary:
                     return do_split_summary_and_description("\n".join(_lines))
             return (
@@ -660,6 +738,7 @@ def do_wrap_text(
         width=wrap_length,
         initial_indent=initial_indent,
         subsequent_indent=subsequent_indent,
+        **get_textwrap_options(),
     )
     text = re.sub(r"[\t\n\v\f\r]", " ", text.expandtabs()).rstrip(" ")
 
