@@ -798,13 +798,18 @@ class Formatter:
             FormatResult.ok,
         ]
 
-        _files_to_format = _util.find_py_files(
-            list(self.args.files), self.args.recursive, self.args.exclude
-        )
+        # Check explicit paths before discovery filters out non-Python inputs.
+        sources = []
+        for path in self.args.files:
+            if os.path.exists(path):
+                sources.append(path)
+            elif path != "-":
+                outcomes[FormatResult.error] += 1
+                print(f"file not found: {path}", file=self.stderror)
 
-        is_empty = True
-        for filename in _files_to_format:
-            is_empty = False
+        for filename in _util.find_py_files(
+            sources, self.args.recursive, self.args.exclude
+        ):
             try:
                 result = self._do_format_file(filename)
                 outcomes[result] += 1
@@ -812,14 +817,6 @@ class Formatter:
                 outcomes[FormatResult.error] += 1
                 # noinspection PyTypeChecker
                 print(unicode(exception), file=self.stderror)
-
-        # There were no Python files to process.  This is only an error when a
-        # path that was explicitly passed on the command line doesn't exist;
-        # finding no Python files in an existing file or directory is a no-op.
-        if is_empty and any(
-            not os.path.exists(_file) for _file in self.args.files if _file != "-"
-        ):
-            outcomes[FormatResult.error] += 1
 
         for code in return_codes:
             if outcomes[code]:
