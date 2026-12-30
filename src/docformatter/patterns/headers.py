@@ -89,6 +89,8 @@ def is_numpy_section_header(line: str) -> Union[Match[str], None]:
         * Notes
         * See Also
         * Examples
+        * Attributes
+        * Methods
 
     Returns
     -------
@@ -153,7 +155,12 @@ def is_rest_section_header(
         return header
 
     title, _, underline = line.partition("\n")
-    if not re.fullmatch(r"[\w ]+", title):
+    underline = underline.strip()
+    # A line with punctuation can also be prose or a table row, so its underline has to
+    # repeat a single character.
+    if not title.strip() or (
+        not re.fullmatch(r"[\w ]+", title) and len(set(underline)) != 1
+    ):
         return None
 
-    return re.fullmatch(adornments, underline.strip())
+    return re.fullmatch(adornments, underline)

@@ -201,6 +201,16 @@ def test_args(args):
         default=False,
     )
     parser.add_argument(
+        "--break-on-hyphens",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
+    parser.add_argument(
+        "--break-long-words",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
+    parser.add_argument(
         "--tab-width",
         type=int,
         dest="tab_width",
