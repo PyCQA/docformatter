@@ -210,6 +210,16 @@ you can ask for help in the `# general`_ channel.
 
  .. _`# general`: https://discord.com/channels/825463413634891776/934197425357336596
 
+Contributing
+============
+
+Pull requests are welcome.  Pull request titles must follow the
+`Conventional Commits`_ specification, such as ``fix: handle empty docstrings``.
+See the `contributing guide`_ for the details and how to run the tests.
+
+.. _`Conventional Commits`: https://www.conventionalcommits.org/en/v1.0.0/
+.. _`contributing guide`: https://github.com/PyCQA/docformatter/blob/master/CONTRIBUTING.md
+
 Issues
 ======
 

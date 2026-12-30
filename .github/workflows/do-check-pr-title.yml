@@ -3,7 +3,8 @@
 #
 # Pull requests are squash merged, so the title becomes the commit subject that
 # scripts/release.py uses to build the changelog and suggest the next version.
-# Keep the types below in line with COMMIT_TYPES in that script.
+# Keep the types below in line with COMMIT_TYPES in that script and with the table
+# in CONTRIBUTING.md.
 name: Check PR Title
 
 on:
@@ -41,4 +42,5 @@ jobs:
           echo "Other types: build, chore, ci, docs, perf, refactor, revert, style, test."
           echo "Add '!' before the colon for a breaking change."
           echo "Editing the title runs this check again."
+          echo "See https://github.com/PyCQA/docformatter/blob/master/CONTRIBUTING.md"
           exit 1
