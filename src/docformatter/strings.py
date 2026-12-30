@@ -723,10 +723,11 @@ def do_wrap_text(
         _rest = text
         _narrowed = ""
         for _idx, _line in enumerate(_lines):
-            _indent = subsequent_indent if _idx else initial_indent
-            _length = len(_line) - len(_indent)
-            _narrowed += _rest[:_length]
-            _rest = _rest[_length:]
+            _content = _line[len(subsequent_indent if _idx else initial_indent) :]
+            # textwrap drops the leading spaces of the text if its first word does
+            # not fit on the line after them.
+            _rest = _rest[_rest.index(_content) + len(_content) :]
+            _narrowed += _content
             if _rest.startswith(" "):
                 _narrowed += " "
                 _rest = _rest.lstrip(" ")
