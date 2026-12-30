@@ -39,6 +39,7 @@ Additional contributions by (sorted by name)
 - Chandan Kumar <99543778+RavSinghChandan@users.noreply.github.com>
 - Daniel Goldman <danielgoldman4@gmail.com>
 - Devansh <shahdevansh@users.noreply.github.com>
+- Devansh Shah <shahdevansh@users.noreply.github.com>
 - Doyle Rowland <doyle.rowland@reliaqual.com>
 - Eljees <57435526+Eljees@users.noreply.github.com>
 - Elliot Ford <elliot.ford@astrazeneca.com>
@@ -71,6 +72,7 @@ Additional contributions by (sorted by name)
 - Rustam (Russ) Mukhtarov <118051706+Rustam751@users.noreply.github.com>
 - S7GMA <104693586+7GMA@users.noreply.github.com>
 - SU, Yanyu <238259854+TohruSu@users.noreply.github.com>
+- Sadiq Khan <sadiqkhan795@gmail.com>
 - Sanjay Santhanam <51058514+Sanjays2402@users.noreply.github.com>
 - Sebastian Weigand <s.weigand.phy@gmail.com>
 - Shashank Yadav <65058495+shashank11yadav@users.noreply.github.com>
@@ -90,6 +92,7 @@ Additional contributions by (sorted by name)
 - happlebao <c.x.bao@student.ucc.ie>
 - icp <pangolin@vivaldi.net>
 - joo00der <15151999611@163.com>
+- juno-kyojin <136924962+juno-kyojin@users.noreply.github.com>
 - kelly <kelly@eclipse.id.au>
 - koshiro <163620373+k0shir0@users.noreply.github.com>
 - mdemrc <143207001+mdemrc@users.noreply.github.com>

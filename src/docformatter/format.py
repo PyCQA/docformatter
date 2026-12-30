@@ -91,7 +91,7 @@ def _do_remove_preceding_blank_lines(
                     break
                 elif (
                     tokens[j].type in (tokenize.NEWLINE, tokenize.NL)
-                    and tokens[j].line == "\n"
+                    and tokens[j].line in ("\n", "\r\n")
                     and not tokens[j - 1].line.startswith("#")
                 ):
                     _indices_to_remove.append(j)
@@ -632,6 +632,19 @@ def _get_unmatched_start_end_indices(
 
 class _Untokenizer(tokenize.Untokenizer):
     __line = ""
+
+    @property
+    def prev_type(self):
+        """Hide the type of the previous token.
+
+        Python 3.12.3 to 3.12.9, 3.13.0 and 3.13.1 use it to add another space between
+        two strings.
+        """
+        return None
+
+    @prev_type.setter
+    def prev_type(self, value):
+        pass
 
     def untokenize(self, iterable):
         def _remember_line(tokens):
