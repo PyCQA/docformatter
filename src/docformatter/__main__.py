@@ -140,11 +140,9 @@ def _main(argv, standard_out, standard_error, standard_in):
     )
 
     if "-" in configurator.args.files:
-        formator.do_format_standard_in(
-            configurator.parser,
-        )
-    else:
-        return formator.do_format_files()
+        return formator.do_format_standard_in(configurator.parser)
+
+    return formator.do_format_files()
 
 
 def main():

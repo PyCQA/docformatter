@@ -884,6 +884,40 @@ def foo():
     @pytest.mark.system
     @pytest.mark.parametrize(
         "arguments",
+        [["--check", "-"], ["--check", "--diff", "-"]],
+        ids=["check", "check-with-diff"],
+    )
+    @pytest.mark.parametrize("contents", ['"""sample"""\n'])
+    def test_check_standard_in_needs_formatting(
+        self, run_docformatter, arguments, contents
+    ):
+        """Report when standard input needs formatting."""
+        stdout, stderr = run_docformatter.communicate(contents.encode())
+
+        assert run_docformatter.returncode == 3
+        assert stderr.decode().splitlines() == ["-"]
+        if "--diff" in arguments:
+            assert stdout.decode().splitlines() == [
+                "--- before/-",
+                "+++ after/-",
+                "@@ -1 +1 @@",
+                '-"""sample"""',
+                '+"""Sample."""',
+            ]
+        else:
+            assert stdout == b""
+
+    @pytest.mark.system
+    @pytest.mark.parametrize("arguments", [["--check", "-"]])
+    @pytest.mark.parametrize("contents", ["", '"""Sample."""\n'])
+    def test_check_standard_in_is_clean(self, run_docformatter, contents):
+        """Stay silent when standard input needs no changes."""
+        assert run_docformatter.communicate(contents.encode()) == (b"", b"")
+        assert run_docformatter.returncode == 0
+
+    @pytest.mark.system
+    @pytest.mark.parametrize(
+        "arguments",
         [
             ["foo.py", "-"],
             ["--in-place", "-"],

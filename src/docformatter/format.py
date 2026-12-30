@@ -736,13 +736,20 @@ class Formatter:
 
         self.new_tokens: list[tokenize.TokenInfo] = []
 
-    def do_format_standard_in(self, parser: argparse.ArgumentParser) -> None:
-        """Print formatted text from standard in to standard out.
+    def do_format_standard_in(
+        self, parser: argparse.ArgumentParser
+    ) -> Union[int, None]:
+        """Check or format text from standard input.
 
         Parameters
         ----------
         parser : argparse.ArgumentParser
             The argument parser containing the formatting options.
+
+        Returns
+        -------
+        int or None
+            A FormatResult code when checking, or None after writing output.
         """
         if len(self.args.files) > 1:
             parser.error("cannot mix standard in and regular files")
@@ -778,9 +785,18 @@ class Formatter:
         bom = "\ufeff" if source.startswith("\ufeff") else ""
         formatted_source = bom + self._do_format_code(source[len(bom) :])
 
+        if self.args.check:
+            if source == formatted_source:
+                return FormatResult.ok
+            print("-", file=self.stderror)
+            if self.args.diff:
+                self._print_diff("-", source, formatted_source)
+            return FormatResult.format_required
+
         stdout.write(
             formatted_source.encode(encoding) if encoding else formatted_source
         )
+        return None
 
     def do_format_files(self) -> Union[int, None]:
         """Format multiple files.
@@ -1007,25 +1023,27 @@ class Formatter:
                 show_diff = True
 
             if show_diff:
-                diff = difflib.unified_diff(
-                    source.splitlines(),
-                    formatted_source.splitlines(),
-                    f"before/{filename}",
-                    f"after/{filename}",
-                    lineterm="",
-                )
-                diff_text = "\n".join(list(diff) + [""])
-                # The diff is only for display, so escape characters the output
-                # encoding cannot represent (e.g. an emoji on a Windows code page)
-                # instead of failing with UnicodeEncodeError.
-                encoding = getattr(self.stdout, "encoding", None)
-                if encoding:
-                    diff_text = diff_text.encode(
-                        encoding, errors="backslashreplace"
-                    ).decode(encoding)
-                self.stdout.write(diff_text)
+                self._print_diff(filename, source, formatted_source)
 
         return ret
+
+    def _print_diff(self, filename: str, source: str, formatted_source: str) -> None:
+        """Write a unified diff to standard output."""
+        diff = difflib.unified_diff(
+            source.splitlines(),
+            formatted_source.splitlines(),
+            f"before/{filename}",
+            f"after/{filename}",
+            lineterm="",
+        )
+        diff_text = "\n".join(list(diff) + [""])
+        # Escape characters that the output encoding cannot represent.
+        encoding = getattr(self.stdout, "encoding", None)
+        if encoding:
+            diff_text = diff_text.encode(encoding, errors="backslashreplace").decode(
+                encoding
+            )
+        self.stdout.write(diff_text)
 
     def _do_format_code(self, source: str) -> str:
         """Return source code with docstrings formatted.
