@@ -166,6 +166,55 @@ def foo():
             assert "def foo" not in output_file
 
     @pytest.mark.system
+    def test_wrap_description_with_inline_literal(self, tmp_path):
+        """Wrap inline literals in both summary and description (issue #272)."""
+        source = (
+            "def format_record():\n"
+            '    """\n'
+            "    Return a formatted ``record`` for callers that need a "
+            "readable display.\n"
+            "\n"
+            "    The ``record`` contains fields that can be included in "
+            "the final rendered result.\n"
+            '    """\n'
+            "    pass\n"
+        )
+        expected = (
+            "def format_record():\n"
+            '    """\n'
+            "    Return a formatted ``record`` for callers that need a\n"
+            "    readable display.\n"
+            "\n"
+            "    The ``record`` contains fields that can be included in\n"
+            "    the final rendered result.\n"
+            '    """\n'
+            "    pass\n"
+        )
+        path = tmp_path / "example.py"
+        path.write_text(source, encoding="utf-8")
+
+        args = [
+            "my_fake_program",
+            "--black",
+            "--make-summary-multi-line",
+            "--pre-summary-newline",
+            "--wrap-summaries",
+            "60",
+            "--wrap-descriptions",
+            "60",
+            "--in-place",
+            str(path),
+        ]
+        for _ in range(2):
+            main._main(
+                argv=args,
+                standard_out=io.StringIO(),
+                standard_error=io.StringIO(),
+                standard_in=None,
+            )
+            assert path.read_text(encoding="utf-8") == expected
+
+    @pytest.mark.system
     @pytest.mark.parametrize(
         "contents",
         [
