@@ -224,6 +224,29 @@ def test_do_format_code_inline_comment_after_docstring(test_args, args):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("args", [NO_ARGS])
+def test_annotated_attribute_docstrings(test_args, args):
+    """Each annotated field has its own docstring, even without a default."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = (
+        "class User:\n"
+        '    """Account settings."""\n\n'
+        "    name: str\n"
+        '    """user name"""\n\n'
+        "    aliases: list[\n        str\n    ]\n"
+        '    """alternative names"""\n'
+    )
+    expected = source.replace("user name", "User name.").replace(
+        "alternative names", "Alternative names."
+    )
+
+    result = uut._do_format_code(source)
+
+    assert result == expected
+    assert uut._do_format_code(result) == expected
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("prefix_lines", [0, 12])
 @pytest.mark.parametrize("blank_lines", [0, 1, 2, 3])
 @pytest.mark.parametrize("definition", ["def f():\n    pass\n", "class C:\n    pass\n"])

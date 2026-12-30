@@ -1137,7 +1137,8 @@ expected='''class C:
     """Class.""" #noqa
 
     attr: int
-    """Attr."""'''
+    """Attr."""
+'''
 
 [issue_187]
 source='''

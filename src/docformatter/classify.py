@@ -27,6 +27,7 @@
 """This module provides docformatter's classification functions."""
 
 # Standard Library Imports
+import keyword
 import re
 import sys
 import tokenize
@@ -210,26 +211,36 @@ def is_attribute_docstring(
     if index < 2:  # noqa: PLR2004
         return False
 
-    # Step 1: Find the previous NEWLINE before the docstring
-    k = index - 1
-    while k > 0 and tokens[k].type != tokenize.NEWLINE:
-        k -= 1
+    # NEWLINE ends a logical statement. NL may be inside a multiline
+    # annotation, or on a blank or comment-only line.
+    end = index - 1
+    while end > 0 and tokens[end].type != tokenize.NEWLINE:
+        end -= 1
+    start = end
+    while start > 0 and tokens[start - 1].type != tokenize.NEWLINE:
+        start -= 1
 
-    # Step 2: Check for '=' or ':' on the line *before* the docstring
-    seen_equal_or_colon = False
-    for tok in tokens[0:index]:
-        if tok.type == tokenize.OP and tok.string == "=" and '"""' not in tok.line:
-            seen_equal_or_colon = True
-            break
-        else:
-            seen_equal_or_colon = False
-
-    if not seen_equal_or_colon:
-        return False
-
-    # Step 3: A string nested inside brackets is an argument or a collection
-    # element, not an attribute docstring.
-    return not _is_inside_brackets(tokens, index)
+    ignored = (
+        tokenize.ENCODING,
+        tokenize.INDENT,
+        tokenize.DEDENT,
+        tokenize.COMMENT,
+        tokenize.NL,
+    )
+    statement = [tok for tok in tokens[start:end] if tok.type not in ignored]
+    # An annotated field need not have a default. Only a leading 'name: type'
+    # counts, since colons also appear in slices and block headers.
+    annotated = (
+        len(statement) > 2  # noqa: PLR2004
+        and statement[0].type == tokenize.NAME
+        and not keyword.iskeyword(statement[0].string)
+        and statement[1].string == ":"
+    )
+    assigned = any(
+        tok.type == tokenize.OP and tok.string == "=" and '"""' not in tok.line
+        for tok in statement
+    )
+    return (annotated or assigned) and not _is_inside_brackets(tokens, index)
 
 
 def _is_inside_brackets(
