@@ -1046,7 +1046,11 @@ class Formatter:
             )
 
             # Perform docstring rewriting
-            self._do_rewrite_docstring_blocks(tokens)
+            with _strings.use_textwrap_options(
+                break_on_hyphens=getattr(self.args, "break_on_hyphens", True),
+                break_long_words=getattr(self.args, "break_long_words", True),
+            ):
+                self._do_rewrite_docstring_blocks(tokens)
             _code = _Untokenizer().untokenize(self.new_tokens)
 
             return _strings.do_normalize_line_endings(
@@ -1154,11 +1158,16 @@ class Formatter:
             return docstring
 
         if description:
+            # Sentences moved here from the summary are joined into one line.
+            _first_line = description.strip().split("\n", 1)[0]
             return self._do_format_multiline_docstring(
                 indentation,
                 summary,
                 description,
                 open_quote,
+                wrap_first_line=all(
+                    _line.strip() != _first_line for _line in contents.splitlines()
+                ),
             )
 
         return self._do_format_oneline_docstring(
@@ -1225,6 +1234,8 @@ class Formatter:
         summary: str,
         description: str,
         open_quote: str,
+        *,
+        wrap_first_line: bool = False,
     ) -> str:
         """Format multiline docstrings.
 
@@ -1239,6 +1250,9 @@ class Formatter:
         open_quote : str
             The type of quote used by the original docstring.  Selected from
             QUOTE_TYPES.
+        wrap_first_line : bool
+            Whether to wrap the first line of the description even if the rest of
+            it isn't wrapped.
 
         Returns
         -------
@@ -1269,6 +1283,7 @@ class Formatter:
             preserve_line_breaks=getattr(
                 self.args, "preserve_description_line_breaks", False
             ),
+            wrap_first_line=wrap_first_line,
         )
         post_description = "\n" if self.args.post_description_blank else ""
         return f'''\
