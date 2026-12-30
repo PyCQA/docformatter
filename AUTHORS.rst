@@ -90,6 +90,7 @@ Additional contributions by (sorted by name)
 - happlebao <c.x.bao@student.ucc.ie>
 - icp <pangolin@vivaldi.net>
 - joo00der <15151999611@163.com>
+- juno-kyojin <136924962+juno-kyojin@users.noreply.github.com>
 - kelly <kelly@eclipse.id.au>
 - koshiro <163620373+k0shir0@users.noreply.github.com>
 - mdemrc <143207001+mdemrc@users.noreply.github.com>
