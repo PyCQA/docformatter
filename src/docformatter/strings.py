@@ -38,6 +38,7 @@ import docformatter.util as _util
 import docformatter.wrappers as _wrappers
 from docformatter.constants import (
     ABBREVIATIONS,
+    GOOGLE_SECTION_REGEX,
     QUOTE_TYPES,
     RAW_QUOTE_TYPES,
     UCODE_QUOTE_TYPES,
@@ -132,7 +133,7 @@ def do_clean_excess_whitespace(text: str, indentation: str) -> str:
     _lines = text.splitlines()
 
     for _idx, _line in enumerate(_lines):
-        if indentation and _line[: len(indentation)] == indentation:
+        if _idx > 0 and _line.strip():
             _lines[_idx] = f" {_line.strip()}"
 
     return f'{indentation}{"".join(list(_lines))}'
@@ -501,6 +502,25 @@ def _ends_summary_before_new_sentence(lines) -> bool:
     )
 
 
+def _continues_sentence(lines, index) -> bool:
+    """Check if the line at index continues the sentence of the line before it.
+
+    A list item, such as `name - description`, isn't a continuation.
+    """
+    _line = lines[index].strip()
+    _previous = lines[index - 1].rstrip()
+
+    return (
+        _line[:1].islower()
+        and not re.match(r"\S+\s*(--?|:|=)\s", _line)
+        and not _patterns.is_probably_beginning_of_sentence(_line)
+        and (
+            not _previous.endswith((".", "?", "!", ":"))
+            or _previous.endswith(ABBREVIATIONS)
+        )
+    )
+
+
 def do_split_summary_and_description(contents):
     """Split docstring into summary and description.
 
@@ -510,11 +530,31 @@ def do_split_summary_and_description(contents):
     split_lines = do_split_summary(split_lines)
 
     for index in range(1, len(split_lines)):
-        # Empty line separation would indicate the rest is the description or
-        # symbol on second line probably is a description with a list.
-        if not split_lines[index].strip() or (
+        if (
             index + 1 < len(split_lines)
             and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
+            and _continues_sentence(split_lines, index)
+        ):
+            # Splitting before this line would cut the sentence in two.
+            if not re.match(r"\s*([-*]\s|@)", split_lines[index + 1]):
+                # The symbol is a part of the text, e.g. `a * b`.
+                continue
+            if split_lines[index].rstrip().endswith((".", "?", "!", ":")):
+                return (
+                    "\n".join(split_lines[: index + 1]).strip(),
+                    "\n".join(split_lines[index + 1 :]).rstrip(),
+                )
+
+        # Empty line separation would indicate the rest is the description or
+        # symbol on second line probably is a description with a list.
+        # A Google section header (e.g. ``Args:``) also starts the description.
+        if (
+            not split_lines[index].strip()
+            or re.match(GOOGLE_SECTION_REGEX, split_lines[index], re.IGNORECASE)
+            or (
+                index + 1 < len(split_lines)
+                and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
+            )
         ):
             if index > 1 and not split_lines[index].strip():
                 # The summary spans several lines, so a sentence may end after the

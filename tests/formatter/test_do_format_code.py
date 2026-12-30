@@ -227,15 +227,16 @@ def test_do_format_code_inline_comment_after_docstring(test_args, args):
 @pytest.mark.parametrize("prefix_lines", [0, 12])
 @pytest.mark.parametrize("blank_lines", [0, 1, 2, 3])
 @pytest.mark.parametrize("definition", ["def f():\n    pass\n", "class C:\n    pass\n"])
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
 def test_attribute_docstring_before_definition(
-    test_args, args, prefix_lines, blank_lines, definition
+    test_args, args, prefix_lines, blank_lines, definition, newline
 ):
     """Keep two blank lines before definitions regardless of docstring position."""
     uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
     prefix = "".join(f"_filler_{i} = {i}\n" for i in range(prefix_lines))
     attribute = prefix + 'x = 1\n"""Docstring."""\n'
-    source = attribute + "\n" * blank_lines + definition
-    expected = attribute + "\n\n" + definition
+    source = (attribute + "\n" * blank_lines + definition).replace("\n", newline)
+    expected = (attribute + "\n\n" + definition).replace("\n", newline)
 
     result = uut._do_format_code(source)
 
@@ -331,6 +332,22 @@ def test_nested_definition_blank_line_kept(test_args, args, source):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize("last_line", ["class body.", "def line.", "async def line."])
+def test_docstring_text_is_not_a_nested_definition(test_args, args, last_line):
+    """Add no blank line when the last docstring line only reads like a definition."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = (
+        "def outer(token):\n"
+        '    """Return the first token of the statement that directly follows the whole\n'
+        f'    {last_line}"""\n'
+        "    return token\n"
+    )
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("indentation", ["", "    "])
 @pytest.mark.parametrize("target", [".. _a long link reference:", ".. _a.link:"])
 def test_keep_long_hyperlink_target_together(test_args, args, indentation, target):
@@ -392,3 +409,15 @@ def test_inline_literal_in_one_line_docstring(test_args, args):
     formatted = formatter._do_format_code(source)
     assert formatted == source
     assert formatter._do_format_code(formatted) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
+def test_format_docstring_with_spaced_equal_sign(test_args, args):
+    """Format a docstring whose text has an equal sign with spaces around it."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = 'def f():\n    """return x = 1"""\n    return 1\n'
+
+    assert uut._do_format_code(source) == (
+        'def f():\n    """Return x = 1."""\n    return 1\n'
+    )

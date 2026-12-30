@@ -192,6 +192,7 @@ def is_bullet_list(line: str) -> Union[Match[str], None]:
         - item
         * item
         + item
+        • item
 
     See <https://docutils.sourceforge.io/docs/user/rst/quickref.html#bullet-lists>`_
     """
@@ -238,7 +239,9 @@ def is_enumerated_list(line: str) -> Union[Match[str], None]:
     -----
     Enumerated list items have the following pattern:
         1. item
-        2. item
+        2) item
+        (3) item
+        #. item
 
     See <https://docutils.sourceforge.io/docs/user/rst/quickref.html#enumerated-lists>`_
     """
