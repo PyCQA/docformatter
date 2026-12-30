@@ -30,6 +30,9 @@
 import re
 import textwrap
 
+# docformatter Package Imports
+import docformatter.strings as _strings
+
 
 def do_unwrap_summary(summary: str) -> str:
     r"""Return summary with newlines removed in preparation for wrapping.
@@ -80,6 +83,7 @@ def do_wrap_summary(
             width=wrap_length,
             initial_indent=initial_indent,
             subsequent_indent=subsequent_indent,
+            **_strings.get_textwrap_options(),
         ).strip()
     else:
         return summary

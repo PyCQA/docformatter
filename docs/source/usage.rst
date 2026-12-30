@@ -39,6 +39,8 @@ help output provides a summary of these options:
                         [-n [NON-CAP ...]] [-s [style]] [--rest-section-adorns REGEX]
                         [--black] [--wrap-summaries length]
                         [--wrap-descriptions length] [--force-wrap]
+                        [--break-on-hyphens | --no-break-on-hyphens]
+                        [--break-long-words | --no-break-long-words]
                         [--tab-width width] [--blank] [--pre-summary-newline]
                         [--pre-summary-space] [--make-summary-multi-line]
                         [--close-quotes-on-newline] [--range line line]
@@ -76,6 +78,12 @@ help output provides a summary of these options:
       --force-wrap
                             force descriptions to be wrapped even if it may result
                             in a mess (default: False)
+      --break-on-hyphens, --no-break-on-hyphens
+                            let wrapping break a line after a hyphen in a word
+                            (default: True)
+      --break-long-words, --no-break-long-words
+                            let wrapping split a word longer than the wrap length
+                            (default: True)
       --tab-width width
                             tabs in indentation are this many characters when
                             wrapping lines (default: 1)
