@@ -86,12 +86,13 @@ def do_wrap_urls(
                 if text[_url[0] - len(indentation) - 2] != "\n" and not _lines[-1]:
                     _lines.pop(-1)
 
-            # Add the URL making sure that the leading quote is kept with a quoted URL.
+            # Keep the leading quote of a quoted URL on the same line as the URL.
             _text = f"{text[_url[0]: _url[1]]}"
-            with contextlib.suppress(IndexError):
-                if _lines[0][-1] == '"':
-                    _lines[0] = _lines[0][:-2]
-                    _text = f'"{text[_url[0] : _url[1]]}'
+            if text[: _url[0]].endswith('"') and _lines and _lines[-1].endswith('"'):
+                _lines[-1] = _lines[-1][:-1].rstrip()
+                if not _lines[-1]:
+                    _lines.pop(-1)
+                _text = f'"{_text}'
 
             _lines.append(f"{_strings.do_clean_excess_whitespace(_text, indentation)}")
 

@@ -29,6 +29,7 @@ Additional contributions by (sorted by name)
 - Anubhav Lal <67056859+anubhavlal07@users.noreply.github.com>
 - Apoorv Darshan <ad13dtu@gmail.com>
 - Arav-Bhandari <204187985+Arav-Bhandari@users.noreply.github.com>
+- Aryan Katiyar <138711717+Kelpy2004@users.noreply.github.com>
 - Asher Foa <asher@toolchain.com>
 - Benjamin Schubert <contact@benschubert.me>
 - Björn Holtvogt <bjoern.holtvogt@gmail.com>
@@ -43,6 +44,7 @@ Additional contributions by (sorted by name)
 - Eric Hutton <mcflugen@users.noreply.github.com>
 - Filip Kucharczyk <filip.m.kucharczyk@gmail.com>
 - Giorgio Maria Federico Birnthaler <129273127+Dodothereal@users.noreply.github.com>
+- I'am <101089638+DaniilPak@users.noreply.github.com>
 - Jamal Ali <jamalkamaladdin@gmail.com>
 - Joao Azevedo <joao.c.azevedo@gmail.com>
 - Jonas Haag <jonas@lophus.org>
@@ -65,6 +67,7 @@ Additional contributions by (sorted by name)
 - Peter Boothe <pboothe@pboothe2.nyc.corp.google.com>
 - Peter Cock <p.j.a.cock@googlemail.com>
 - Roman Claudiu (ClaW) <94641613+RClaudiuM@users.noreply.github.com>
+- Rustam (Russ) Mukhtarov <118051706+Rustam751@users.noreply.github.com>
 - S7GMA <104693586+7GMA@users.noreply.github.com>
 - SU, Yanyu <238259854+TohruSu@users.noreply.github.com>
 - Sanjay Santhanam <51058514+Sanjays2402@users.noreply.github.com>
@@ -90,6 +93,7 @@ Additional contributions by (sorted by name)
 - koshiro <163620373+k0shir0@users.noreply.github.com>
 - mdemrc <143207001+mdemrc@users.noreply.github.com>
 - serhiy-yevtushenko <syevtushenko@gmail.com>
+- sol <68471507+SolRaze@users.noreply.github.com>
 - tathankochi <75437017+tathankochi@users.noreply.github.com>
 - 神秘的man <2755488504@qq.com>
 - 점[dot] <jum.apzn@gmail.com>
