@@ -39,6 +39,7 @@ Additional contributions by (sorted by name)
 - Chandan Kumar <99543778+RavSinghChandan@users.noreply.github.com>
 - Daniel Goldman <danielgoldman4@gmail.com>
 - Devansh <shahdevansh@users.noreply.github.com>
+- Devansh Shah <shahdevansh@users.noreply.github.com>
 - Doyle Rowland <doyle.rowland@reliaqual.com>
 - Eljees <57435526+Eljees@users.noreply.github.com>
 - Elliot Ford <elliot.ford@astrazeneca.com>
