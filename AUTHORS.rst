@@ -29,6 +29,7 @@ Additional contributions by (sorted by name)
 - Anubhav Lal <67056859+anubhavlal07@users.noreply.github.com>
 - Apoorv Darshan <ad13dtu@gmail.com>
 - Arav-Bhandari <204187985+Arav-Bhandari@users.noreply.github.com>
+- Aryan Katiyar <138711717+Kelpy2004@users.noreply.github.com>
 - Asher Foa <asher@toolchain.com>
 - Benjamin Schubert <contact@benschubert.me>
 - Björn Holtvogt <bjoern.holtvogt@gmail.com>
