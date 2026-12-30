@@ -195,7 +195,8 @@ def _do_wrap_field(field_name, field_body, indentation, wrap_length):
     if len(indentation) > DEFAULT_INDENT:
         _subsequent = indentation + int(0.5 * len(indentation)) * " "
     else:
-        _subsequent = 2 * indentation
+        # A module docstring has no indentation, but its fields still need one.
+        _subsequent = 2 * indentation or DEFAULT_INDENT * " "
 
     # Collapse repeated spaces before wrapping. Doing it afterwards leaves lines
     # that are too short, which the next run would wrap differently.
