@@ -28,9 +28,10 @@
 
 # Standard Library Imports
 import contextlib
+import contextvars
 import re
 import textwrap
-from typing import Iterable, List, Optional, Tuple, Union
+from typing import Iterable, Iterator, List, Optional, Tuple, TypedDict, Union
 
 # docformatter Package Imports
 import docformatter.patterns as _patterns
@@ -46,6 +47,56 @@ from docformatter.constants import (
     SPHINX_REGEX,
     UCODE_QUOTE_TYPES,
 )
+
+
+class TextwrapOptions(TypedDict):
+    """The textwrap options that docformatter lets the user set."""
+
+    break_on_hyphens: bool
+    break_long_words: bool
+
+
+_TEXTWRAP_OPTIONS: contextvars.ContextVar[TextwrapOptions] = contextvars.ContextVar(
+    "textwrap_options",
+    default={"break_on_hyphens": True, "break_long_words": True},
+)
+
+
+def get_textwrap_options() -> TextwrapOptions:
+    """Return the options passed to textwrap when wrapping docstring text.
+
+    Returns
+    -------
+    dict
+        The break_on_hyphens and break_long_words options for textwrap.
+    """
+    _options = _TEXTWRAP_OPTIONS.get()
+    return {
+        "break_on_hyphens": _options["break_on_hyphens"],
+        "break_long_words": _options["break_long_words"],
+    }
+
+
+@contextlib.contextmanager
+def use_textwrap_options(
+    *, break_on_hyphens: bool, break_long_words: bool
+) -> Iterator[None]:
+    """Use the given textwrap options for all wrapping inside the block.
+
+    Parameters
+    ----------
+    break_on_hyphens : bool
+        Whether textwrap may break a line after a hyphen in a word.
+    break_long_words : bool
+        Whether textwrap may break a word longer than the wrap length.
+    """
+    _token = _TEXTWRAP_OPTIONS.set(
+        {"break_on_hyphens": break_on_hyphens, "break_long_words": break_long_words}
+    )
+    try:
+        yield
+    finally:
+        _TEXTWRAP_OPTIONS.reset(_token)
 
 
 def description_to_list(
@@ -546,6 +597,13 @@ def do_split_summary_and_description(contents):
     split_lines = do_split_summary(split_lines)
 
     for index in range(1, len(split_lines)):
+        # A doctest is never a part of the summary.
+        if split_lines[index].lstrip().startswith(">>>"):
+            return (
+                "\n".join(split_lines[:index]).strip(),
+                "\n".join(split_lines[index:]).rstrip(),
+            )
+
         if (
             index + 1 < len(split_lines)
             and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
@@ -680,6 +738,7 @@ def do_wrap_text(
         width=wrap_length,
         initial_indent=initial_indent,
         subsequent_indent=subsequent_indent,
+        **get_textwrap_options(),
     )
     text = re.sub(r"[\t\n\v\f\r]", " ", text.expandtabs()).rstrip(" ")
 
