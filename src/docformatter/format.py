@@ -307,19 +307,19 @@ def _get_attribute_docstring_newlines(
     newlines : int
         The number of newlines to insert after the docstring.
     """
-    _num_tokens = len(tokens)
-    _offset = 2
+    for i in range(index + 1, len(tokens)):
+        token = tokens[i]
+        if token.type in (tokenize.NL, tokenize.NEWLINE, tokenize.DEDENT):
+            continue
 
-    for i in range(index + 2, _num_tokens):
-        if tokens[i].line in ("\n", "\r\n"):
-            _offset += 1
-        else:
+        # A decorator on a method still belongs to the enclosing class.
+        if token.start[1] != 0:
             break
-
-    if tokens[index + _offset].line.startswith("class") or tokens[
-        index + _offset
-    ].line.startswith("def"):
-        return 2
+        if token.type == tokenize.OP and token.string == "@":
+            return 2
+        if token.type == tokenize.NAME and token.string in ("class", "def", "async"):
+            return 2
+        break
 
     return 1
 
@@ -1158,6 +1158,17 @@ class Formatter:
         with contextlib.suppress(IndexError):
             if _links[0][0] == 0 and _links[0][1] == len(contents):
                 return docstring
+
+        # Leave docstrings that start with a section header alone.  They have no
+        # summary, and the section would lose its line breaks or its indentation.
+        _lines = contents.splitlines()
+        _header = "\n".join(_lines[:3])
+        if not self.args.force_wrap and (
+            _patterns.is_rest_section_header(_header, self.args.rest_section_adorns)
+            or _patterns.is_numpy_section_header(_header)
+            or _patterns.do_find_google_section_headers("".join(_lines[:1]))
+        ):
+            return docstring
 
         summary, description = _strings.do_split_summary_and_description(contents)
 
