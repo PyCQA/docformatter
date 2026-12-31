@@ -1249,11 +1249,12 @@ class Formatter:
         wrap_length = self.args.wrap_summaries - indentation.count("\t") * (
             self.args.tab_width - 1
         )
+        summary = _strings.do_normalize_summary(contents, self.args.non_cap)
         if self.args.make_summary_multi_line:
             beginning = f"{open_quote.rstrip()}\n{indentation}"
             ending = f'\n{indentation}"""'
             summary_wrapped = _wrappers.do_wrap_summary(
-                _strings.do_normalize_summary(contents, self.args.non_cap),
+                summary,
                 wrap_length=wrap_length,
                 initial_indent=indentation,
                 subsequent_indent=indentation,
@@ -1261,13 +1262,24 @@ class Formatter:
             return f"{beginning}{summary_wrapped}{ending}"
         else:
             summary_wrapped = _wrappers.do_wrap_summary(
-                open_quote
-                + _strings.do_normalize_summary(contents, self.args.non_cap)
-                + '"""',
+                open_quote + summary + '"""',
                 wrap_length=wrap_length,
                 initial_indent=indentation,
                 subsequent_indent=indentation,
             ).strip()
+            if not (
+                summary_wrapped.startswith(open_quote.rstrip())
+                and summary_wrapped.endswith('"""')
+            ):
+                # textwrap can split a triple quote as part of a long word.
+                # Keep both delimiters outside the text it can break.
+                summary_wrapped = _wrappers.do_wrap_summary(
+                    summary,
+                    wrap_length=wrap_length,
+                    initial_indent=indentation + " " * len(open_quote),
+                    subsequent_indent=indentation,
+                )
+                return f'{open_quote}{summary_wrapped}\n{indentation}"""'
             if self.args.close_quotes_on_newline and "\n" in summary_wrapped:
                 summary_wrapped = (
                     f"{summary_wrapped[:-3]}\n{indentation}{summary_wrapped[-3:]}"
