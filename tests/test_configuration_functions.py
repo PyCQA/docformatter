@@ -1186,6 +1186,28 @@ class TestConfigArgument:
         assert str(config_file) in capsys.readouterr().err
 
     @pytest.mark.unit
+    @pytest.mark.parametrize(
+        "contents, section",
+        [
+            ("tool = false", "tool"),
+            ("[tool]\ndocformatter = true", "tool.docformatter"),
+            ("[[tool.docformatter]]\nblank = true", "tool.docformatter"),
+        ],
+    )
+    def test_invalid_toml_section(self, tmp_path, capsys, contents, section):
+        """Report a non-table section as a configuration error."""
+        config_file = tmp_path / "pyproject.toml"
+        config_file.write_text(contents, encoding="utf-8")
+
+        with pytest.raises(SystemExit) as excinfo:
+            Configurater(["docformatter", "--config", str(config_file), "example.py"])
+
+        assert excinfo.value.code == ARGUMENT_ERROR
+        stderr = capsys.readouterr().err
+        assert str(config_file) in stderr
+        assert f"{section} must be a table" in stderr
+
+    @pytest.mark.unit
     def test_missing_config_path(self, capsys):
         """Report a trailing --config as a command line error."""
         with pytest.raises(SystemExit) as excinfo:

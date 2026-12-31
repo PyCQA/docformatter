@@ -85,10 +85,13 @@ Additional contributions by (sorted by name)
 - Swen Kooij <swenkooij@gmail.com>
 - TIM ANDERSON <timothyanderson096@gmail.com>
 - Thomas Denewiler <tdenewiler@gmail.com>
+- Vamshi Yadav <yvamshi858@gmail.com>
 - WolfGanG <169568318+wolfgang-aura@users.noreply.github.com>
+- Yetian Yang <yangyetian@tju.edu.cn>
 - Yoshihito Shinnaka <lkjsxc@gmail.com>
 - Yuriy Tumanov <57435526+Eljees@users.noreply.github.com>
 - Yushuo Sun <135411736+yushuosun@users.noreply.github.com>
+- ZENG,ZHEN-YANG <163997336+ZhenyangZent@users.noreply.github.com>
 - akul1809 <158052839+akul-ameya@users.noreply.github.com>
 - anticipate218 <3481402509@qq.com>
 - finswimmer <finswimmer77@gmail.com>
@@ -101,8 +104,10 @@ Additional contributions by (sorted by name)
 - kelly <kelly@eclipse.id.au>
 - koshiro <163620373+k0shir0@users.noreply.github.com>
 - mdemrc <143207001+mdemrc@users.noreply.github.com>
+- noble <256912981+dayfarer@users.noreply.github.com>
 - serhiy-yevtushenko <syevtushenko@gmail.com>
 - sol <68471507+SolRaze@users.noreply.github.com>
 - tathankochi <75437017+tathankochi@users.noreply.github.com>
 - 神秘的man <2755488504@qq.com>
+- 过冰客 <84135656+guobingke@users.noreply.github.com>
 - 점[dot] <jum.apzn@gmail.com>
