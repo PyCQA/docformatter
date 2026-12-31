@@ -1,0 +1,46 @@
+# This workflow checks that a pull request title follows the Conventional Commits
+# specification: https://www.conventionalcommits.org/en/v1.0.0/
+#
+# Pull requests are squash merged, so the title becomes the commit subject that
+# scripts/release.py uses to build the changelog and suggest the next version.
+# Keep the types below in line with COMMIT_TYPES in that script and with the table
+# in CONTRIBUTING.md.
+name: Check PR Title
+
+on:
+  pull_request:
+    branches:
+      - master
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+
+permissions: {}
+
+jobs:
+  check_title:
+    name: Conventional Commits title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check title
+        env:
+          # The title is untrusted, so only use it through this variable.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+          pattern="^($types)(\([^()]+\))?!?: [^ ]"
+          shopt -s nocasematch
+          if [[ $TITLE =~ $pattern ]]; then
+            echo "The title follows Conventional Commits."
+            exit 0
+          fi
+          echo "::error::The PR title must look like 'fix: handle empty docstrings'."
+          echo "Start the title with a type, an optional (scope), a colon and a space."
+          echo "Use 'feat:' for a new feature or option and 'fix:' for a bug fix."
+          echo "Other types: build, chore, ci, docs, perf, refactor, revert, style, test."
+          echo "Add '!' before the colon for a breaking change."
+          echo "Editing the title runs this check again."
+          echo "See https://github.com/PyCQA/docformatter/blob/master/CONTRIBUTING.md"
+          exit 1

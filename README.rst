@@ -89,13 +89,11 @@ Python < 3.11::
 
 With Python >=3.11, ``tomllib`` from the standard library is used.
 
-Or, if you want to use a release candidate (or any other tag)::
+Or, if you want to install a specific tag or an unreleased version from GitHub::
 
-    $ pip install git+https://github.com/PyCQA/docformatter.git@<RC_TAG>
+    $ pip install git+https://github.com/PyCQA/docformatter.git@<REF>
 
-Where <RC_TAG> is the release candidate tag you'd like to install.  Release
-candidate tags will have the format v1.6.0-rc1  Release candidates will also be
-made available as a Github Release.
+Where <REF> is a tag, such as v1.7.8, a branch or a commit SHA.
 
 Example
 =======
@@ -209,6 +207,16 @@ There is no ``docformatter`` channel on the Python Code Quality Discord server, 
 you can ask for help in the `# general`_ channel.
 
  .. _`# general`: https://discord.com/channels/825463413634891776/934197425357336596
+
+Contributing
+============
+
+Pull requests are welcome.  Pull request titles must follow the
+`Conventional Commits`_ specification, such as ``fix: handle empty docstrings``.
+See the `contributing guide`_ for the details and how to run the tests.
+
+.. _`Conventional Commits`: https://www.conventionalcommits.org/en/v1.0.0/
+.. _`contributing guide`: https://github.com/PyCQA/docformatter/blob/master/CONTRIBUTING.md
 
 Issues
 ======
