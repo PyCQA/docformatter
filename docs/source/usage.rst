@@ -56,6 +56,7 @@ help output provides a summary of these options:
       -h, --help            show this help message and exit
       -i, --in-place        make changes to files instead of printing diffs
       -c, --check           only check and report incorrectly formatted files
+      -d, --diff            also show a diff when used with --check or --in-place
       -r, --recursive       drill down directories recursively
       -e, --exclude         in recursive mode, exclude directories and files by names
       -n, --non-cap         list of words not to capitalize when they appear as the
