@@ -1367,6 +1367,14 @@ expected='''def length_hint(obj, default=0):
     If the object supports len(), the result will be exact.
     """
 '''
+[summary_title_ends_with_double_quote]
+source='''def foo():
+    """#1: See "bar"
+    """
+'''
+expected='''def foo():
+    """#1: See "bar"."""
+'''
 [summary_sentence_ends_on_second_line]
 source='''def get_docstring(node, clean=True):
     """
