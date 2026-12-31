@@ -47,6 +47,7 @@ Additional contributions by (sorted by name)
 - Eljees <57435526+Eljees@users.noreply.github.com>
 - Elliot Ford <elliot.ford@astrazeneca.com>
 - Eric Hutton <mcflugen@users.noreply.github.com>
+- Fayaz Noor <p229012@pwr.nu.edu.pk>
 - Filip Kucharczyk <filip.m.kucharczyk@gmail.com>
 - Giorgio Maria Federico Birnthaler <129273127+Dodothereal@users.noreply.github.com>
 - Honorllq <96655721+Honorllq@users.noreply.github.com>
@@ -105,6 +106,7 @@ Additional contributions by (sorted by name)
 - kelly <kelly@eclipse.id.au>
 - koshiro <163620373+k0shir0@users.noreply.github.com>
 - mdemrc <143207001+mdemrc@users.noreply.github.com>
+- migiii_ <deadmigisnow@gmail.com>
 - noble <256912981+dayfarer@users.noreply.github.com>
 - serhiy-yevtushenko <syevtushenko@gmail.com>
 - sol <68471507+SolRaze@users.noreply.github.com>

@@ -33,7 +33,7 @@ from re import Match
 from typing import Union
 
 # docformatter Package Imports
-from docformatter.constants import LITERAL_REGEX, URL_REGEX
+from docformatter.constants import GRID_TABLE_REGEX, LITERAL_REGEX, URL_REGEX
 
 
 # TODO: Create INLINE_MATH_REGEX in constants.py and use it here.
@@ -56,6 +56,31 @@ def is_inline_math(line: str) -> Union[Match[str], None]:
         c :math:`[0, `]`
     """
     return re.match(r" *\w *:[a-zA-Z0-9_\- ]*:", line)
+
+
+def is_grid_table(line: str) -> Union[Match[str], None]:
+    """Check if the line is a border of a grid table.
+
+    Parameters
+    ----------
+    line : str
+        The line to check for grid table patterns.
+
+    Returns
+    -------
+    Match[str] | None
+        A match object if the line matches a grid table pattern, None otherwise.
+
+    Notes
+    -----
+    Grid tables have the following pattern:
+        +------+-------+
+        | name | value |
+        +------+-------+
+
+    See <https://docutils.sourceforge.io/docs/user/rst/quickref.html#tables>`_
+    """
+    return re.match(GRID_TABLE_REGEX, line)
 
 
 def is_literal_block(line: str) -> Union[Match[str], None]:

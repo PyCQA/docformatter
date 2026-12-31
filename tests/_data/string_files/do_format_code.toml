@@ -122,19 +122,8 @@ def new_function():
 '''
 
 [preserve_line_ending]
-source='''
-def foo():\r
-    """\r
-    Hello foo. This is a docstring.\r
-    """\r
-'''
-expected='''def foo():\r
-    """\r
-    Hello foo.
-
-    This is a docstring.\r
-    """\r
-'''
+source = "def foo():\r\n    \"\"\"\r\n    Hello foo. This is a docstring.\r\n    \"\"\"\r\n"
+expected = "def foo():\r\n    \"\"\"Hello foo.\r\n\r\n    This is a docstring.\r\n    \"\"\"\r\n"
 
 [non_docstring]
 source='''x = """This

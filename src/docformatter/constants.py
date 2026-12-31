@@ -111,6 +111,9 @@ GOOGLE_WRAPPABLE_SECTIONS = frozenset(
 )
 """Google section names whose entries should be wrapped independently."""
 
+GRID_TABLE_REGEX = r"^[ \t]*\+-[-+ ]*-\+[ \t]*$"
+"""Regular expression to use for finding the borders of reST grid tables."""
+
 GOOGLE_ENTRY_REGEX = (
     r"^([ \t]*)(\*{0,2}[A-Za-z_][\w]*)[ \t]*(?:\(([^)]*)\))?[ \t]*:"
     r"(?![\w+.:-]+:`)[ \t]*(.*)$"
