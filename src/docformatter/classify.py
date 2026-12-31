@@ -27,6 +27,7 @@
 """This module provides docformatter's classification functions."""
 
 # Standard Library Imports
+import ast
 import keyword
 import re
 import sys
@@ -215,6 +216,8 @@ def is_attribute_docstring(
     # annotation, or on a blank or comment-only line.
     end = index - 1
     while end > 0 and tokens[end].type != tokenize.NEWLINE:
+        if tokens[end].type == tokenize.DEDENT:
+            return False
         end -= 1
     start = end
     while start > 0 and tokens[start - 1].type != tokenize.NEWLINE:
@@ -228,6 +231,21 @@ def is_attribute_docstring(
         tokenize.NL,
     )
     statement = [tok for tok in tokens[start:end] if tok.type not in ignored]
+    return _ends_with_assignment(statement) and not _is_inside_brackets(tokens, index)
+
+
+def _ends_with_assignment(statement: list[TokenInfo]) -> bool:
+    """Check the last statement on a logical line for a field declaration."""
+    if any(tok.exact_type == tokenize.SEMI for tok in statement):
+        # A final semicolon is optional. An assignment after a semicolon
+        # can also belong to an inline suite, as in "if x: pass; y: int".
+        source = tokenize.untokenize((tok.type, tok.string) for tok in statement)
+        try:
+            last = ast.parse(source).body[-1]
+        except (SyntaxError, ValueError):
+            return False
+        return isinstance(last, (ast.Assign, ast.AnnAssign))
+
     # An annotated field need not have a default. Only a leading 'name: type'
     # counts, since colons also appear in slices and block headers.
     annotated = (
@@ -240,7 +258,7 @@ def is_attribute_docstring(
         tok.type == tokenize.OP and tok.string == "=" and '"""' not in tok.line
         for tok in statement
     )
-    return (annotated or assigned) and not _is_inside_brackets(tokens, index)
+    return annotated or assigned
 
 
 def _is_inside_brackets(

@@ -247,6 +247,23 @@ def test_annotated_attribute_docstrings(test_args, args):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize(
+    "source",
+    [
+        'if enabled:\n    x: str\n"""unrelated"""\n',
+        'class User:\n    """User."""\n\n    name: str\n"""unrelated"""\n',
+        'x: int; print(42)\n"""unrelated"""\n',
+    ],
+)
+def test_string_outside_attribute_statement(test_args, args, source):
+    """A dedent or an intervening statement ends the field declaration."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("prefix_lines", [0, 12])
 @pytest.mark.parametrize("blank_lines", [0, 1, 2, 3])
 @pytest.mark.parametrize("definition", ["def f():\n    pass\n", "class C:\n    pass\n"])
