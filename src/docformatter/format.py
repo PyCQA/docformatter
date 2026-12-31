@@ -91,7 +91,7 @@ def _do_remove_preceding_blank_lines(
                     break
                 elif (
                     tokens[j].type in (tokenize.NEWLINE, tokenize.NL)
-                    and tokens[j].line == "\n"
+                    and tokens[j].line in ("\n", "\r\n")
                     and not tokens[j - 1].line.startswith("#")
                 ):
                     _indices_to_remove.append(j)
@@ -633,6 +633,19 @@ def _get_unmatched_start_end_indices(
 class _Untokenizer(tokenize.Untokenizer):
     __line = ""
 
+    @property
+    def prev_type(self):
+        """Hide the type of the previous token.
+
+        Python 3.12.3 to 3.12.9, 3.13.0 and 3.13.1 use it to add another space between
+        two strings.
+        """
+        return None
+
+    @prev_type.setter
+    def prev_type(self, value):
+        pass
+
     def untokenize(self, iterable):
         def _remember_line(tokens):
             for tok in tokens:
@@ -723,13 +736,20 @@ class Formatter:
 
         self.new_tokens: list[tokenize.TokenInfo] = []
 
-    def do_format_standard_in(self, parser: argparse.ArgumentParser) -> None:
-        """Print formatted text from standard in to standard out.
+    def do_format_standard_in(
+        self, parser: argparse.ArgumentParser
+    ) -> Union[int, None]:
+        """Check or format text from standard input.
 
         Parameters
         ----------
         parser : argparse.ArgumentParser
             The argument parser containing the formatting options.
+
+        Returns
+        -------
+        int or None
+            A FormatResult code when checking, or None after writing output.
         """
         if len(self.args.files) > 1:
             parser.error("cannot mix standard in and regular files")
@@ -765,9 +785,18 @@ class Formatter:
         bom = "\ufeff" if source.startswith("\ufeff") else ""
         formatted_source = bom + self._do_format_code(source[len(bom) :])
 
+        if self.args.check:
+            if source == formatted_source:
+                return FormatResult.ok
+            print("-", file=self.stderror)
+            if self.args.diff:
+                self._print_diff("-", source, formatted_source)
+            return FormatResult.format_required
+
         stdout.write(
             formatted_source.encode(encoding) if encoding else formatted_source
         )
+        return None
 
     def do_format_files(self) -> Union[int, None]:
         """Format multiple files.
@@ -785,13 +814,18 @@ class Formatter:
             FormatResult.ok,
         ]
 
-        _files_to_format = _util.find_py_files(
-            list(self.args.files), self.args.recursive, self.args.exclude
-        )
+        # Check explicit paths before discovery filters out non-Python inputs.
+        sources = []
+        for path in self.args.files:
+            if os.path.exists(path):
+                sources.append(path)
+            elif path != "-":
+                outcomes[FormatResult.error] += 1
+                print(f"file not found: {path}", file=self.stderror)
 
-        is_empty = True
-        for filename in _files_to_format:
-            is_empty = False
+        for filename in _util.find_py_files(
+            sources, self.args.recursive, self.args.exclude
+        ):
             try:
                 result = self._do_format_file(filename)
                 outcomes[result] += 1
@@ -799,14 +833,6 @@ class Formatter:
                 outcomes[FormatResult.error] += 1
                 # noinspection PyTypeChecker
                 print(unicode(exception), file=self.stderror)
-
-        # There were no Python files to process.  This is only an error when a
-        # path that was explicitly passed on the command line doesn't exist;
-        # finding no Python files in an existing file or directory is a no-op.
-        if is_empty and any(
-            not os.path.exists(_file) for _file in self.args.files if _file != "-"
-        ):
-            outcomes[FormatResult.error] += 1
 
         for code in return_codes:
             if outcomes[code]:
@@ -997,25 +1023,27 @@ class Formatter:
                 show_diff = True
 
             if show_diff:
-                diff = difflib.unified_diff(
-                    source.splitlines(),
-                    formatted_source.splitlines(),
-                    f"before/{filename}",
-                    f"after/{filename}",
-                    lineterm="",
-                )
-                diff_text = "\n".join(list(diff) + [""])
-                # The diff is only for display, so escape characters the output
-                # encoding cannot represent (e.g. an emoji on a Windows code page)
-                # instead of failing with UnicodeEncodeError.
-                encoding = getattr(self.stdout, "encoding", None)
-                if encoding:
-                    diff_text = diff_text.encode(
-                        encoding, errors="backslashreplace"
-                    ).decode(encoding)
-                self.stdout.write(diff_text)
+                self._print_diff(filename, source, formatted_source)
 
         return ret
+
+    def _print_diff(self, filename: str, source: str, formatted_source: str) -> None:
+        """Write a unified diff to standard output."""
+        diff = difflib.unified_diff(
+            source.splitlines(),
+            formatted_source.splitlines(),
+            f"before/{filename}",
+            f"after/{filename}",
+            lineterm="",
+        )
+        diff_text = "\n".join(list(diff) + [""])
+        # Escape characters that the output encoding cannot represent.
+        encoding = getattr(self.stdout, "encoding", None)
+        if encoding:
+            diff_text = diff_text.encode(encoding, errors="backslashreplace").decode(
+                encoding
+            )
+        self.stdout.write(diff_text)
 
     def _do_format_code(self, source: str) -> str:
         """Return source code with docstrings formatted.
@@ -1046,7 +1074,11 @@ class Formatter:
             )
 
             # Perform docstring rewriting
-            self._do_rewrite_docstring_blocks(tokens)
+            with _strings.use_textwrap_options(
+                break_on_hyphens=getattr(self.args, "break_on_hyphens", True),
+                break_long_words=getattr(self.args, "break_long_words", True),
+            ):
+                self._do_rewrite_docstring_blocks(tokens)
             _code = _Untokenizer().untokenize(self.new_tokens)
 
             return _strings.do_normalize_line_endings(
