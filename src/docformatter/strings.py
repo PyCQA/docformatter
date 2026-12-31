@@ -276,11 +276,12 @@ def do_normalize_summary(summary: str, noncap: Optional[List[str]] = None) -> st
     # Remove trailing whitespace
     summary = summary.rstrip()
 
-    # Add period at end of sentence.
+    # Add period at end of sentence.  A title needs one only to separate a final
+    # double quote from the closing quotes.
     if (
         summary
         and (summary[-1].isalnum() or summary[-1] in ['"', "'"])
-        and (not summary.startswith("#"))
+        and (not summary.startswith("#") or summary[-1] == '"')
     ):
         summary += "."
 
