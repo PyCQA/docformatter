@@ -50,6 +50,7 @@ Additional contributions by (sorted by name)
 - Fayaz Noor <p229012@pwr.nu.edu.pk>
 - Filip Kucharczyk <filip.m.kucharczyk@gmail.com>
 - Giorgio Maria Federico Birnthaler <129273127+Dodothereal@users.noreply.github.com>
+- Himavanth-Karpurapu <68898044+himavanthkar@users.noreply.github.com>
 - Honorllq <96655721+Honorllq@users.noreply.github.com>
 - I'am <101089638+DaniilPak@users.noreply.github.com>
 - Jamal Ali <jamalkamaladdin@gmail.com>

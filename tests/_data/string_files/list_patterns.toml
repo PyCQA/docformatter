@@ -51,6 +51,45 @@ strict = true
 style = "sphinx"
 expected = false
 
+[is_block_quote]
+instring = """Run both scripts.
+
+                python first.py
+                python second.py
+
+            The second one needs the results of the first."""
+strict = true
+style = "sphinx"
+expected = true
+
+[is_block_quote_before_google_args]
+instring = """                python first.py
+
+            Args:
+                name: the name of the script"""
+strict = true
+style = "sphinx"
+expected = true
+
+[is_not_block_quote_in_google_args]
+instring = """Run the script.
+
+            Args:
+
+                name: the name of the script
+
+                    More about the name."""
+strict = true
+style = "sphinx"
+expected = false
+
+[is_not_block_quote_inside_paragraph]
+instring = """The name of the script that is run
+                when nothing else is given."""
+strict = true
+style = "sphinx"
+expected = false
+
 [is_line_block]
 instring = """Lines are kept as the sender wrote them.
 
