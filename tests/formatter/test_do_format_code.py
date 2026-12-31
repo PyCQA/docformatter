@@ -290,6 +290,27 @@ def test_blank_lines_kept_after_many_docstrings(
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize("indentation", ["  ", "    ", "\t"])
+@pytest.mark.parametrize(
+    "source",
+    [
+        'def outer():\n    """Outer."""\n\n    def inner():\n        return 1\n',
+        'class Foo:\n    """Foo."""\n\n    def first(self):\n        """First."""\n\n'
+        '    @property\n    def second(self):\n        """Second."""\n',
+    ],
+)
+def test_nested_definition_blank_line_kept_any_indentation(
+    test_args, args, source, indentation
+):
+    """Keep the blank line before a nested definition for any indentation."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = source.replace("    ", indentation)
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
 @pytest.mark.parametrize("args", [NO_ARGS, ["--blank", ""]])
 @pytest.mark.parametrize(
     "source",
@@ -388,3 +409,15 @@ def test_inline_literal_in_one_line_docstring(test_args, args):
     formatted = formatter._do_format_code(source)
     assert formatted == source
     assert formatter._do_format_code(formatted) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
+def test_format_docstring_with_spaced_equal_sign(test_args, args):
+    """Format a docstring whose text has an equal sign with spaces around it."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = 'def f():\n    """return x = 1"""\n    return 1\n'
+
+    assert uut._do_format_code(source) == (
+        'def f():\n    """Return x = 1."""\n    return 1\n'
+    )
