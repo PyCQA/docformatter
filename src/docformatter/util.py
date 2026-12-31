@@ -82,7 +82,7 @@ def find_py_files(sources, recursive, exclude=None):
                         _file
                         for _file in children
                         if not is_hidden(_file)
-                        and not is_excluded(_file, exclude)
+                        and not is_excluded(os.path.join(root, _file), exclude)
                         and _file.endswith(".py")
                     ]
                 )

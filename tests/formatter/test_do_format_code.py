@@ -246,6 +246,46 @@ def test_attribute_docstring_before_decorated_or_async_definition(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("args", [NO_ARGS])
+def test_annotated_attribute_docstrings(test_args, args):
+    """Each annotated field has its own docstring, even without a default."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = (
+        "class User:\n"
+        '    """Account settings."""\n\n'
+        "    name: str\n"
+        '    """user name"""\n\n'
+        "    aliases: list[\n        str\n    ]\n"
+        '    """alternative names"""\n'
+    )
+    expected = source.replace("user name", "User name.").replace(
+        "alternative names", "Alternative names."
+    )
+
+    result = uut._do_format_code(source)
+
+    assert result == expected
+    assert uut._do_format_code(result) == expected
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize(
+    "source",
+    [
+        'if enabled:\n    x: str\n"""unrelated"""\n',
+        'class User:\n    """User."""\n\n    name: str\n"""unrelated"""\n',
+        'x: int; print(42)\n"""unrelated"""\n',
+    ],
+)
+def test_string_outside_attribute_statement(test_args, args, source):
+    """A dedent or an intervening statement ends the field declaration."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("prefix_lines", [0, 12])
 @pytest.mark.parametrize("blank_lines", [0, 1, 2, 3])
 @pytest.mark.parametrize("definition", ["def f():\n    pass\n", "class C:\n    pass\n"])
@@ -312,6 +352,27 @@ def test_blank_lines_kept_after_many_docstrings(
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize("indentation", ["  ", "    ", "\t"])
+@pytest.mark.parametrize(
+    "source",
+    [
+        'def outer():\n    """Outer."""\n\n    def inner():\n        return 1\n',
+        'class Foo:\n    """Foo."""\n\n    def first(self):\n        """First."""\n\n'
+        '    @property\n    def second(self):\n        """Second."""\n',
+    ],
+)
+def test_nested_definition_blank_line_kept_any_indentation(
+    test_args, args, source, indentation
+):
+    """Keep the blank line before a nested definition for any indentation."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = source.replace("    ", indentation)
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
 @pytest.mark.parametrize("args", [NO_ARGS, ["--blank", ""]])
 @pytest.mark.parametrize(
     "source",
@@ -327,6 +388,22 @@ def test_blank_lines_kept_after_many_docstrings(
 def test_nested_definition_blank_line_kept(test_args, args, source):
     """Keep the blank line after a nested definition with a one-line docstring."""
     uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize("last_line", ["class body.", "def line.", "async def line."])
+def test_docstring_text_is_not_a_nested_definition(test_args, args, last_line):
+    """Add no blank line when the last docstring line only reads like a definition."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = (
+        "def outer(token):\n"
+        '    """Return the first token of the statement that directly follows the whole\n'
+        f'    {last_line}"""\n'
+        "    return token\n"
+    )
 
     assert uut._do_format_code(source) == source
 
@@ -394,3 +471,15 @@ def test_inline_literal_in_one_line_docstring(test_args, args):
     formatted = formatter._do_format_code(source)
     assert formatted == source
     assert formatter._do_format_code(formatted) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
+def test_format_docstring_with_spaced_equal_sign(test_args, args):
+    """Format a docstring whose text has an equal sign with spaces around it."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = 'def f():\n    """return x = 1"""\n    return 1\n'
+
+    assert uut._do_format_code(source) == (
+        'def f():\n    """Return x = 1."""\n    return 1\n'
+    )

@@ -58,6 +58,14 @@ expected = "Examples\n----------"
 instring = "Notes\n----------\nsome notes"
 expected = "Notes\n----------"
 
+[is_numpy_section_header_attributes]
+instring = "Attributes\n----------\nsome attributes"
+expected = "Attributes\n----------"
+
+[is_numpy_section_header_methods]
+instring = "Methods\n----------\nsome methods"
+expected = "Methods\n----------"
+
 [is_not_numpy_section_header]
 instring = "Section\n----------\na section that is not standard"
 expected = "None"

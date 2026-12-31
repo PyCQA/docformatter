@@ -105,28 +105,26 @@ def run_docformatter(arguments, temporary_file):
 
     Return subprocess object.
     """
-    if "DOCFORMATTER_COVERAGE" in os.environ and int(
-        os.environ["DOCFORMATTER_COVERAGE"]
-    ):
-        DOCFORMATTER_COMMAND = [
-            "coverage",
-            "run",
-            "--branch",
-            "--parallel",
-            "--omit=*/site-packages/*",
-            os.environ["VIRTUAL_ENV"] + "/bin/docformatter",
-        ]
-    else:
-        DOCFORMATTER_COMMAND = [
-            os.environ["VIRTUAL_ENV"] + "/bin/docformatter",
-        ]  # pragma: no cover
+    command = [sys.executable, "-m"]
+    if int(os.environ.get("DOCFORMATTER_COVERAGE", "0")):
+        command.extend(
+            [
+                "coverage",
+                "run",
+                "--branch",
+                "--parallel",
+                "--omit=*/site-packages/*",
+                "-m",
+            ]
+        )
+    command.append("docformatter")
 
     if "-" not in arguments:
         arguments.append(temporary_file)
     environ = os.environ.copy()
     environ["PYTHONPATH"] = os.pathsep.join(sys.path)
     return subprocess.Popen(
-        DOCFORMATTER_COMMAND + arguments,
+        command + arguments,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         stdin=subprocess.PIPE,
@@ -201,6 +199,16 @@ def test_args(args):
         "--force-wrap",
         action="store_true",
         default=False,
+    )
+    parser.add_argument(
+        "--break-on-hyphens",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
+    parser.add_argument(
+        "--break-long-words",
+        action=argparse.BooleanOptionalAction,
+        default=True,
     )
     parser.add_argument(
         "--tab-width",
