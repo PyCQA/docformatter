@@ -105,4 +105,5 @@ Additional contributions by (sorted by name)
 - sol <68471507+SolRaze@users.noreply.github.com>
 - tathankochi <75437017+tathankochi@users.noreply.github.com>
 - 神秘的man <2755488504@qq.com>
+- 过冰客 <84135656+guobingke@users.noreply.github.com>
 - 점[dot] <jum.apzn@gmail.com>
