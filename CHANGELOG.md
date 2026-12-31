@@ -7,6 +7,8 @@
 **Features**
 
 - feat: add --break-on-hyphens and --break-long-words options [\#452](https://github.com/PyCQA/docformatter/pull/452) (Muhammad Abdullah Butt)
+- feat: add --preserve-module-docstrings option to leave module docstrings unformatted [\#428](https://github.com/PyCQA/docformatter/pull/428) (神秘的man)
+- feat: discover .docformatter.toml for tool-specific settings [\#422](https://github.com/PyCQA/docformatter/pull/422) (Yushuo Sun)
 
 **Bug Fixes**
 
@@ -62,7 +64,6 @@
 - fix: read range and docstring-length from INI configuration files as two ints [\#432](https://github.com/PyCQA/docformatter/pull/432) (Shashank Yadav)
 - fix: format standard input that starts with a byte order mark [\#430](https://github.com/PyCQA/docformatter/pull/430) (Chandan Kumar)
 - fix: split the summary on the first run when the second line starts a new sentence [\#425](https://github.com/PyCQA/docformatter/pull/425) (Chandan Kumar)
-- fix: Option to not format module description docstring [\#428](https://github.com/PyCQA/docformatter/pull/428) (神秘的man)
 - fix: format standard input when in-place is set in the config file [\#427](https://github.com/PyCQA/docformatter/pull/427) (Shashank Yadav)
 - fix: stop the help check at the -- end-of-options marker [\#424](https://github.com/PyCQA/docformatter/pull/424) (Shashank Yadav)
 - fix: keep blank lines after docstrings skipped by --docstring-length [\#421](https://github.com/PyCQA/docformatter/pull/421) (Roman Claudiu (ClaW))
@@ -84,8 +85,7 @@
 - fix: keep two blank lines after attribute docstring before def/class [\#384](https://github.com/PyCQA/docformatter/pull/384) (koshiro)
 - fix: preserve the indentation characters of the original code [\#380](https://github.com/PyCQA/docformatter/pull/380) (kelly)
 - fix: do not shift a backslash continuation line onto the previous row [\#378](https://github.com/PyCQA/docformatter/pull/378) (ANSHUL SINGH)
-- Fix: classify.is\_f\_string()'s pre-3.12 fallback (added in PR #330) flags ANY... [\#376](https://github.com/PyCQA/docformatter/pull/376) (M001N)
-- Fix: In src/docformatter/classify.py, is\_attribute\_docstring() previously... [\#375](https://github.com/PyCQA/docformatter/pull/375) (M001N)
+- fix: do not crash on multi-line f-strings in parentheses before Python 3.12 [\#376](https://github.com/PyCQA/docformatter/pull/376) (M001N)
 - fix: say when a config file is skipped for lack of TOML support (#268) [\#374](https://github.com/PyCQA/docformatter/pull/374) (Yuriy Tumanov)
 - fix: read rest-section-adorns from the configuration file [\#373](https://github.com/PyCQA/docformatter/pull/373) (Yuriy Tumanov)
 - fix: do not treat async with as a nested definition [\#372](https://github.com/PyCQA/docformatter/pull/372) (Kothapalli Johnvaraprasad)
@@ -100,8 +100,9 @@
 
 **Maintenance**
 
+- test: check that triple-quoted strings in parentheses are not treated as docstrings [\#375](https://github.com/PyCQA/docformatter/pull/375) (M001N)
 - chore: simplify release process [\#512](https://github.com/PyCQA/docformatter/pull/512) (Doyle Rowland)
-- docs: 补充使用指南中遗漏的 --diff 选项说明 [\#511](https://github.com/PyCQA/docformatter/pull/511) (Yang)
+- docs: add the missing --diff option to the usage guide [\#511](https://github.com/PyCQA/docformatter/pull/511) (Yang)
 - test: exercise docstring formatting with real CRLF line endings [\#507](https://github.com/PyCQA/docformatter/pull/507) (过冰客)
 - test: run CLI tests with the pytest interpreter on Windows and Unix [\#495](https://github.com/PyCQA/docformatter/pull/495) (过冰客)
 - Test wrapping inline literals in docstring descriptions [\#488](https://github.com/PyCQA/docformatter/pull/488) (Sangram More)
@@ -123,7 +124,6 @@
 - Keep punctuation inside inline literals in one-line summaries [\#466](https://github.com/PyCQA/docformatter/pull/466) (Leo.chen)
 - Report configuration parser errors through argparse [\#460](https://github.com/PyCQA/docformatter/pull/460) (Musaab1103)
 - Do not treat an ellipsis as the end of a summary sentence [\#450](https://github.com/PyCQA/docformatter/pull/450) (Arav-Bhandari)
-- Discover .docformatter.toml for tool-specific settings [\#422](https://github.com/PyCQA/docformatter/pull/422) (Yushuo Sun)
 - Honor the explicit CLI output mode over the configured mode [\#417](https://github.com/PyCQA/docformatter/pull/417) (TIM ANDERSON)
 - Do not walk into hidden directories in find\_py\_files() [\#398](https://github.com/PyCQA/docformatter/pull/398) (Andrii Makarenko)
 - Do not stop path traversal at excluded directories and files [\#392](https://github.com/PyCQA/docformatter/pull/392) (Joao Azevedo)
