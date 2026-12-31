@@ -101,6 +101,7 @@ Additional contributions by (sorted by name)
 - kelly <kelly@eclipse.id.au>
 - koshiro <163620373+k0shir0@users.noreply.github.com>
 - mdemrc <143207001+mdemrc@users.noreply.github.com>
+- noble <256912981+dayfarer@users.noreply.github.com>
 - serhiy-yevtushenko <syevtushenko@gmail.com>
 - sol <68471507+SolRaze@users.noreply.github.com>
 - tathankochi <75437017+tathankochi@users.noreply.github.com>
