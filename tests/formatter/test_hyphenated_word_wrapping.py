@@ -1,5 +1,6 @@
 """Test the --break-on-hyphens and --break-long-words options."""
 
+import ast
 import io
 
 import pytest
@@ -187,6 +188,33 @@ def test_default_breaks_long_words_like_textwrap():
         _LONG_WORD_SOURCE
     )
     assert _LONG_WORD not in formatted
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "prefix, word, flags",
+    [
+        ("", "ConfigurationID", ()),
+        ("", "Initialization", ("--close-quotes-on-newline",)),
+        ("r", "Configuration", ()),
+    ],
+)
+def test_wrapping_keeps_the_closing_quotes_together(prefix, word, flags):
+    """A long word can leave only one or two columns for the closing quotes."""
+    source = f'def f():\n    {prefix}"""{word}."""\n'
+    formatter = _formatter("--wrap-summaries", "24", *flags)
+    formatted = formatter._do_format_code(source)
+    assert formatted == f'def f():\n    {prefix}"""{word}.\n    """\n'
+    ast.parse(formatted)
+    assert formatter._do_format_code(formatted) == formatted
+
+
+@pytest.mark.integration
+def test_wrapping_keeps_the_opening_quotes_together():
+    """A width narrower than the indented quotes must still yield valid Python."""
+    formatter = _formatter("--wrap-summaries", "6")
+    formatted = formatter._do_format_code('def f():\n    """Hello."""\n')
+    ast.parse(formatted)
 
 
 @pytest.mark.integration
