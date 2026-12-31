@@ -90,6 +90,7 @@ Additional contributions by (sorted by name)
 - Thomas Denewiler <tdenewiler@gmail.com>
 - Vamshi Yadav <yvamshi858@gmail.com>
 - WolfGanG <169568318+wolfgang-aura@users.noreply.github.com>
+- Yang <wycoding@live.com>
 - Yetian Yang <yangyetian@tju.edu.cn>
 - Yoshihito Shinnaka <lkjsxc@gmail.com>
 - Yuriy Tumanov <57435526+Eljees@users.noreply.github.com>
