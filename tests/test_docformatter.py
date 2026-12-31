@@ -1610,7 +1610,7 @@ diff = false
         """
         _results = run_docformatter.communicate()
         assert "" == "\n".join(_results[0].decode().replace("\r", "").split("\n")[2:])
-        assert temporary_file == _results[1].decode().rstrip("\n")
+        assert _results[1].decode().splitlines() == [temporary_file]
 
     @pytest.mark.system
     @pytest.mark.parametrize(
