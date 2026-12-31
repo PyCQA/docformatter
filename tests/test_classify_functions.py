@@ -131,6 +131,35 @@ def test_is_not_attribute_docstring_inside_brackets(source):
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
+    "source, expected",
+    [
+        ('name: str\n"""Name."""\n', True),
+        ('match: bool\n"""Match."""\n', True),
+        ('name: str;  # Required\n"""Name."""\n', True),
+        ('print(42); name: str\n"""Name."""\n', True),
+        ('print(42); name: str;\n"""Name."""\n', True),
+        ('# Settings\nname: str  # Required\n\n"""Name."""\n', True),
+        ('class User:\n    name: str\n    """Name."""\n', True),
+        ('class User:\n    """User."""\n', False),
+        ('try:\n    """Unrelated."""\nexcept Exception:\n    pass\n', False),
+        ('if True: pass\nelse: pass\n"""Unrelated."""\n', False),
+        ('lambda: 1\n"""Unrelated."""\n', False),
+        ('items[1:2]\n"""Unrelated."""\n', False),
+        ('x = 1\nclass User:\n    """User."""\n', False),
+        ('if enabled: pass; name: str\n"""Unrelated."""\n', False),
+        ('if enabled:\n    name: str\n"""Unrelated."""\n', False),
+        ('name: str; print(42)\n"""Unrelated."""\n', False),
+    ],
+)
+def test_attribute_docstring_uses_previous_statement(source, expected):
+    """Only an assignment or annotation on the previous statement counts."""
+    tokens = get_tokens(source)
+
+    assert is_attribute_docstring(tokens, get_string_index(tokens)) is expected
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
     "test_key,classifier",
     [
         ("is_code_line", is_code_line),
