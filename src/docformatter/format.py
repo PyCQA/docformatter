@@ -1147,6 +1147,8 @@ class Formatter:
                 ),
             ).lstrip()
             pre_summary = "\n" + indentation if self.args.pre_summary_newline else ""
+            if self.args.pre_summary_newline:
+                open_quote = open_quote.rstrip()
             post_description = "\n" if self.args.post_description_blank else ""
             return (
                 f"{open_quote}{pre_summary}{wrapped}{post_description}\n"
@@ -1232,7 +1234,7 @@ class Formatter:
             self.args.tab_width - 1
         )
         if self.args.make_summary_multi_line:
-            beginning = f"{open_quote}\n{indentation}"
+            beginning = f"{open_quote.rstrip()}\n{indentation}"
             ending = f'\n{indentation}"""'
             summary_wrapped = _wrappers.do_wrap_summary(
                 _strings.do_normalize_summary(contents, self.args.non_cap),
@@ -1294,6 +1296,9 @@ class Formatter:
             indentation if self.args.pre_summary_newline else 3 * " " + indentation
         )
         pre_summary = "\n" + indentation if self.args.pre_summary_newline else ""
+        if self.args.pre_summary_newline:
+            # Avoid trailing whitespace when a newline immediately follows open_quote.
+            open_quote = open_quote.rstrip()
         summary = _wrappers.do_wrap_summary(
             _strings.do_normalize_summary(summary, self.args.non_cap),
             wrap_length=self.args.wrap_summaries - tab_compensation,
