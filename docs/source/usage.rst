@@ -38,14 +38,15 @@ help output provides a summary of these options:
     usage: docformatter [-h] [-i | -c] [-d] [-r] [-e [EXCLUDE ...]]
                         [-n [NON-CAP ...]] [-s [style]] [--rest-section-adorns REGEX]
                         [--black] [--wrap-summaries length]
-                        [--wrap-descriptions length] [--force-wrap]
+                        [--wrap-descriptions length]
+                        [--preserve-description-line-breaks] [--force-wrap]
                         [--break-on-hyphens | --no-break-on-hyphens]
                         [--break-long-words | --no-break-long-words]
                         [--tab-width width] [--blank] [--pre-summary-newline]
                         [--pre-summary-space] [--make-summary-multi-line]
-                        [--close-quotes-on-newline] [--range line line]
-                        [--docstring-length length length] [--non-strict]
-                        [--config CONFIG] [--version] files [files ...]
+                        [--close-quotes-on-newline] [--preserve-module-docstrings]
+                        [--range line line] [--docstring-length length length]
+                        [--non-strict] [--config CONFIG] [--version] files [files ...]
 
     Formats docstrings to follow PEP 257.
 
@@ -76,6 +77,9 @@ help output provides a summary of these options:
       --wrap-descriptions length
                             wrap descriptions at this length; set to 0 to disable
                             wrapping (default: 72, 88 with --black option)
+      --preserve-description-line-breaks
+                            wrap plain description lines individually, keeping
+                            existing line breaks (default: False)
       --force-wrap
                             force descriptions to be wrapped even if it may result
                             in a mess (default: False)
@@ -107,6 +111,9 @@ help output provides a summary of these options:
                             place closing triple quotes on a new-line when a
                             one-line docstring wraps to two or more lines
                             (default: False)
+      --preserve-module-docstrings
+                            preserve module docstrings while formatting other
+                            docstrings (default: False)
       --range start_line end_line
                             apply docformatter to docstrings between these lines;
                             line numbers are indexed at 1
