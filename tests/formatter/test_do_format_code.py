@@ -218,6 +218,28 @@ def test_do_format_code_inline_comment_after_docstring(test_args, args):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize(
+    "following",
+    [
+        "\n\ndef\tf():\n    pass\n",
+        "\n\nclass\tB:\n    pass\n",
+        "\n\n@dataclass\nclass B:\n    pass\n",
+        "\n\nasync def f():\n    pass\n",
+        "\n    @staticmethod\n    def f():\n        pass\n",
+    ],
+)
+def test_attribute_docstring_before_decorated_or_async_definition(
+    test_args, args, following
+):
+    """Only top-level definitions need two blank lines after an attribute."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = 'class A:\n    x = 1\n    """Value."""\n' + following
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
 def test_annotated_attribute_docstrings(test_args, args):
     """Each annotated field has its own docstring, even without a default."""
     uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
