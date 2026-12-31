@@ -62,13 +62,7 @@ with open("tests/_data/string_files/do_format_code.toml", "rb") as f:
         ("class_docstring", NO_ARGS),
         ("newline_class_variable", NO_ARGS),
         ("newline_outside_docstring", NO_ARGS),
-        pytest.param(
-            "preserve_line_ending",
-            NO_ARGS,
-            marks=pytest.mark.skipif(
-                sys.platform != "win32", reason="Not running on Windows"
-            ),
-        ),
+        ("preserve_line_ending", NO_ARGS),
         ("non_docstring", NO_ARGS),
         ("tabbed_indentation", NO_ARGS),
         ("mixed_indentation", NO_ARGS),
