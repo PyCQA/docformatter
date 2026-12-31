@@ -166,6 +166,55 @@ def foo():
             assert "def foo" not in output_file
 
     @pytest.mark.system
+    def test_wrap_description_with_inline_literal(self, tmp_path):
+        """Wrap inline literals in both summary and description (issue #272)."""
+        source = (
+            "def format_record():\n"
+            '    """\n'
+            "    Return a formatted ``record`` for callers that need a "
+            "readable display.\n"
+            "\n"
+            "    The ``record`` contains fields that can be included in "
+            "the final rendered result.\n"
+            '    """\n'
+            "    pass\n"
+        )
+        expected = (
+            "def format_record():\n"
+            '    """\n'
+            "    Return a formatted ``record`` for callers that need a\n"
+            "    readable display.\n"
+            "\n"
+            "    The ``record`` contains fields that can be included in\n"
+            "    the final rendered result.\n"
+            '    """\n'
+            "    pass\n"
+        )
+        path = tmp_path / "example.py"
+        path.write_text(source, encoding="utf-8")
+
+        args = [
+            "my_fake_program",
+            "--black",
+            "--make-summary-multi-line",
+            "--pre-summary-newline",
+            "--wrap-summaries",
+            "60",
+            "--wrap-descriptions",
+            "60",
+            "--in-place",
+            str(path),
+        ]
+        for _ in range(2):
+            main._main(
+                argv=args,
+                standard_out=io.StringIO(),
+                standard_error=io.StringIO(),
+                standard_in=None,
+            )
+            assert path.read_text(encoding="utf-8") == expected
+
+    @pytest.mark.system
     @pytest.mark.parametrize(
         "contents",
         [
@@ -265,6 +314,28 @@ def foo():
         )
 
         assert ret_code == 1
+
+    @pytest.mark.system
+    @pytest.mark.parametrize("needs_formatting", [False, True])
+    def test_missing_directory_with_python_file(self, tmp_path, needs_formatting):
+        """Report a missing path even when another input yields a Python file."""
+        existing = tmp_path / "example.py"
+        source = '"""   Needs fixing.   """\n' if needs_formatting else "pass\n"
+        existing.write_text(source)
+        missing = tmp_path / "missing"
+        stderr = io.StringIO()
+
+        ret_code = main._main(
+            argv=["docformatter", "-cr", str(existing), str(missing)],
+            standard_out=io.StringIO(),
+            standard_error=stderr,
+            standard_in=None,
+        )
+
+        assert ret_code == 1
+        assert str(missing) in stderr.getvalue()
+        if needs_formatting:
+            assert str(existing) in stderr.getvalue()
 
     @pytest.mark.system
     def test_no_python_files_exit_code(self, temporary_directory):
@@ -809,6 +880,40 @@ def foo():
 '''
             == result
         )
+
+    @pytest.mark.system
+    @pytest.mark.parametrize(
+        "arguments",
+        [["--check", "-"], ["--check", "--diff", "-"]],
+        ids=["check", "check-with-diff"],
+    )
+    @pytest.mark.parametrize("contents", ['"""sample"""\n'])
+    def test_check_standard_in_needs_formatting(
+        self, run_docformatter, arguments, contents
+    ):
+        """Report when standard input needs formatting."""
+        stdout, stderr = run_docformatter.communicate(contents.encode())
+
+        assert run_docformatter.returncode == 3
+        assert stderr.decode().splitlines() == ["-"]
+        if "--diff" in arguments:
+            assert stdout.decode().splitlines() == [
+                "--- before/-",
+                "+++ after/-",
+                "@@ -1 +1 @@",
+                '-"""sample"""',
+                '+"""Sample."""',
+            ]
+        else:
+            assert stdout == b""
+
+    @pytest.mark.system
+    @pytest.mark.parametrize("arguments", [["--check", "-"]])
+    @pytest.mark.parametrize("contents", ["", '"""Sample."""\n'])
+    def test_check_standard_in_is_clean(self, run_docformatter, contents):
+        """Stay silent when standard input needs no changes."""
+        assert run_docformatter.communicate(contents.encode()) == (b"", b"")
+        assert run_docformatter.returncode == 0
 
     @pytest.mark.system
     @pytest.mark.parametrize(
@@ -1505,7 +1610,7 @@ diff = false
         """
         _results = run_docformatter.communicate()
         assert "" == "\n".join(_results[0].decode().replace("\r", "").split("\n")[2:])
-        assert temporary_file == _results[1].decode().rstrip("\n")
+        assert _results[1].decode().splitlines() == [temporary_file]
 
     @pytest.mark.system
     @pytest.mark.parametrize(

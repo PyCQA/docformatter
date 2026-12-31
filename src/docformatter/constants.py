@@ -128,6 +128,9 @@ as::
     **kwargs: Arbitrary keyword arguments.
 """
 
+LINE_BLOCK_REGEX = r"(\A|\n[ \t]*\n)[ \t]*\|( |\n|\Z)"
+"""Regular expression to use for finding reST line blocks."""
+
 LITERAL_REGEX = r"[\S ]*::"
 """Regular expression to use for finding literal blocks."""
 
@@ -136,7 +139,8 @@ NUMPY_REGEX = r"^\s[a-zA-Z0-9_\- ]+ ?: [\S ]+"
 
 NUMPY_SECTION_REGEX = (
     r"^ *?(Parameters|Other Parameters|Returns|Raises|See "
-    r"Also|Notes|Examples|References|Yields|Warns|Warnings|Receives)\n[- ]+"
+    r"Also|Notes|Examples|References|Yields|Warns|Warnings|Receives|"
+    r"Attributes|Methods)\n[- ]+"
 )
 """Regular expression to use for finding Numpy section headers."""
 

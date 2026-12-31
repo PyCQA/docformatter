@@ -226,10 +226,12 @@ class Configurater:
             "(default: False)",
         )
 
+        _cli_check = False
         _cli_in_place = False
         _cli_recursive = False
         if self.args_lst is not None:
             self.args = self.parser.parse_known_args(self.args_lst[1:])[0]
+            _cli_check = self.args.check
             _cli_in_place = self.args.in_place
             _cli_recursive = self.args.recursive
             if not (self.args.in_place or self.args.check):
@@ -434,10 +436,11 @@ class Configurater:
                 self.parser.error(
                     f"--rest-section-adorns: invalid regular expression: {error}"
                 )
-            # Standard in has no file to change and no directory to walk, so
-            # drop a configured in-place or recursive mode.  An explicit
-            # --in-place or --recursive still errors.
+            # Keep plain stdin formatting independent of configured check,
+            # in-place, and recursive modes. Explicit CLI flags still apply.
             if "-" in self.args.files:
+                if not _cli_check:
+                    self.args.check = False
                 if not _cli_in_place:
                     self.args.in_place = False
                 if not _cli_recursive:
@@ -496,11 +499,19 @@ class Configurater:
             except tomllib.TOMLDecodeError as exc:
                 self.parser.error(f"{self.config_file}: {exc}")
 
-        result = config.get("tool", {}).get("docformatter", None)
-        if result is not None:
-            self.flargs = {
-                k: v if isinstance(v, list) else str(v) for k, v in result.items()  # type: ignore
-            }
+        tool = config.get("tool", {})
+        if not isinstance(tool, dict):
+            self.parser.error(f"{self.config_file}: tool must be a table")
+
+        result = tool.get("docformatter")
+        if result is None:
+            return
+        if not isinstance(result, dict):
+            self.parser.error(f"{self.config_file}: tool.docformatter must be a table")
+
+        self.flargs = {
+            k: v if isinstance(v, list) else str(v) for k, v in result.items()  # type: ignore
+        }
 
     def _do_read_parser_configuration(self) -> None:
         """Load configuration information from a *.cfg or *.ini file."""

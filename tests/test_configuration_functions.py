@@ -950,6 +950,38 @@ def test_cli_mode_overrides_configured_mode(tmp_path, configured_mode, cli_mode)
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    "flags, expected_code, expected_out, expected_err",
+    [
+        ([], None, '"""Hello."""\n', ""),
+        (["--check"], 3, "", "-\n"),
+    ],
+    ids=["format", "explicit-check"],
+)
+def test_configured_check_with_standard_in(
+    tmp_path, monkeypatch, flags, expected_code, expected_out, expected_err
+):
+    """Only enable check mode on standard input when explicitly requested."""
+    (tmp_path / "pyproject.toml").write_text(
+        "[tool.docformatter]\ncheck = true\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+    stdout = io.StringIO()
+    stderr = io.StringIO()
+
+    result = main._main(
+        argv=["docformatter", *flags, "-"],
+        standard_out=stdout,
+        standard_error=stderr,
+        standard_in=io.StringIO('"""hello"""\n'),
+    )
+
+    assert result == expected_code
+    assert stdout.getvalue() == expected_out
+    assert stderr.getvalue() == expected_err
+
+
+@pytest.mark.unit
 def test_configured_in_place_formats_standard_in(tmp_path, monkeypatch):
     """Standard in is formatted when only the config file sets in-place."""
     (tmp_path / "setup.cfg").write_text(
@@ -1152,6 +1184,28 @@ class TestConfigArgument:
 
         assert excinfo.value.code == ARGUMENT_ERROR
         assert str(config_file) in capsys.readouterr().err
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize(
+        "contents, section",
+        [
+            ("tool = false", "tool"),
+            ("[tool]\ndocformatter = true", "tool.docformatter"),
+            ("[[tool.docformatter]]\nblank = true", "tool.docformatter"),
+        ],
+    )
+    def test_invalid_toml_section(self, tmp_path, capsys, contents, section):
+        """Report a non-table section as a configuration error."""
+        config_file = tmp_path / "pyproject.toml"
+        config_file.write_text(contents, encoding="utf-8")
+
+        with pytest.raises(SystemExit) as excinfo:
+            Configurater(["docformatter", "--config", str(config_file), "example.py"])
+
+        assert excinfo.value.code == ARGUMENT_ERROR
+        stderr = capsys.readouterr().err
+        assert str(config_file) in stderr
+        assert f"{section} must be a table" in stderr
 
     @pytest.mark.unit
     def test_missing_config_path(self, capsys):
