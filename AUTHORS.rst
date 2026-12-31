@@ -86,6 +86,7 @@ Additional contributions by (sorted by name)
 - TIM ANDERSON <timothyanderson096@gmail.com>
 - Thomas Denewiler <tdenewiler@gmail.com>
 - WolfGanG <169568318+wolfgang-aura@users.noreply.github.com>
+- Yetian Yang <yangyetian@tju.edu.cn>
 - Yoshihito Shinnaka <lkjsxc@gmail.com>
 - Yuriy Tumanov <57435526+Eljees@users.noreply.github.com>
 - Yushuo Sun <135411736+yushuosun@users.noreply.github.com>
