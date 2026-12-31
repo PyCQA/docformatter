@@ -43,9 +43,9 @@ help output provides a summary of these options:
                         [--break-long-words | --no-break-long-words]
                         [--tab-width width] [--blank] [--pre-summary-newline]
                         [--pre-summary-space] [--make-summary-multi-line]
-                        [--close-quotes-on-newline] [--range line line]
-                        [--docstring-length length length] [--non-strict]
-                        [--config CONFIG] [--version] files [files ...]
+                        [--close-quotes-on-newline] [--preserve-module-docstrings]
+                        [--range line line] [--docstring-length length length]
+                        [--non-strict] [--config CONFIG] [--version] files [files ...]
 
     Formats docstrings to follow PEP 257.
 
@@ -107,6 +107,9 @@ help output provides a summary of these options:
                             place closing triple quotes on a new-line when a
                             one-line docstring wraps to two or more lines
                             (default: False)
+      --preserve-module-docstrings
+                            preserve module docstrings while formatting other
+                            docstrings (default: False)
       --range start_line end_line
                             apply docformatter to docstrings between these lines;
                             line numbers are indexed at 1
