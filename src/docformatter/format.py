@@ -1159,6 +1159,17 @@ class Formatter:
             if _links[0][0] == 0 and _links[0][1] == len(contents):
                 return docstring
 
+        # Leave docstrings that start with a section header alone.  They have no
+        # summary, and the section would lose its line breaks or its indentation.
+        _lines = contents.splitlines()
+        _header = "\n".join(_lines[:3])
+        if not self.args.force_wrap and (
+            _patterns.is_rest_section_header(_header, self.args.rest_section_adorns)
+            or _patterns.is_numpy_section_header(_header)
+            or _patterns.do_find_google_section_headers("".join(_lines[:1]))
+        ):
+            return docstring
+
         summary, description = _strings.do_split_summary_and_description(contents)
 
         # Leave docstrings with only field lists alone.
