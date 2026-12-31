@@ -352,8 +352,8 @@ prioritization scheme:
 
 Integration of a bug fix will result in a patch version bump (i.e., 1.5.0 ->
 1.5.1).  Integration of one or more enhancements will result in a minor
-version bump (i.e., 1.5.0 -> 1.6.0).  One or more release candidates will be
-provided for each minor or major version bump.  These will be indicated by
-appending `-rcX` to the version number, where the X is the release candidate
-number beginning with 1.  Release candidates will not be uploaded to PyPi,
-but will be made available via GitHub Releases.
+version bump (i.e., 1.5.0 -> 1.6.0).  The type at the start of each merged pull
+request's title, such as ``fix:`` or ``feat:``, is used to suggest the version
+bump.  See the `contributing guide`_ for the title format.
+
+.. _`contributing guide`: https://github.com/PyCQA/docformatter/blob/master/CONTRIBUTING.md
