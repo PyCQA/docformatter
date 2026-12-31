@@ -38,7 +38,8 @@ help output provides a summary of these options:
     usage: docformatter [-h] [-i | -c] [-d] [-r] [-e [EXCLUDE ...]]
                         [-n [NON-CAP ...]] [-s [style]] [--rest-section-adorns REGEX]
                         [--black] [--wrap-summaries length]
-                        [--wrap-descriptions length] [--force-wrap]
+                        [--wrap-descriptions length]
+                        [--preserve-description-line-breaks] [--force-wrap]
                         [--break-on-hyphens | --no-break-on-hyphens]
                         [--break-long-words | --no-break-long-words]
                         [--tab-width width] [--blank] [--pre-summary-newline]
@@ -76,6 +77,9 @@ help output provides a summary of these options:
       --wrap-descriptions length
                             wrap descriptions at this length; set to 0 to disable
                             wrapping (default: 72, 88 with --black option)
+      --preserve-description-line-breaks
+                            wrap plain description lines individually, keeping
+                            existing line breaks (default: False)
       --force-wrap
                             force descriptions to be wrapped even if it may result
                             in a mess (default: False)

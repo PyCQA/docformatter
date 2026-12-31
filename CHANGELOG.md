@@ -7,6 +7,7 @@
 **Features**
 
 - feat: add --break-on-hyphens and --break-long-words options [\#452](https://github.com/PyCQA/docformatter/pull/452) (Muhammad Abdullah Butt)
+- feat: add --preserve-description-line-breaks option to keep existing line breaks when wrapping [\#445](https://github.com/PyCQA/docformatter/pull/445) (神秘的man)
 - feat: add --preserve-module-docstrings option to leave module docstrings unformatted [\#428](https://github.com/PyCQA/docformatter/pull/428) (神秘的man)
 - feat: discover .docformatter.toml for tool-specific settings [\#422](https://github.com/PyCQA/docformatter/pull/422) (Yushuo Sun)
 
@@ -55,7 +56,6 @@
 - fix: report a missing --config path as a command line error [\#448](https://github.com/PyCQA/docformatter/pull/448) (Andy Zhang)
 - fix: remove each blank line before a docstring only once [\#447](https://github.com/PyCQA/docformatter/pull/447) (mdemrc)
 - fix: keep every line of a backslash continuation [\#446](https://github.com/PyCQA/docformatter/pull/446) (mdemrc)
-- fix: Support for different line-wrapping conventions: no two sentences on the same line [\#445](https://github.com/PyCQA/docformatter/pull/445) (神秘的man)
 - fix: report non-integer wrap and tab-width values in config files [\#443](https://github.com/PyCQA/docformatter/pull/443) (Shashank Yadav)
 - fix: split a summary that runs over several lines on the first run [\#441](https://github.com/PyCQA/docformatter/pull/441) (Afshaar Ahmed)
 - fix: escape unencodable characters when printing the diff [\#440](https://github.com/PyCQA/docformatter/pull/440) (MinYi Xie)
