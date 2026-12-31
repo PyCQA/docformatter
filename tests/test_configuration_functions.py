@@ -950,6 +950,38 @@ def test_cli_mode_overrides_configured_mode(tmp_path, configured_mode, cli_mode)
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    "flags, expected_code, expected_out, expected_err",
+    [
+        ([], None, '"""Hello."""\n', ""),
+        (["--check"], 3, "", "-\n"),
+    ],
+    ids=["format", "explicit-check"],
+)
+def test_configured_check_with_standard_in(
+    tmp_path, monkeypatch, flags, expected_code, expected_out, expected_err
+):
+    """Only enable check mode on standard input when explicitly requested."""
+    (tmp_path / "pyproject.toml").write_text(
+        "[tool.docformatter]\ncheck = true\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+    stdout = io.StringIO()
+    stderr = io.StringIO()
+
+    result = main._main(
+        argv=["docformatter", *flags, "-"],
+        standard_out=stdout,
+        standard_error=stderr,
+        standard_in=io.StringIO('"""hello"""\n'),
+    )
+
+    assert result == expected_code
+    assert stdout.getvalue() == expected_out
+    assert stderr.getvalue() == expected_err
+
+
+@pytest.mark.unit
 def test_configured_in_place_formats_standard_in(tmp_path, monkeypatch):
     """Standard in is formatted when only the config file sets in-place."""
     (tmp_path / "setup.cfg").write_text(

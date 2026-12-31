@@ -28,6 +28,7 @@
 
 # Standard Library Imports
 import contextlib
+import re
 from typing import Iterable, List, Tuple
 
 # docformatter Package Imports
@@ -69,6 +70,11 @@ def do_wrap_urls(
         if _patterns.do_skip_link(text, _url):
             continue
 
+        # A URL can be the end of a longer word, such as "(https://..." or
+        # "git+https://...".  Break the line before the word, not inside it.
+        _word = re.search(r"\S+$", text[text_idx : _url[0] + 1])
+        _start = text_idx + _word.start() if _word else _url[0]
+
         # If the text including the URL is longer than the wrap length,
         # we need to split the description before the URL, wrap the pre-URL
         # text, and add the URL as a separate line.
@@ -76,23 +82,18 @@ def do_wrap_urls(
             # Wrap everything in the description before the first URL.
             _lines.extend(
                 _strings.description_to_list(
-                    text[text_idx : _url[0]],
+                    text[text_idx:_start],
                     indentation,
                     wrap_length,
                 )
             )
 
             with contextlib.suppress(IndexError):
-                if text[_url[0] - len(indentation) - 2] != "\n" and not _lines[-1]:
+                if text[_start - len(indentation) - 2] != "\n" and not _lines[-1]:
                     _lines.pop(-1)
 
-            # Add the URL making sure that the leading quote is kept with a quoted URL.
-            _text = f"{text[_url[0]: _url[1]]}"
-            with contextlib.suppress(IndexError):
-                if _lines[0][-1] == '"':
-                    _lines[0] = _lines[0][:-2]
-                    _text = f'"{text[_url[0] : _url[1]]}'
-
+            # Add the URL together with the rest of its word.
+            _text = text[_start : _url[1]]
             _lines.append(f"{_strings.do_clean_excess_whitespace(_text, indentation)}")
 
             text_idx = _url[1]

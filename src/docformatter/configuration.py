@@ -226,10 +226,12 @@ class Configurater:
             "(default: False)",
         )
 
+        _cli_check = False
         _cli_in_place = False
         _cli_recursive = False
         if self.args_lst is not None:
             self.args = self.parser.parse_known_args(self.args_lst[1:])[0]
+            _cli_check = self.args.check
             _cli_in_place = self.args.in_place
             _cli_recursive = self.args.recursive
             if not (self.args.in_place or self.args.check):
@@ -305,6 +307,20 @@ class Configurater:
             default=str(self.flargs.get("force-wrap", "false")).lower() == "true",
             help="force descriptions to be wrapped even if it may "
             "result in a mess (default: False)",
+        )
+        self.parser.add_argument(
+            "--break-on-hyphens",
+            action=argparse.BooleanOptionalAction,
+            default=str(self.flargs.get("break-on-hyphens", "true")).lower() == "true",
+            help="let wrapping break a line after a hyphen in a word "
+            "(default: True)",
+        )
+        self.parser.add_argument(
+            "--break-long-words",
+            action=argparse.BooleanOptionalAction,
+            default=str(self.flargs.get("break-long-words", "true")).lower() == "true",
+            help="let wrapping split a word longer than the wrap length "
+            "(default: True)",
         )
         self.parser.add_argument(
             "--tab-width",
@@ -420,10 +436,11 @@ class Configurater:
                 self.parser.error(
                     f"--rest-section-adorns: invalid regular expression: {error}"
                 )
-            # Standard in has no file to change and no directory to walk, so
-            # drop a configured in-place or recursive mode.  An explicit
-            # --in-place or --recursive still errors.
+            # Keep plain stdin formatting independent of configured check,
+            # in-place, and recursive modes. Explicit CLI flags still apply.
             if "-" in self.args.files:
+                if not _cli_check:
+                    self.args.check = False
                 if not _cli_in_place:
                     self.args.in_place = False
                 if not _cli_recursive:

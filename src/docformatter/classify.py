@@ -482,7 +482,7 @@ def is_nested_definition_line(token: tokenize.TokenInfo) -> bool:
     # and may start with one of these words.
     return (
         token.type == tokenize.NAME
-        and re.match(r"^ {4,}(?:async def|class|def) ", token.line) is not None
+        and re.match(r"^[ \t]+(?:async def|class|def) ", token.line) is not None
     )
 
 

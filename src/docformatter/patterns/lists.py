@@ -37,6 +37,7 @@ from docformatter.constants import (
     ENUM_REGEX,
     GOOGLE_WRAPPABLE_SECTIONS,
     HEURISTIC_MIN_LIST_ASPECT_RATIO,
+    LINE_BLOCK_REGEX,
     OPTION_REGEX,
 )
 
@@ -131,6 +132,9 @@ def is_type_of_list(
 
     if is_field_list(text, style):
         return False
+
+    if is_line_block(text):
+        return True
 
     if _has_wrappable_google:
         return any(
@@ -280,6 +284,33 @@ def is_heuristic_list(text: str, strict: bool) -> bool:
         return True
 
     return False
+
+
+def is_line_block(text: str) -> Union[Match[str], None]:
+    """Check if the text contains a line block.
+
+    Parameters
+    ----------
+    text : str
+        The text to check for line block patterns.
+
+    Returns
+    -------
+    Match[str] | None
+        A match object if the text contains a line block, None otherwise.
+
+    Notes
+    -----
+    Line blocks have the following pattern:
+        | first line
+        | second line
+
+    A line block starts a new paragraph.  A line that starts with a vertical bar
+    in the middle of a paragraph is ordinary text.
+
+    See <https://docutils.sourceforge.io/docs/user/rst/quickref.html#line-blocks>`_
+    """
+    return re.search(LINE_BLOCK_REGEX, text)
 
 
 def is_option_list(line: str) -> Union[Match[str], None]:
