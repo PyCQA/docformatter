@@ -1188,14 +1188,19 @@ class Formatter:
         if description:
             # Sentences moved here from the summary are joined into one line.
             _first_line = description.strip().split("\n", 1)[0]
+            _is_moved = all(
+                _line.strip() != _first_line for _line in contents.splitlines()
+            )
+            if _is_moved:
+                description = _strings.do_indent_moved_sentence(
+                    description, contents, indentation
+                )
             return self._do_format_multiline_docstring(
                 indentation,
                 summary,
                 description,
                 open_quote,
-                wrap_first_line=all(
-                    _line.strip() != _first_line for _line in contents.splitlines()
-                ),
+                wrap_first_line=_is_moved,
             )
 
         return self._do_format_oneline_docstring(

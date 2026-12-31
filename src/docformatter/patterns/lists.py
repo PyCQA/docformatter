@@ -39,6 +39,7 @@ from docformatter.constants import (
     HEURISTIC_MIN_LIST_ASPECT_RATIO,
     LINE_BLOCK_REGEX,
     OPTION_REGEX,
+    URL_REGEX,
 )
 
 # docformatter Local Imports
@@ -133,7 +134,7 @@ def is_type_of_list(
     if is_field_list(text, style):
         return False
 
-    if is_line_block(text):
+    if is_line_block(text) or is_block_quote(text):
         return True
 
     if _has_wrappable_google:
@@ -175,6 +176,59 @@ def is_type_of_list(
         )
         for line in split_lines
     )
+
+
+def is_block_quote(text: str) -> bool:
+    """Check if the text contains a block quote.
+
+    Parameters
+    ----------
+    text : str
+        The text to check for block quotes.
+
+    Returns
+    -------
+    bool
+        True if the text contains a block quote, False otherwise.
+
+    Notes
+    -----
+    Block quotes are paragraphs that are indented relative to the rest of the text:
+        Run both scripts.
+
+            python first.py
+            python second.py
+
+    They are often used for commands, code, and simple tables.  Paragraphs in a field or
+    a Google section are indented too, so only the text before the first one is checked.
+    Links are wrapped on their own.
+
+    See https://docutils.sourceforge.io/docs/user/rst/quickref.html#block-quotes
+    """
+    lines = text.expandtabs().splitlines()
+    base_indent = min(
+        (len(line) - len(line.lstrip()) for line in lines if line.strip()), default=0
+    )
+
+    previous = ""
+    for line in lines:
+        stripped = line.strip()
+        if (
+            is_sphinx_field_list(stripped)
+            or is_epytext_field_list(stripped)
+            or do_find_google_section_headers(stripped)
+        ):
+            return False
+        if (
+            stripped
+            and not previous
+            and len(line) - len(line.lstrip()) > base_indent
+            and not re.match(URL_REGEX, stripped)
+        ):
+            return True
+        previous = stripped
+
+    return False
 
 
 def is_bullet_list(line: str) -> Union[Match[str], None]:
