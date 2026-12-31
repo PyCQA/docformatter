@@ -26,4 +26,4 @@
 # SOFTWARE.
 """Package information for docformatter."""
 
-__version__ = "1.7.8"
+__version__ = "1.8.0"
