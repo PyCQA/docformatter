@@ -62,13 +62,7 @@ with open("tests/_data/string_files/do_format_code.toml", "rb") as f:
         ("class_docstring", NO_ARGS),
         ("newline_class_variable", NO_ARGS),
         ("newline_outside_docstring", NO_ARGS),
-        pytest.param(
-            "preserve_line_ending",
-            NO_ARGS,
-            marks=pytest.mark.skipif(
-                sys.platform != "win32", reason="Not running on Windows"
-            ),
-        ),
+        ("preserve_line_ending", NO_ARGS),
         ("non_docstring", NO_ARGS),
         ("tabbed_indentation", NO_ARGS),
         ("mixed_indentation", NO_ARGS),
@@ -218,6 +212,28 @@ def test_do_format_code_inline_comment_after_docstring(test_args, args):
     )
 
     source = '"""This is a comment."""  # noqa: D415\n'
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize(
+    "following",
+    [
+        "\n\ndef\tf():\n    pass\n",
+        "\n\nclass\tB:\n    pass\n",
+        "\n\n@dataclass\nclass B:\n    pass\n",
+        "\n\nasync def f():\n    pass\n",
+        "\n    @staticmethod\n    def f():\n        pass\n",
+    ],
+)
+def test_attribute_docstring_before_decorated_or_async_definition(
+    test_args, args, following
+):
+    """Only top-level definitions need two blank lines after an attribute."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = 'class A:\n    x = 1\n    """Value."""\n' + following
 
     assert uut._do_format_code(source) == source
 
