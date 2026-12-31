@@ -149,6 +149,22 @@ def test_find_py_files_skips_excluded_directory_and_continues(tmp_path):
 
 
 @pytest.mark.unit
+def test_find_py_files_excludes_file_by_path_recursive(tmp_path):
+    """Exclude one nested file without excluding its namesake."""
+    excluded = tmp_path / "ignored" / "sample.py"
+    included = tmp_path / "kept" / "sample.py"
+    for path in (excluded, included):
+        path.parent.mkdir()
+        path.touch()
+
+    result = list(
+        find_py_files([str(tmp_path)], recursive=True, exclude=[str(excluded)])
+    )
+
+    assert result == [str(included)]
+
+
+@pytest.mark.unit
 def test_find_py_files_skips_hidden_directory_recursive(tmp_path):
     """Skip hidden directories when recursing even if not in exclude."""
     root = tmp_path / "project"
