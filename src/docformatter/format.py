@@ -307,19 +307,19 @@ def _get_attribute_docstring_newlines(
     newlines : int
         The number of newlines to insert after the docstring.
     """
-    _num_tokens = len(tokens)
-    _offset = 2
+    for i in range(index + 1, len(tokens)):
+        token = tokens[i]
+        if token.type in (tokenize.NL, tokenize.NEWLINE, tokenize.DEDENT):
+            continue
 
-    for i in range(index + 2, _num_tokens):
-        if tokens[i].line in ("\n", "\r\n"):
-            _offset += 1
-        else:
+        # A decorator on a method still belongs to the enclosing class.
+        if token.start[1] != 0:
             break
-
-    if tokens[index + _offset].line.startswith("class") or tokens[
-        index + _offset
-    ].line.startswith("def"):
-        return 2
+        if token.type == tokenize.OP and token.string == "@":
+            return 2
+        if token.type == tokenize.NAME and token.string in ("class", "def", "async"):
+            return 2
+        break
 
     return 1
 
