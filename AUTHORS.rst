@@ -39,6 +39,7 @@ Additional contributions by (sorted by name)
 - Bob <justaemailbob@gmail.com>
 - Casey Korver <84342833+korverdev@users.noreply.github.com>
 - Chandan Kumar <99543778+RavSinghChandan@users.noreply.github.com>
+- Conor Bronsdon <120674402+conorbronsdon@users.noreply.github.com>
 - Daniel Goldman <danielgoldman4@gmail.com>
 - Devansh <shahdevansh@users.noreply.github.com>
 - Devansh Shah <shahdevansh@users.noreply.github.com>
