@@ -1,0 +1,111 @@
+"""Tests that the lines of an indented block are not joined."""
+
+# Standard Library Imports
+import sys
+
+# Third Party Imports
+import pytest
+
+# docformatter Package Imports
+from docformatter.configuration import Configurater
+from docformatter.format import Formatter
+
+
+def _format(source):
+    """Format source with the default options."""
+    configurater = Configurater(["docformatter", ""])
+    configurater.do_parse_arguments()
+    formatter = Formatter(configurater.args, sys.stderr, sys.stdin, sys.stdout)
+
+    return formatter._do_format_code(source)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("indentation", ["", "    "])
+@pytest.mark.parametrize(
+    "block",
+    [
+        "python first.py          # write the results\npython second.py --lint",
+        "values = load()\nfor value in values:\n    print(value)\n\nclose()",
+        "version  allowed\n-------  -------\n>=2      True\n<2       False",
+    ],
+)
+@pytest.mark.parametrize("after", ["", "\nThe results are written to a file.\n"])
+def test_indented_block_is_kept(indentation, block, after):
+    """Keep the lines and the indentation of commands, code, and tables."""
+    lines = [
+        "Work with the results.",
+        "",
+        "Both of these are needed.",
+        "",
+        *(f"    {line}".rstrip() for line in block.split("\n")),
+        *after.splitlines(),
+    ]
+    docstring = "\n".join(f"{indentation}{line}".rstrip() for line in lines).lstrip()
+    source = f'{indentation}"""{docstring}\n{indentation}"""\n'
+    if indentation:
+        source = f"def work():\n{source}"
+
+    assert _format(source) == source
+
+
+@pytest.mark.integration
+def test_indented_block_after_summary_is_kept():
+    """The block can be the first paragraph of the description."""
+    source = (
+        '"""Write the results.\n'
+        "\n"
+        "    python first.py\n"
+        "    python second.py\n"
+        "\n"
+        "The second script needs the results of the first.\n"
+        '"""\n'
+    )
+
+    assert _format(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("indentation", ["", "    "])
+@pytest.mark.parametrize(
+    "block",
+    ["python first.py\npython second.py", "- the first item\n- the second item"],
+)
+@pytest.mark.parametrize("after", ["", "\nThe results are written to a file.\n"])
+def test_sentence_moved_from_summary_is_not_part_of_block(indentation, block, after):
+    """A sentence that is moved before an indented block isn't indented with it."""
+
+    def _source(text):
+        docstring = "\n".join(f"{indentation}{line}".rstrip() for line in text).lstrip()
+        docstring = f'{indentation}"""{docstring}\n{indentation}"""\n'
+        return f"def work():\n{docstring}" if indentation else docstring
+
+    rest = ["", *(f"    {line}" for line in block.split("\n")), *after.splitlines()]
+
+    assert _format(
+        _source(["Work with the results. Both of these are", "needed for it.", *rest])
+    ) == _source(
+        ["Work with the results.", "", "Both of these are needed for it.", *rest]
+    )
+    assert _format(
+        _source(["Work with the results. Both of these are needed.", *rest])
+    ) == _source(["Work with the results.", "", "Both of these are needed.", *rest])
+
+
+@pytest.mark.integration
+def test_text_without_indented_block_is_wrapped():
+    """Text before a Google section is wrapped if only the section is indented."""
+    source = (
+        "def work(name):\n"
+        '    """Work with the results.\n'
+        "\n"
+        "    The results are\n"
+        "    written to a file.\n"
+        "\n"
+        "    Args:\n"
+        "\n"
+        "        name: The name of the file.\n"
+        '    """\n'
+    )
+
+    assert "    The results are written to a file.\n" in _format(source)
