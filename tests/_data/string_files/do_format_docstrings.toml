@@ -1184,3 +1184,51 @@ expected='''"""Summary line.
     gets to the point where it mentions the scheme (e.g. file://) in passing and
     then keeps going on for a little while after that.
     """'''
+
+[black_pre_summary_newline]
+source = '''"""
+    "xxxxxxxxxxxxx".
+
+    blah.
+    """'''
+expected = '''"""
+    "xxxxxxxxxxxxx".
+
+    blah.
+    """'''
+
+[black_make_summary_multi_line]
+source = '''""""xxxxxxxxxxxxx"."""'''
+expected = '''"""
+    "xxxxxxxxxxxxx".
+    """'''
+
+[pre_summary_space_and_newline]
+source = '''"""Summary.
+
+    Description.
+    """'''
+expected = '''"""
+    Summary.
+
+    Description.
+    """'''
+
+[pre_summary_space_make_multiline]
+source = '''"""Summary."""'''
+expected = '''"""
+    Summary.
+    """'''
+
+[click_pre_summary_space_and_newline]
+source = '''"""\b
+    literal line.
+    """'''
+expected = '''"""
+    \b
+    literal line.
+    """'''
+
+[black_pre_summary_newline_oneline_quoted]
+source = '''""""xxxxxxxxxxxxx"."""'''
+expected = '''""" "xxxxxxxxxxxxx"."""'''

@@ -307,19 +307,19 @@ def _get_attribute_docstring_newlines(
     newlines : int
         The number of newlines to insert after the docstring.
     """
-    _num_tokens = len(tokens)
-    _offset = 2
+    for i in range(index + 1, len(tokens)):
+        token = tokens[i]
+        if token.type in (tokenize.NL, tokenize.NEWLINE, tokenize.DEDENT):
+            continue
 
-    for i in range(index + 2, _num_tokens):
-        if tokens[i].line in ("\n", "\r\n"):
-            _offset += 1
-        else:
+        # A decorator on a method still belongs to the enclosing class.
+        if token.start[1] != 0:
             break
-
-    if tokens[index + _offset].line.startswith("class") or tokens[
-        index + _offset
-    ].line.startswith("def"):
-        return 2
+        if token.type == tokenize.OP and token.string == "@":
+            return 2
+        if token.type == tokenize.NAME and token.string in ("class", "def", "async"):
+            return 2
+        break
 
     return 1
 
@@ -1147,6 +1147,8 @@ class Formatter:
                 ),
             ).lstrip()
             pre_summary = "\n" + indentation if self.args.pre_summary_newline else ""
+            if self.args.pre_summary_newline:
+                open_quote = open_quote.rstrip()
             post_description = "\n" if self.args.post_description_blank else ""
             return (
                 f"{open_quote}{pre_summary}{wrapped}{post_description}\n"
@@ -1158,6 +1160,17 @@ class Formatter:
         with contextlib.suppress(IndexError):
             if _links[0][0] == 0 and _links[0][1] == len(contents):
                 return docstring
+
+        # Leave docstrings that start with a section header alone.  They have no
+        # summary, and the section would lose its line breaks or its indentation.
+        _lines = contents.splitlines()
+        _header = "\n".join(_lines[:3])
+        if not self.args.force_wrap and (
+            _patterns.is_rest_section_header(_header, self.args.rest_section_adorns)
+            or _patterns.is_numpy_section_header(_header)
+            or _patterns.do_find_google_section_headers("".join(_lines[:1]))
+        ):
+            return docstring
 
         summary, description = _strings.do_split_summary_and_description(contents)
 
@@ -1188,14 +1201,19 @@ class Formatter:
         if description:
             # Sentences moved here from the summary are joined into one line.
             _first_line = description.strip().split("\n", 1)[0]
+            _is_moved = all(
+                _line.strip() != _first_line for _line in contents.splitlines()
+            )
+            if _is_moved:
+                description = _strings.do_indent_moved_sentence(
+                    description, contents, indentation
+                )
             return self._do_format_multiline_docstring(
                 indentation,
                 summary,
                 description,
                 open_quote,
-                wrap_first_line=all(
-                    _line.strip() != _first_line for _line in contents.splitlines()
-                ),
+                wrap_first_line=_is_moved,
             )
 
         return self._do_format_oneline_docstring(
@@ -1232,7 +1250,7 @@ class Formatter:
             self.args.tab_width - 1
         )
         if self.args.make_summary_multi_line:
-            beginning = f"{open_quote}\n{indentation}"
+            beginning = f"{open_quote.rstrip()}\n{indentation}"
             ending = f'\n{indentation}"""'
             summary_wrapped = _wrappers.do_wrap_summary(
                 _strings.do_normalize_summary(contents, self.args.non_cap),
@@ -1294,6 +1312,9 @@ class Formatter:
             indentation if self.args.pre_summary_newline else 3 * " " + indentation
         )
         pre_summary = "\n" + indentation if self.args.pre_summary_newline else ""
+        if self.args.pre_summary_newline:
+            # Avoid trailing whitespace when a newline immediately follows open_quote.
+            open_quote = open_quote.rstrip()
         summary = _wrappers.do_wrap_summary(
             _strings.do_normalize_summary(summary, self.args.non_cap),
             wrap_length=self.args.wrap_summaries - tab_compensation,

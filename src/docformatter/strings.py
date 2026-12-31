@@ -276,11 +276,12 @@ def do_normalize_summary(summary: str, noncap: Optional[List[str]] = None) -> st
     # Remove trailing whitespace
     summary = summary.rstrip()
 
-    # Add period at end of sentence.
+    # Add period at end of sentence.  A title needs one only to separate a final
+    # double quote from the closing quotes.
     if (
         summary
         and (summary[-1].isalnum() or summary[-1] in ['"', "'"])
-        and (not summary.startswith("#"))
+        and (not summary.startswith("#") or summary[-1] == '"')
     ):
         summary += "."
 
@@ -300,6 +301,33 @@ def do_normalize_summary(summary: str, noncap: Optional[List[str]] = None) -> st
             summary = summary[0].upper() + summary[1:]
 
     return summary
+
+
+def do_indent_moved_sentence(text: str, contents: str, indentation: str) -> str:
+    """Return the description with a new indentation for its first line.
+
+    Parameters
+    ----------
+    text : str
+        The description.  Its first line was moved from the summary.
+    contents : str
+        The contents of the original docstring.
+    indentation : str
+        The indentation of the docstring.
+
+    Returns
+    -------
+    str
+        The description.  The first line is indented like the text of the docstring, and
+        not like a list or a block quote that follows.
+    """
+    lines = contents.splitlines()[1:]
+    indents = [line[: len(line) - len(line.lstrip())] for line in lines if line.strip()]
+    if not lines or not lines[0].strip():
+        # The paragraph has only one line, so nothing else shows its indentation.
+        indents.append(indentation)
+
+    return min(indents, key=len) + text.lstrip()
 
 
 def do_reindent(text, indentation):
