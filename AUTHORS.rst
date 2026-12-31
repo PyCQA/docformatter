@@ -85,6 +85,7 @@ Additional contributions by (sorted by name)
 - Swen Kooij <swenkooij@gmail.com>
 - TIM ANDERSON <timothyanderson096@gmail.com>
 - Thomas Denewiler <tdenewiler@gmail.com>
+- Vamshi Yadav <yvamshi858@gmail.com>
 - WolfGanG <169568318+wolfgang-aura@users.noreply.github.com>
 - Yetian Yang <yangyetian@tju.edu.cn>
 - Yoshihito Shinnaka <lkjsxc@gmail.com>
