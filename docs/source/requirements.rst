@@ -248,7 +248,7 @@ the requirement falls in, the type of requirement, and whether
     ' docformatter_10.6', ' Should format docstrings using Epytext style.', ' Style', ' Should', ' Yes [PR #211]'
     ' docformatter_10.6.1', ' Shall ignore docstrings in other styles when using Epytext style.', ' Style', ' Shall', ' Yes'
     ' docformatter_10.6.2', ' Shall wrap Epytext-style parameter descriptions that exceed wrap length when using Epytext style.', ' Style', ' Shall', ' Yes [PR #211]'
-    ' docformatter_10.7', ' Should format docstrings using ReStructured Text (reST) directives.', ' Style', ' Should', ' No'
+    ' docformatter_10.7', ' Should format docstrings using ReStructured Text (reST) directives.', ' Style', ' Should', ' Partial'
     ' docformatter_10.7.1', ' Shall NOT wrap section headers or their adornments.', ' Style', ' Shall', ' Yes [PR #220, #339, #451, #481, #505]'
     ' docformatter_10.7.1.1', ' Should allow the user to define how section header adornments are recognized.', ' Style', ' Should', ' Yes [PR #220, #373, #464]'
     ' docformatter_10.7.2', ' Shall NOT wrap literal blocks.', ' Style', ' Shall', ' Yes [PR #211]'
@@ -395,7 +395,7 @@ prioritization scheme:
     * Priority 4: *convention* **enhancement**
     * Priority 5: *style* **enhancement**
     * Priority 6: *stakeholder* **enhancement**
-    * Priority 7: **chore**
+    * Priority 7: everything else
 
 Integration of a bug fix will result in a patch version bump (i.e., 1.5.0 ->
 1.5.1).  Integration of one or more enhancements will result in a minor
