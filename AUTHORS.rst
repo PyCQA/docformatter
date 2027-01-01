@@ -66,6 +66,7 @@ Additional contributions by (sorted by name)
 - Leo.chen <leo.chen@felo.ai>
 - Lisha Li <65045844+lli-fincad@users.noreply.github.com>
 - M001N <mail@dataflowsolutions.sk>
+- Manoj Gowda <134201787+MGpromax@users.noreply.github.com>
 - Manuel Kaufmann <humitos@gmail.com>
 - Mikeyp170 <miky1place@gmail.com>
 - MinYi Xie <risky9763@gmail.com>
