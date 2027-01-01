@@ -29,7 +29,7 @@
 # Standard Library Imports
 import re
 from re import Match
-from typing import Optional, Union
+from typing import Iterator, List, Optional, Union
 
 # docformatter Package Imports
 from docformatter.constants import (
@@ -180,6 +180,59 @@ def is_type_of_list(
     )
 
 
+def has_indented_lines(text: str) -> bool:
+    """Check if the description has lines that are indented below another line.
+
+    Parameters
+    ----------
+    text : str
+        The description to check.  All lines need their indentation, so this can't be
+        used for a summary, which starts right after the quotes.
+
+    Returns
+    -------
+    bool
+        True if a line is indented relative to the line above it, False otherwise.
+
+    Notes
+    -----
+    In reST, these lines are a definition list:
+        term
+            The definition is indented and follows on the next line.
+
+    Commands, code, and JSON often follow a sentence in the same way.  As for block
+    quotes, only the text before the first field or Google section is checked, and links
+    are wrapped on their own.
+
+    See https://docutils.sourceforge.io/docs/user/rst/quickref.html#definition-lists
+    """
+    previous = ""
+    for line in _get_lines_before_fields(text.expandtabs().splitlines()):
+        if (
+            line.strip()
+            and previous.strip()
+            and len(line) - len(line.lstrip()) > len(previous) - len(previous.lstrip())
+            and not re.match(URL_REGEX, line.strip())
+        ):
+            return True
+        previous = line
+
+    return False
+
+
+def _get_lines_before_fields(lines: List[str]) -> Iterator[str]:
+    """Yield the lines before the first field or Google section."""
+    for line in lines:
+        stripped = line.strip()
+        if (
+            is_sphinx_field_list(stripped)
+            or is_epytext_field_list(stripped)
+            or do_find_google_section_headers(stripped)
+        ):
+            return
+        yield line
+
+
 def is_block_quote(text: str) -> bool:
     """Check if the text contains a block quote.
 
@@ -213,14 +266,8 @@ def is_block_quote(text: str) -> bool:
     )
 
     previous = ""
-    for line in lines:
+    for line in _get_lines_before_fields(lines):
         stripped = line.strip()
-        if (
-            is_sphinx_field_list(stripped)
-            or is_epytext_field_list(stripped)
-            or do_find_google_section_headers(stripped)
-        ):
-            return False
         if (
             stripped
             and not previous
