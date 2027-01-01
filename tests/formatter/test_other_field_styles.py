@@ -11,6 +11,10 @@ from docformatter import Configurater, Formatter
 
 EPYTEXT_FIELDS = "@param x: One.\n    @param y: Two.\n    @return: Three."
 SPHINX_FIELDS = ":param x: One.\n    :param y: Two.\n    :return: Three."
+GOOGLE_FIELDS = (
+    "Args:\n        x: This argument has a description that is longer than the "
+    "seventy-two columns.\n        y: Two.\n\n    Returns:\n        Three."
+)
 CUSTOM_FIELDS = ":calls: One.\n    :see: Two."
 LONG_TEXT = (
     "This sentence is longer than the seventy-two columns that a description may "
@@ -22,11 +26,14 @@ OTHER_STYLES = [
     for style, fields, requirement in [
         ("numpy", SPHINX_FIELDS, "docformatter_10.2.1"),
         ("numpy", EPYTEXT_FIELDS, "docformatter_10.2.1"),
+        ("numpy", GOOGLE_FIELDS, "docformatter_10.2.1"),
         ("google", SPHINX_FIELDS, "docformatter_10.3.1"),
         ("google", CUSTOM_FIELDS, "docformatter_10.3.1"),
         ("google", EPYTEXT_FIELDS, "docformatter_10.3.1"),
         ("sphinx", EPYTEXT_FIELDS, "docformatter_10.4.1"),
+        ("sphinx", GOOGLE_FIELDS, "docformatter_10.4.1"),
         ("epytext", SPHINX_FIELDS, "docformatter_10.6.1"),
+        ("epytext", GOOGLE_FIELDS, "docformatter_10.6.1"),
     ]
 ]
 

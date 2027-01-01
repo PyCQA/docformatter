@@ -11,9 +11,9 @@ from docformatter.configuration import Configurater
 from docformatter.format import Formatter
 
 
-def _format(source):
-    """Format source with the default options."""
-    configurater = Configurater(["docformatter", ""])
+def _format(source, style="sphinx"):
+    """Format source with the default options except for the style."""
+    configurater = Configurater(["docformatter", "--style", style, ""])
     configurater.do_parse_arguments()
     formatter = Formatter(configurater.args, sys.stderr, sys.stdin, sys.stdout)
 
@@ -56,18 +56,18 @@ def test_indented_lines_are_kept(indentation, lines, after):
 @pytest.mark.integration
 @pytest.mark.requirement("docformatter_10.1")
 @pytest.mark.parametrize(
-    "rest",
+    "rest, style",
     [
-        ":param name: The name of the file,\n    with the suffix.",
-        "Args:\n    name: The name of the file.",
-        "See\n    https://docformatter.readthedocs.io/en/latest/",
+        (":param name: The name of the file,\n    with the suffix.", "sphinx"),
+        ("Args:\n    name: The name of the file.", "google"),
+        ("See\n    https://docformatter.readthedocs.io/en/latest/", "sphinx"),
     ],
 )
-def test_text_without_indented_lines_is_wrapped(rest):
+def test_text_without_indented_lines_is_wrapped(rest, style):
     """Fields, Google sections, and links don't keep other text from being wrapped."""
     source = _source(f"Work with the results.\n\nThe results are\nwritten.\n\n{rest}")
 
-    assert "    The results are written.\n" in _format(source)
+    assert "    The results are written.\n" in _format(source, style)
 
 
 @pytest.mark.integration

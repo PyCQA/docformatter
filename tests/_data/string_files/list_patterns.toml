@@ -77,7 +77,7 @@ instring = """                python first.py
             Args:
                 name: the name of the script"""
 strict = true
-style = "sphinx"
+style = "google"
 expected = true
 
 [is_not_block_quote_in_google_args]
@@ -90,7 +90,7 @@ instring = """Run the script.
 
                     More about the name."""
 strict = true
-style = "sphinx"
+style = "google"
 expected = false
 
 [is_not_block_quote_inside_paragraph]
@@ -120,7 +120,7 @@ instring = """| 221B Baker Street
             Args:
                 name: the person who lives there"""
 strict = true
-style = "sphinx"
+style = "google"
 expected = true
 
 [is_not_line_block_inside_paragraph]
@@ -276,14 +276,14 @@ style = "numpy"
 expected = true
 
 [is_google_args_sphinx_style]
-requirements = ["docformatter_10.3.2"]
+requirements = ["docformatter_10.4.1"]
 instring = """\
     Args:
         stream (BinaryIO): Binary stream (usually a file object).
     """
 strict = false
 style = "sphinx"
-expected = false
+expected = true
 
 [is_literal_block]
 requirements = ["docformatter_10.7.2"]

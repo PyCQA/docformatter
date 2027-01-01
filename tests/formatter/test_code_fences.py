@@ -57,7 +57,7 @@ def test_code_block_in_a_section():
         f"    Returns:\n        The client, for example:\n{code}\n"
         f'    Example:\n{code}    """\n'
     )
-    assert _format(source, "sphinx") == source.replace(
+    assert _format(source, "google") == source.replace(
         "agent of it", "agent of\n            it"
     )
 
