@@ -277,6 +277,37 @@ def is_field_list(
     return False
 
 
+def has_other_field_list(text: str, style: str) -> bool:
+    """Check if the text has Epytext or Sphinx fields that don't match the style.
+
+    Wrapping would join these fields into one paragraph.
+
+    Parameters
+    ----------
+    text : str
+        The docstring description to check.
+    style : str
+        The field list style to use.
+
+    Returns
+    -------
+    bool
+        True if a line starts with a field in a style other than the one in use, False
+        otherwise.
+    """
+    _patterns = []
+    if style != "epytext":
+        _patterns.append(EPYTEXT_REGEX)
+    if style != "sphinx":
+        _patterns.append(rf"{REST_FIELD_REGEX}|{SPHINX_REGEX}")
+
+    return any(
+        re.match(_pattern, _line.strip())
+        for _line in text.splitlines()
+        for _pattern in _patterns
+    )
+
+
 def is_epytext_field_list(line: str) -> Union[Match[str], None]:
     """Check if the line is an Epytext field list.
 

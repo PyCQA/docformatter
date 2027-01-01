@@ -11,18 +11,18 @@ from docformatter import Formatter
 
 URL = "https://pygments.org/docs/styles/#getting-a-list-of-available-styles"
 LONG_URL = f"{URL}-and-some-more-words"
+GOOGLE = ["--style", "google", ""]
 
 
 @pytest.mark.integration
 @pytest.mark.requirement("docformatter_10.1.3")
-@pytest.mark.parametrize("args", [[""]])
 @pytest.mark.parametrize("link", [URL, LONG_URL, f"<{URL}>"])
 @pytest.mark.parametrize(
-    "start, indent",
+    "start, indent, args",
     [
-        ("Args:\n        theme (str): The name of the color theme, see", 12),
-        ("Returns:\n        The name of the color theme that is used, see", 8),
-        (":param theme: The name of the color theme that is used, see", 8),
+        ("Args:\n        theme (str): The name of the color theme, see", 12, GOOGLE),
+        ("Returns:\n        The name of the color theme that is used, see", 8, GOOGLE),
+        (":param theme: The name of the color theme that is used, see", 8, [""]),
     ],
 )
 def test_link_is_not_split(start, indent, link, test_args, args):
