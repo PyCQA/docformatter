@@ -33,6 +33,7 @@ from typing import List, Optional, Tuple, Union
 
 # docformatter Package Imports
 from docformatter.constants import (
+    CODE_FENCE_REGEX,
     EPYTEXT_REGEX,
     GOOGLE_ENTRY_REGEX,
     GOOGLE_REGEX,
@@ -145,6 +146,9 @@ def is_wrappable_google_section(name: str, body: str) -> bool:
     _has_entries = _entry_pattern.match(_lines[0]) is not None
     _is_underlined = not _lines[0].strip(" -")
     if _is_underlined or (_has_arguments and not _has_entries):
+        return False
+
+    if re.search(CODE_FENCE_REGEX, body, re.MULTILINE):
         return False
 
     _entry_indent = len(_lines[0]) - len(_lines[0].lstrip())
