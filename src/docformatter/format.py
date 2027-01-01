@@ -56,7 +56,7 @@ def _do_remove_preceding_blank_lines(
 
     docformatter_6.8: No blank lines before a class docstring.
     docformatter_8.3: No blank lines before a module docstring.
-    docformatter_8.3: One blank line before a module docstring if the docstring
+    docformatter_8.3.1: One blank line before a module docstring if the docstring
     follows immediately after a shebang line.
     docformatter_9.9: No blank lines before a function or method docstring.
     docformatter_12.2: No blank lines before an attribute docstring.
