@@ -163,6 +163,32 @@ def description_to_list(
     return _wrapped_lines
 
 
+def do_indent_rest_of_line(text: str, indentation: str) -> str:
+    """Indent text that starts in the middle of a line like the lines below it.
+
+    The text that follows a URL on the same line has no indentation, unlike the
+    lines below it.  Without it ``textwrap.dedent`` leaves the indentation of
+    those lines in place and wrapping turns it into extra spaces.
+
+    Parameters
+    ----------
+    text : str
+        The description text that starts right after a URL.
+    indentation : str
+        The indentation of the lines in the description.
+
+    Returns
+    -------
+    text : str
+        The text with the first line indented like the other ones.
+    """
+    _rest = text.lstrip(" \t")
+    if _rest.startswith("\n"):
+        return _rest
+
+    return f"{indentation}{_rest}"
+
+
 def do_clean_excess_whitespace(text: str, indentation: str) -> str:
     r"""Strip newlines and multiple whitespace from a string.
 
