@@ -1,4 +1,5 @@
 [one_line]
+requirements = ["PEP_257_4.3"]
 source='''def foo():
     """
     Hello foo.
@@ -8,6 +9,7 @@ expected='''def foo():
 '''
 
 [module_docstring]
+requirements = ["docformatter_13.1"]
 source='''#!/usr/env/bin python
 """This is
 a module
@@ -34,6 +36,7 @@ is
 not."""'''
 
 [newline_module_variable]
+requirements = ["docformatter_12.2"]
 source='''
     CONST = 123
 
@@ -45,6 +48,7 @@ expected='''
 '''
 
 [class_docstring]
+requirements = ["docformatter_5.1.3"]
 source='''
     class TestClass:
         """This is a class docstring.
@@ -62,6 +66,7 @@ expected='''
 '''
 
 [newline_class_variable]
+requirements = ["PEP_257_6.1", "docformatter_6.8", "docformatter_12.1", "docformatter_12.2"]
 source='''
     class TestClass:
 
@@ -88,6 +93,7 @@ expected='''
 '''
 
 [class_attribute_wrap]
+requirements = ["docformatter_10.1"]
 source='''class TestClass:
     """This is a class docstring."""
 
@@ -102,6 +108,7 @@ expected='''class TestClass:
 '''
 
 [newline_outside_docstring]
+requirements = ["docformatter_13.2"]
 source='''
 def new_function():
     """Description of function."""
@@ -122,10 +129,12 @@ def new_function():
 '''
 
 [preserve_line_ending]
+requirements = ["docformatter_5.1.2"]
 source = "def foo():\r\n    \"\"\"\r\n    Hello foo. This is a docstring.\r\n    \"\"\"\r\n"
 expected = "def foo():\r\n    \"\"\"Hello foo.\r\n\r\n    This is a docstring.\r\n    \"\"\"\r\n"
 
 [non_docstring]
+requirements = ["docformatter_13.1"]
 source='''x = """This
 is
 not a
@@ -136,6 +145,7 @@ not a
 docstring."""'''
 
 [tabbed_indentation]
+requirements = ["docformatter_13.4"]
 source='''def foo():
 	"""
 	Hello foo.
@@ -148,6 +158,7 @@ expected='''def foo():
 		x = 1'''
 
 [mixed_indentation]
+requirements = ["docformatter_13.4"]
 source='''def foo():
 	"""
 	Hello foo.
@@ -160,6 +171,7 @@ expected='''def foo():
 	    x = 1'''
 
 [wrapped_indentation]
+requirements = ["docformatter_13.4"]
 source='''def foo():
 	"""This is a very, very, very long docstring that should really be reformatted nicely by docformatter."""
 	if True:
@@ -171,6 +183,7 @@ expected='''def foo():
 		x = 1'''
 
 [preserve_whitespace]
+requirements = ["docformatter_13.2"]
 source='''def foo(
 	bar
 ):
@@ -181,6 +194,7 @@ expected='''def foo(
 	pass'''
 
 [escaped_newlines]
+requirements = ["docformatter_13.2"]
 source='''def foo():
     """
     Hello foo.
@@ -198,6 +212,7 @@ expected313='''def foo():
             1'''
 
 [code_comments]
+requirements = ["docformatter_13.2"]
 source='''def foo():
     """
     Hello foo.
@@ -212,6 +227,7 @@ expected='''def foo():
     123'''
 
 [inline_comment]
+requirements = ["docformatter_9.6"]
 source='''def foo():
     """
     Hello foo.
@@ -223,6 +239,7 @@ expected='''def foo():
     def test_method_no_chr_92(): the501(92) # Comment'''
 
 [raw_lowercase]
+requirements = ["PEP_257_2"]
 source='''def foo():
     r"""
     Hello raw foo.
@@ -232,6 +249,7 @@ expected='''def foo():
 '''
 
 [raw_uppercase]
+requirements = ["PEP_257_2"]
 source='''def foo():
     R"""
     Hello Raw foo.
@@ -241,6 +259,7 @@ expected='''def foo():
 '''
 
 [raw_lowercase_single]
+requirements = ["PEP_257_1", "PEP_257_2"]
 source="""def foo():
     r'''
     Hello raw foo.
@@ -250,6 +269,7 @@ expected='''def foo():
 '''
 
 [raw_uppercase_single]
+requirements = ["PEP_257_1", "PEP_257_2"]
 source="""def foo():
     R'''
     Hello Raw foo.
@@ -259,6 +279,7 @@ expected='''def foo():
 '''
 
 [unicode_lowercase]
+requirements = ["PEP_257_3"]
 source='''def foo():
     u"""
     Hello unicode foo.
@@ -269,6 +290,7 @@ expected='''def foo():
 
 
 [unicode_uppercase]
+requirements = ["PEP_257_3"]
 source='''def foo():
     U"""
     Hello Unicode foo.
@@ -278,6 +300,7 @@ expected='''def foo():
 '''
 
 [unicode_lowercase_single]
+requirements = ["PEP_257_1", "PEP_257_3"]
 source="""def foo():
     u'''
     Hello unicode foo.
@@ -287,6 +310,7 @@ expected='''def foo():
 '''
 
 [unicode_uppercase_single]
+requirements = ["PEP_257_1", "PEP_257_3"]
 source="""def foo():
     U'''
     Hello Unicode foo.
@@ -296,6 +320,7 @@ expected='''def foo():
 '''
 
 [nested_triple]
+requirements = ["docformatter_13.2"]
 source="""def foo():
     '''Hello foo. \"\"\"abc\"\"\"
     '''"""
@@ -305,6 +330,7 @@ expected="""def foo():
 """
 
 [multiple_sentences]
+requirements = ["docformatter_5.1.2"]
 source='''def foo():
     """
     Hello foo.
@@ -318,6 +344,7 @@ expected='''def foo():
 '''
 
 [multiple_sentences_same_line]
+requirements = ["docformatter_5.1.2"]
 source='''def foo():
     """
     Hello foo. This is a docstring.
@@ -330,6 +357,7 @@ expected='''def foo():
 '''
 
 [multiline_summary]
+requirements = ["docformatter_5.1.2"]
 source='''def foo():
     """
     Hello
@@ -343,6 +371,7 @@ expected='''def foo():
 '''
 
 [empty_lines]
+requirements = ["docformatter_5.1.1"]
 source='''def foo():
     """
     Hello
@@ -358,6 +387,7 @@ expected='''def foo():
 '''
 
 [class_empty_lines]
+requirements = ["docformatter_5.1.1"]
 source='''class Foo:
     """
     Hello
@@ -373,6 +403,7 @@ expected='''class Foo:
 '''
 
 [class_empty_lines_2]
+requirements = ["PEP_257_6.1", "docformatter_6.8"]
 source='''def foo():
     class Foo:
 
@@ -385,6 +416,7 @@ expected='''def foo():
         pass'''
 
 [method_empty_lines]
+requirements = ["docformatter_9.9"]
 source='''class Foo:
     def foo(self):
 
@@ -397,6 +429,7 @@ expected='''class Foo:
         pass'''
 
 [trailing_whitespace]
+requirements = ["docformatter_5.1.1"]
 source='''def foo():
     """
     Hello
@@ -412,6 +445,7 @@ expected='''def foo():
 '''
 
 [parameter_list]
+requirements = ["docformatter_5.1.3"]
 source='''def foo():
     """Test
     one - first
@@ -426,6 +460,7 @@ expected='''def foo():
 '''
 
 [single_quote]
+requirements = ["docformatter_13.1"]
 source="""def foo():
     'Just a regular string'
 """
@@ -434,6 +469,7 @@ expected="""def foo():
 """
 
 [double_quote]
+requirements = ["docformatter_13.1"]
 source="""def foo():
     "Just a regular string"
 """
@@ -442,6 +478,7 @@ expected="""def foo():
 """
 
 [nested_triple_quote]
+requirements = ["docformatter_13.1"]
 source='''def foo():
     'Just a """foo""" string'
 '''
@@ -450,6 +487,7 @@ expected='''def foo():
 '''
 
 [first_line_assignment]
+requirements = ["docformatter_13.1"]
 source='''def foo():
     x = """Just a regular string. Alpha."""
 '''
@@ -458,6 +496,7 @@ expected='''def foo():
 '''
 
 [regular_strings]
+requirements = ["docformatter_13.1"]
 source='''def foo():
     """
     Hello
@@ -498,6 +537,7 @@ source='''"""\r\n'''
 expected='''"""\r\n'''
 
 [strip_blank_lines]
+requirements = ["PEP_257_9.5", "docformatter_6.8", "docformatter_9.9"]
 source='''
     class TestClass:
 
@@ -542,6 +582,7 @@ expected='''
             pass'''
 
 [range_miss]
+requirements = ["docformatter_11.4"]
 source='''
     def f(x):
         """  This is a docstring. That should be on more lines"""
@@ -558,6 +599,7 @@ expected='''
         pass'''
 
 [range_hit]
+requirements = ["docformatter_11.4"]
 source='''
 def f(x):
     """  This is a docstring. That should be on more lines"""
@@ -577,6 +619,7 @@ def g(x):
     pass'''
 
 [length_ignore]
+requirements = ["docformatter_11.3"]
 source='''
 def f(x):
     """This is a docstring.
@@ -601,6 +644,7 @@ def g(x):
     pass'''
 
 [issue_51]
+requirements = ["docformatter_9.9"]
 source='''def my_func():
 
     """Summary of my function."""
@@ -610,6 +654,7 @@ expected='''def my_func():
     pass'''
 
 [issue_51_2]
+requirements = ["docformatter_13.5"]
 source='''
 def crash_rocket(location):    # pragma: no cover
     """This is a docstring following an in-line comment."""
@@ -620,6 +665,7 @@ def crash_rocket(location):    # pragma: no cover
     return location'''
 
 [issue_79]
+requirements = ["docformatter_10.1"]
 source='''def function2():
     """Hello yeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeet -v."""'''
 expected='''def function2():
@@ -628,6 +674,7 @@ expected='''def function2():
 '''
 
 [issue_97]
+requirements = ["docformatter_13.2"]
 source='''def pytest_addoption(parser: pytest.Parser) -> "
             None:
     register_toggle.pytest_addoption(parser)
@@ -638,6 +685,7 @@ expected='''def pytest_addoption(parser: pytest.Parser) -> "
 '''
 
 [issue_97_2]
+requirements = ["docformatter_13.2"]
 source='''def pytest_addoption(parser: pytest.Parser) ->
             None:    # pragma: no cover
 
@@ -650,6 +698,7 @@ expected='''def pytest_addoption(parser: pytest.Parser) ->
 '''
 
 [issue_130]
+requirements = ["PEP_257_9.5", "docformatter_6.8", "docformatter_9.9"]
 source='''
 class TestClass:
 
@@ -678,6 +727,7 @@ class TestClass:
 '''
 
 [issue_139]
+requirements = ["docformatter_5.1.3", "docformatter_6.8"]
 source='''
 class TestClass:
 
@@ -696,6 +746,7 @@ class TestClass:
 '''
 
 [issue_139_2]
+requirements = ["docformatter_13.2"]
 source="""
 class TestClass:
 
@@ -708,6 +759,7 @@ class TestClass:
 """
 
 [issue_156]
+requirements = ["docformatter_9.6", "docformatter_10.1"]
 source='''
 def test_wps3_process_step_io_data_or_href():
     """Validates that \'data\' literal values and \'href\' file references are both
@@ -731,6 +783,7 @@ def test_wps3_process_step_io_data_or_href():
 '''
 
 [issue_156_2]
+requirements = ["docformatter_13.2"]
 source='''class AcceptHeader(ExtendedSchemaNode):
         # ok to use name in this case because target key in the mapping must
         # be that specific value but cannot have a field named with this format
@@ -767,6 +820,7 @@ expected='''class AcceptHeader(ExtendedSchemaNode):
         # FIXME: oneOf validator for supported languages (?)'''
 
 [issue_156_173]
+requirements = ["docformatter_9.8", "docformatter_9.9"]
 source='''
 class Foo:
 
@@ -794,6 +848,7 @@ class Foo:
 '''
 
 [issue_157_7]
+requirements = ["docformatter_10.1.3.1"]
 source='''def hanging_rest_link():
     """
     `Source of this snippet
@@ -826,6 +881,7 @@ def sub_func_test():
 '''
 
 [issue_157_8]
+requirements = ["docformatter_10.1.1"]
 source='''def mixed_links():
     """Implements the minimal code necessary to locate and call the ``mpm`` CLI on the system.
 
@@ -913,6 +969,7 @@ By default we choose to exclude:
 '''
 
 [issue_157_9]
+requirements = ["docformatter_10.1.3.1"]
 source='''def load_conf():
     """Fetch parameters values from configuration file and merge them with the
     defaults.
@@ -965,6 +1022,7 @@ platforms = {"LINUX", "MACOS", "WSL2"}
 '''
 
 [issue_157_10]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""Patch and tweak `Python's standard library mail box constructors.
 
 <https://docs.python.org/3.11/library/mailbox.html>`_ to set sane defaults.
@@ -1071,6 +1129,7 @@ def pytest_addoption(parser):
 '''
 
 [issue_176]
+requirements = ["docformatter_6.9"]
 source='''def Class1:
     """Class.""" #noqa
 
@@ -1117,6 +1176,7 @@ def Class3:
 '''
 
 [issue_176_black]
+requirements = ["docformatter_6.9"]
 source='''class C:
     """Class.""" #noqa
 
@@ -1130,6 +1190,7 @@ expected='''class C:
 '''
 
 [issue_187]
+requirements = ["docformatter_8.3.1"]
 source='''
 #!/usr/bin/env python
 
@@ -1142,6 +1203,7 @@ expected='''
 '''
 
 [issue_203]
+requirements = ["docformatter_13.1"]
 source='''
 #!/usr/bin/env python
 
@@ -1162,6 +1224,7 @@ IMPORTANT_CONSTANT = "potato"
 '''
 
 [issue_243]
+requirements = ["docformatter_5.1.2"]
 source='''def foo(bar):
     """Return `foo` using `bar`. Description."""
 '''
@@ -1173,6 +1236,7 @@ expected='''def foo(bar):
 '''
 
 [two_lines_between_stub_classes]
+requirements = ["PEP_257_6.1"]
 source='''class Foo:
     """Foo class."""
 class Bar:
@@ -1187,6 +1251,7 @@ class Bar:
 '''
 
 [two_lines_between_stub_classes_with_preceding_comment]
+requirements = ["PEP_257_6.1"]
 source='''class Foo:
     """Foo class."""
 
@@ -1204,6 +1269,7 @@ class Bar:
 '''
 
 [ellipses_is_code_line]
+requirements = ["PEP_257_9.5"]
 source='''class Foo:
     def bar() -> str:
         """Bar."""
@@ -1226,6 +1292,7 @@ expected='''class Foo:
 '''
 
 [do_not_break_f_string_double_quotes]
+requirements = ["docformatter_13.1"]
 source='''foo = f"""
   bar
 """
@@ -1236,6 +1303,7 @@ expected='''foo = f"""
 '''
 
 [do_not_break_f_string_single_quotes]
+requirements = ["docformatter_13.1"]
 source="""foo = f'''
   bar
 '''
@@ -1246,6 +1314,7 @@ expected="""foo = f'''
 """
 
 [issue_331_black_module_docstring]
+requirements = ["docformatter_8.2"]
 source='''"""A."""
 
 
@@ -1257,6 +1326,7 @@ pass
 '''
 
 [issue_351]
+requirements = ["PEP_257_9.5"]
 source='''async def example() -> None:
     """Example."""
     async with lock:
@@ -1272,6 +1342,7 @@ expected='''async def example() -> None:
 # The "\n" escapes are used so the four trailing spaces on the blank line are
 # explicit and cannot be stripped by editors or formatters.
 [issue_355]
+requirements = ["docformatter_13.2"]
 source="def foo():\n    \"\"\"Summary.\"\"\"\n    x = 1\n    # next line has 4 spaces of trailing whitespace\n    \n    return x\n"
 expected="def foo():\n    \"\"\"Summary.\"\"\"\n    x = 1\n    # next line has 4 spaces of trailing whitespace\n    \n    return x\n"
 
@@ -1281,6 +1352,7 @@ expected="def foo():\n    \"\"\"Summary.\"\"\"\n    x = 1\n    # next line has 4
 # untokenize bridges the row gap with a backslash continuation and the
 # formatted file no longer parses.
 [issue_360_no_trailing_newline]
+requirements = ["docformatter_13.2"]
 source="def foo():\n    \"\"\"\n    Hello foo.\n    \"\"\"\n    x = 1"
 expected="def foo():\n    \"\"\"Hello foo.\"\"\"\n    x = 1"
 
@@ -1288,13 +1360,16 @@ expected="def foo():\n    \"\"\"Hello foo.\"\"\"\n    x = 1"
 # must not crash the tokenizer round-trip: the continuation line has no NL
 # token in front of it, so its row must be derived from the previous token.
 [issue_377_backslash_continuation]
+requirements = ["docformatter_13.2"]
 source="class A:\n    \"\"\"Doc.\"\"\"\n    x = 1 \\\n        + 2\n"
 expected="class A:\n    \"\"\"Doc.\"\"\"\n\n    x = 1 \\\n        + 2\n"
 
 [issue_377_module_docstring]
+requirements = ["docformatter_13.2"]
 source="\"\"\"Doc.\"\"\"\nx = 1 \\\n    + 2\n"
 expected="\"\"\"Doc.\"\"\"\n\nx = 1 \\\n    + 2\n"
 [issue_367]
+requirements = ["docformatter_13.1"]
 source='''def build(x):
     return (
         f"""a
@@ -1308,9 +1383,11 @@ expected='''def build(x):
     )
 '''
 [issue_366_triple_quote_in_parens_not_docstring]
+requirements = ["docformatter_13.1"]
 source="X = (\n    \"\"\"#!/bin/bash\n# Ends here.\n# A second line.\n_real=\"\"\"\n    + \"y\"\n)\n"
 expected="X = (\n    \"\"\"#!/bin/bash\n# Ends here.\n# A second line.\n_real=\"\"\"\n    + \"y\"\n)\n"
 [issue_343_return_raw_string]
+requirements = ["docformatter_13.1"]
 source='''def foo(self) -> str:
     """Returns bash that locates a usable SSH identity and defines `good_ssh`."""
     return r"""
@@ -1325,6 +1402,7 @@ expected='''def foo(self) -> str:
     """
 '''
 [issue_343_call_argument]
+requirements = ["docformatter_13.1"]
 source='''def foo():
     """Print a string that is wrapped across more than one physical line of code."""
     print("""
@@ -1339,6 +1417,7 @@ expected='''def foo():
     """)
 '''
 [issue_315]
+requirements = ["docformatter_5.1.2"]
 source='''def length_hint(obj, default=0):
     """
     Return an estimate of the number of items in obj.
@@ -1357,6 +1436,7 @@ expected='''def length_hint(obj, default=0):
     """
 '''
 [summary_title_ends_with_double_quote]
+requirements = ["PEP_257_4.5"]
 source='''def foo():
     """#1: See "bar"
     """
@@ -1365,6 +1445,7 @@ expected='''def foo():
     """#1: See "bar"."""
 '''
 [summary_sentence_ends_on_second_line]
+requirements = ["docformatter_5.1.2"]
 source='''def get_docstring(node, clean=True):
     """
     Return the docstring for the given node or None if no docstring can
@@ -1385,6 +1466,7 @@ expected='''def get_docstring(node, clean=True):
     """
 '''
 [summary_split_keeps_indentation_before_doctest]
+requirements = ["docformatter_5.1.2"]
 source='''class Counter:
     def most_common(self, n=None):
         """List the most common elements.  If n is None, list all of them.

@@ -25,6 +25,7 @@ def _format(source, style):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.2")
 @pytest.mark.parametrize("style", ["sphinx", "numpy", "google", "epytext"])
 @pytest.mark.parametrize(
     "table",
@@ -44,6 +45,7 @@ def test_grid_table_is_not_wrapped(table, after, style):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1")
 def test_text_with_a_plus_sign_is_wrapped():
     """A plus sign and dashes in a sentence are not a table."""
     source = (

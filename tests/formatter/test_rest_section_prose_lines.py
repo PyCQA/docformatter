@@ -11,6 +11,7 @@ from docformatter import Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.7.1")
 @pytest.mark.parametrize("args", [[""]])
 @pytest.mark.parametrize(
     "source, expected",

@@ -35,6 +35,7 @@ def _module(underline):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.7.1", "docformatter_10.7.1.1")
 @pytest.mark.parametrize("build", [_function, _module])
 @pytest.mark.parametrize(
     "args, underline",
@@ -57,6 +58,7 @@ def test_section_with_matching_underline_is_kept(build, underline, test_args, ar
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.7.1.1")
 @pytest.mark.parametrize("build", [_function, _module])
 @pytest.mark.parametrize(
     "args, underline",
@@ -77,6 +79,7 @@ def test_section_with_other_underline_is_wrapped(build, underline, test_args, ar
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.2.3")
 @pytest.mark.parametrize("name", ["Notes", "Attributes", "Methods"])
 @pytest.mark.parametrize("args", [["--rest-section-adorns", "[~]{4,}", ""]])
 def test_numpy_section_is_kept_with_other_adornments(test_args, args, name):
@@ -88,6 +91,7 @@ def test_numpy_section_is_kept_with_other_adornments(test_args, args, name):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.7.1")
 @pytest.mark.parametrize("args", [[""]])
 @pytest.mark.parametrize(
     "title, underline",

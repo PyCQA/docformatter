@@ -225,6 +225,7 @@ def test_do_format_docstring(test_key, test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1")
 @pytest.mark.parametrize("args", [[""]])
 def test_do_format_docstring_random_with_wrap(
     test_args,

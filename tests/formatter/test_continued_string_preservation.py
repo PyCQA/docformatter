@@ -9,6 +9,7 @@ from docformatter import Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.1")
 @pytest.mark.parametrize("args", [[""], ["--black", ""]])
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
 @pytest.mark.parametrize(
@@ -41,6 +42,7 @@ def test_continued_string_is_preserved(source, newline, test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.1")
 @pytest.mark.parametrize("args", [[""], ["--black", ""]])
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
 def test_continued_string_after_docstring_rewrite(newline, test_args, args):

@@ -24,6 +24,7 @@ def _check(source, expected, *args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.3")
 @pytest.mark.parametrize("args", [[], ["--black"], ["--make-summary-multi-line"]])
 @pytest.mark.parametrize(
     "summary, expected_summary",
@@ -51,6 +52,7 @@ def test_field_list_ends_summary(fields, summary, expected_summary, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.3")
 def test_epytext_field_ends_summary():
     """An Epytext field right after the summary starts the description."""
     fields = "    @return: the value\n"
@@ -63,6 +65,7 @@ def test_epytext_field_ends_summary():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2", "docformatter_13.3")
 def test_second_sentence_before_field_starts_description():
     """The summary is split the same way on every run."""
     _check(
@@ -74,6 +77,7 @@ def test_second_sentence_before_field_starts_description():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2.1")
 @pytest.mark.parametrize(
     "role", [":class:`Foo`", ":py:meth:`Foo.bar`", ":keyword:`in`"]
 )

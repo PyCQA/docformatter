@@ -10,6 +10,7 @@ from docformatter import Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.7")
 @pytest.mark.parametrize(
     "args",
     [

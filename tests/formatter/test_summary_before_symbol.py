@@ -21,6 +21,7 @@ def _format(source):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2.1")
 @pytest.mark.parametrize(
     "source, expected",
     [
@@ -93,6 +94,7 @@ def test_summary_is_not_split_in_the_middle_of_a_sentence(source, expected):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.3")
 @pytest.mark.parametrize(
     "source, expected",
     [

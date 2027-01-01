@@ -16,6 +16,7 @@ def _formatter():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 @pytest.mark.parametrize("blank_lines", [2, 3, 4])
 def test_paragraph_after_blank_lines_keeps_indentation(blank_lines):
     """The paragraph keeps the docstring indentation, with no extra space."""

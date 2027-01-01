@@ -64,6 +64,7 @@ def _get_docstring_token_and_index(tokens):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_13.2")
 @pytest.mark.parametrize("args", [[""]])
 def test_do_add_blank_lines(args):
     uut = Formatter(

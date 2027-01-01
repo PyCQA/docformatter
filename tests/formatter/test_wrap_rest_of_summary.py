@@ -33,6 +33,7 @@ def invoke(self):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2", "docformatter_10.1")
 @pytest.mark.parametrize(
     "options, expected",
     [
@@ -90,6 +91,7 @@ def test_sentences_moved_from_summary_are_wrapped(options, expected):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1")
 def test_first_line_of_original_description_is_left_alone():
     source = '''\
 def invoke(self):

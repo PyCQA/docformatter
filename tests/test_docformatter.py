@@ -442,6 +442,7 @@ Print my path and return error code
             assert "Print my path" in stdout.getvalue()
         assert stderr.getvalue().strip() == temporary_file
 
+    @pytest.mark.system
     @pytest.mark.requirement("docformatter_11.11")
     def test_help_output(self):
         """Ensure help message is printed when passed --help."""
@@ -486,6 +487,7 @@ class TestEndToEnd:
     """Class to test docformatter by executing it from the command line."""
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.12")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -518,6 +520,7 @@ class TestEndToEnd:
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -551,6 +554,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -579,6 +583,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -609,6 +614,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("PEP_257_4.5")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -639,6 +645,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1.3.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -671,13 +678,14 @@ def foo():
     ):
         """Keep reST in-line URL link on one line.
 
-        See issue #145. See requirement docformatter_10.1.3.1.
+        See issue #145.
         """
         assert "" == "\n".join(
             run_docformatter.communicate()[0].decode().replace("\r", "").split("\n")[2:]
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1.3.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -728,6 +736,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1.5")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -785,6 +794,7 @@ def create_wix_wrapper(tools, wix_home, bin_install):
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("PEP_257_5.2", "docformatter_5.1.3", "docformatter_10.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -836,6 +846,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.4")
     @pytest.mark.parametrize("contents", [""])
     @pytest.mark.parametrize(
         "arguments",
@@ -869,6 +880,7 @@ def foo():
         assert "" == run_docformatter.communicate()[1].decode()
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.8")
     @pytest.mark.parametrize("arguments", [["-"]])
     @pytest.mark.parametrize("contents", [""])
     def test_standard_in(
@@ -899,6 +911,11 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement(
+        "docformatter_11.1",
+        "docformatter_11.8",
+        "docformatter_11.9",
+    )
     @pytest.mark.parametrize(
         "arguments",
         [["--check", "-"], ["--check", "--diff", "-"]],
@@ -925,6 +942,11 @@ def foo():
             assert stdout == b""
 
     @pytest.mark.system
+    @pytest.mark.requirement(
+        "docformatter_11.1",
+        "docformatter_11.8",
+        "docformatter_11.9",
+    )
     @pytest.mark.parametrize("arguments", [["--check", "-"]])
     @pytest.mark.parametrize("contents", ["", '"""Sample."""\n'])
     def test_check_standard_in_is_clean(self, run_docformatter, contents):
@@ -933,6 +955,7 @@ def foo():
         assert run_docformatter.returncode == 0
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.8")
     @pytest.mark.parametrize(
         "arguments",
         [
@@ -968,6 +991,7 @@ class TestEndToEndPyproject:
         return ["--config", temporary_pyproject_toml]
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1007,6 +1031,7 @@ pre-summary-space = false
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1046,6 +1071,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("PEP_257_5.2", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1093,6 +1119,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("PEP_257_5.2", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1142,6 +1169,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.8", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1184,6 +1212,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.8", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1226,6 +1255,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.7", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1274,6 +1304,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.7", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1323,6 +1354,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1389,6 +1421,7 @@ class TestEndToEndSetupcfg:
         return ["--config", temporary_setup_cfg]
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1428,6 +1461,7 @@ pre-summary-space = false
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.2", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1472,6 +1506,7 @@ class TestFoo():
             )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.1", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1508,6 +1543,11 @@ diff = false
         assert _results[1].decode().splitlines() == [temporary_file]
 
     @pytest.mark.system
+    @pytest.mark.requirement(
+        "docformatter_11.1",
+        "docformatter_11.7",
+        "docformatter_11.12",
+    )
     @pytest.mark.parametrize(
         "contents",
         [

@@ -80,6 +80,7 @@ def test_do_wrap_urls(test_key, url_idx, text_idx):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.3")
 @pytest.mark.parametrize(
     "before, word",
     [

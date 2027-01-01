@@ -53,6 +53,7 @@ def _formatter(test_args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1", "docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_wraps_long_prose_before_google_args(test_args, args):
     """Prose before Args: is wrapped; short argument entries stay intact."""
@@ -95,6 +96,7 @@ def split_audio():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_wrap_google_args_entry(test_args, args):
     """A long Args entry wraps under the parameter with hanging indent."""
@@ -121,6 +123,7 @@ def foo(value):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_wrap_google_args_and_returns(test_args, args):
     """Args and Returns entries wrap independently without losing structure."""
@@ -156,6 +159,7 @@ def connect(host, configuration):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_reflows_existing_manual_wrapping(test_args, args):
     """Already-wrapped Args entries are unwrapped then rewrapped at width."""
@@ -184,6 +188,7 @@ def foo(value):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2", "docformatter_13.3")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_google_args_wrapping_is_idempotent(test_args, args):
     """Running the formatter twice yields the same source."""
@@ -206,6 +211,7 @@ def connect(host, configuration):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_already_correct_google_docstring_is_unchanged(test_args, args):
     """A docstring that is already wrapped at the configured width is stable."""
@@ -229,6 +235,7 @@ def connect(host, configuration):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_wraps_google_entry_with_type_hint(test_args, args):
     """Type hints on Args entries are preserved while the description wraps."""
@@ -257,6 +264,7 @@ def load(cfg, task):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_wraps_method_docstring_google_args(test_args, args):
     """Method docstrings keep the extra indent while wrapping entries."""
@@ -285,6 +293,7 @@ class Client:
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.3")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_preserves_raises_section(test_args, args):
     """Non-Args/Returns Google sections are left unchanged."""
@@ -318,6 +327,7 @@ def load(cfg):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.3")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("name", ["Parameters", "Keyword Args", "Keyword Arguments"])
 def test_preserves_other_parameter_sections(test_args, args, name):
@@ -345,6 +355,7 @@ def load(cfg, **kwargs):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_leaves_url_in_prose_before_args(test_args, args):
     """A URL in the description before Args: does not destroy the section."""
@@ -365,6 +376,7 @@ def fetch(url):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_leaves_doctest_docstring_unchanged(test_args, args):
     """Docstrings that contain doctests are not wrapped."""
@@ -386,6 +398,7 @@ def add(left, right):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize(
     "body",
@@ -453,6 +466,7 @@ def test_preserves_structure_of_google_section(test_args, args, body):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_wraps_google_entry_with_role_in_continuation(test_args, args):
     """A continuation line with a role after the first word isn't an entry."""
@@ -480,6 +494,7 @@ def connect(configuration):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize(
     "returns",
@@ -511,6 +526,7 @@ def check(name):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_wraps_returns_paragraph_with_hanging_indent(test_args, args):
     """A sentence that continues on an indented line is still wrapped."""

@@ -167,6 +167,7 @@ def test_do_format_code(test_key, test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("PEP_257_5.3", "docformatter_5.1.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("separator", ["", "    ", "\n"])
 def test_do_format_code_preserves_summary_paragraphs(test_args, args, separator):
@@ -196,6 +197,7 @@ def test_do_format_code_preserves_summary_paragraphs(test_args, args, separator)
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_6.9")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_do_format_code_inline_comment_after_docstring(test_args, args):
     """Docstring followed by an inline comment round-trips unchanged.
@@ -216,6 +218,7 @@ def test_do_format_code_inline_comment_after_docstring(test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_12.1.1")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize(
     "following",
@@ -238,6 +241,7 @@ def test_attribute_docstring_before_decorated_or_async_definition(
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_12.1")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_annotated_attribute_docstrings(test_args, args):
     """Each annotated field has its own docstring, even without a default."""
@@ -261,6 +265,7 @@ def test_annotated_attribute_docstrings(test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.1")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize(
     "source",
@@ -278,6 +283,7 @@ def test_string_outside_attribute_statement(test_args, args, source):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_12.1.1")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("prefix_lines", [0, 12])
 @pytest.mark.parametrize("blank_lines", [0, 1, 2, 3])
@@ -300,6 +306,7 @@ def test_attribute_docstring_before_definition(
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("PEP_257_6.1", "PEP_257_9.5", "docformatter_13.3")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("count", [1, 9])
 @pytest.mark.parametrize(
@@ -345,6 +352,7 @@ def test_blank_lines_kept_after_many_docstrings(
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_9.6")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("indentation", ["  ", "    ", "\t"])
 @pytest.mark.parametrize(
@@ -366,6 +374,7 @@ def test_nested_definition_blank_line_kept_any_indentation(
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_9.6")
 @pytest.mark.parametrize("args", [NO_ARGS, ["--blank", ""]])
 @pytest.mark.parametrize(
     "source",
@@ -386,6 +395,7 @@ def test_nested_definition_blank_line_kept(test_args, args, source):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("PEP_257_9.5")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("last_line", ["class body.", "def line.", "async def line."])
 def test_docstring_text_is_not_a_nested_definition(test_args, args, last_line):
@@ -402,11 +412,12 @@ def test_docstring_text_is_not_a_nested_definition(test_args, args, last_line):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.3.1")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("indentation", ["", "    "])
 @pytest.mark.parametrize("target", [".. _a long link reference:", ".. _a.link:"])
 def test_keep_long_hyperlink_target_together(test_args, args, indentation, target):
-    """Preserve hyperlink targets (issue #269, requirement 10.1.3)."""
+    """Preserve hyperlink targets (issue #269)."""
     uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
     url = (
         "https://domain.invalid/with/a/really/very/long/path/that/exceeds/normal/width"
@@ -426,6 +437,7 @@ def test_keep_long_hyperlink_target_together(test_args, args, indentation, targe
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.3")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("indentation", ["", "    "])
 @pytest.mark.parametrize("summary", ["Summary.\n\n", ""])
@@ -456,6 +468,7 @@ def test_preserve_click_no_wrap_paragraphs(test_args, args, indentation, summary
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2.1")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_inline_literal_in_one_line_docstring(test_args, args):
     """Keep the directive inside the literal on a single line (issue #353)."""
@@ -467,6 +480,7 @@ def test_inline_literal_in_one_line_docstring(test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.5")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_format_docstring_with_spaced_equal_sign(test_args, args):
     """Format a docstring whose text has an equal sign with spaces around it."""
