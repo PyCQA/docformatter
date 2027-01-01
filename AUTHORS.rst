@@ -59,6 +59,7 @@ Additional contributions by (sorted by name)
 - Josef Kemetmüller <josef.kemetmueller@gmail.com>
 - Kapshuna Alexander <kapsh@kap.sh>
 - Karim Masmoudi <125830216+Kernel-Hunter@users.noreply.github.com>
+- Kartik Chilkoti <163172119+chilkotiKartik@users.noreply.github.com>
 - Kian-Meng Ang <kianmeng.ang@gmail.com>
 - Kothapalli Johnvaraprasad <160283000+Johnkothapalli@users.noreply.github.com>
 - KotlinIsland <65446343+KotlinIsland@users.noreply.github.com>
