@@ -21,6 +21,7 @@ def _format(source):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.2")
 @pytest.mark.parametrize("indentation", ["", "    "])
 @pytest.mark.parametrize(
     "block",
@@ -50,6 +51,7 @@ def test_indented_block_is_kept(indentation, block, after):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.2")
 def test_indented_block_after_summary_is_kept():
     """The block can be the first paragraph of the description."""
     source = (
@@ -66,6 +68,7 @@ def test_indented_block_after_summary_is_kept():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2", "docformatter_10.1.1.2")
 @pytest.mark.parametrize("indentation", ["", "    "])
 @pytest.mark.parametrize(
     "block",
@@ -93,6 +96,7 @@ def test_sentence_moved_from_summary_is_not_part_of_block(indentation, block, af
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1")
 def test_text_without_indented_block_is_wrapped():
     """Text before a Google section is wrapped if only the section is indented."""
     source = (

@@ -1,4 +1,5 @@
 [do_close_description]
+requirements = ["docformatter_10.1"]
 instring = """
 http://www.google.com.  This is the part of the long description that follows a URL or
 something like that.  This stuff should get wrapped according to the rules in place
@@ -8,6 +9,7 @@ expected = ['    This is the part of the long description that follows a URL or'
 '    at the time.']
 
 [do_wrap_description]
+requirements = ["docformatter_10.1"]
 instring = """
 \nThis is the long description from a docstring.  It follows the summary and will be wrapped at X characters, where X is the wrap_length argument to docformatter.
 """
@@ -17,6 +19,7 @@ expected = """
     wrap_length argument to docformatter."""
 
 [do_wrap_description_with_doctest]
+requirements = ["docformatter_10.1.1.2"]
 instring = """
 This is a long description from a docstring that contains a simple little doctest.  The description shouldn't get wrapped at all.
 
@@ -30,6 +33,7 @@ This is a long description from a docstring that contains a simple little doctes
     >>> 42"""
 
 [do_wrap_description_with_list]
+requirements = ["docformatter_10.1.1"]
 instring = """
 This is a long description from a docstring that will contain a list.  The description shouldn't get wrapped at all.
 
@@ -45,6 +49,7 @@ expected = """
         3. Item 3"""
 
 [do_wrap_description_with_heuristic_list]
+requirements = ["docformatter_10.1.1"]
 instring = """
 This is a long description from a docstring that will contain an heuristic list.  The description shouldn't get wrapped at all.
 
@@ -62,6 +67,7 @@ expected = """
             Item 3"""
 
 [do_wrap_description_with_heuristic_list_force_wrap]
+requirements = ["docformatter_10.1.1.1"]
 instring = """
 This is a long description from a docstring that will contain an heuristic list and is passed force_wrap = True.  The list portion of the description should also get wrapped.
 
@@ -82,6 +88,7 @@ expected = """
     Item 6"""
 
 [do_wrap_description_with_directive]
+requirements = ["docformatter_10.1.1"]
 instring = """
 This is a long docstring containing some reST directives.
 

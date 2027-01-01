@@ -9,7 +9,7 @@ from docformatter.strings import do_wrap_text
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
+@pytest.mark.requirement("docformatter_10.1.5", "docformatter_13.3")
 @pytest.mark.parametrize("args", [[""]])
 def test_description_with_repeated_spaces_is_wrapped_once(test_args, args):
     """Reach the final line breaks on the first run."""
@@ -36,7 +36,7 @@ indirectly provides the Distribution and Command classes.
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
+@pytest.mark.requirement("docformatter_10.1.5", "docformatter_13.3")
 @pytest.mark.parametrize("args", [[""]])
 def test_field_with_repeated_spaces_is_wrapped_once(test_args, args):
     """Fill the lines of a field after its repeated spaces are collapsed."""
@@ -62,6 +62,7 @@ def test_field_with_repeated_spaces_is_wrapped_once(test_args, args):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.5")
 def test_do_wrap_text_keeps_repeated_spaces_within_a_line():
     """Only narrow the gaps that a line break would have replaced."""
     assert do_wrap_text("One.  Two.  Three four", 14, "", "") == [
@@ -71,6 +72,7 @@ def test_do_wrap_text_keeps_repeated_spaces_within_a_line():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.5")
 def test_do_wrap_text_does_not_add_spaces_to_split_words():
     """Keep a word in one piece after it was split at a hyphen."""
     assert do_wrap_text("aaa bbb  cc well-known", 12, "", "") == [
@@ -84,6 +86,7 @@ def test_do_wrap_text_does_not_add_spaces_to_split_words():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.5")
 def test_do_wrap_text_keeps_non_breaking_spaces():
     """Leave non-breaking spaces alone, as textwrap does."""
     assert do_wrap_text("aaa  10\u00a0km bbb", 8, "", "") == [

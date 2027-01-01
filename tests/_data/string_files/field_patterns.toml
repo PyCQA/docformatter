@@ -1,22 +1,26 @@
 [is_epytext_field_list]
+requirements = ["docformatter_10.6"]
 instring = """@param param1: Description of param1\n
 @return: Description of return value\n"""
 style = "epytext"
 expected = true
 
 [is_sphinx_field_list_epytext_style]
+requirements = ["docformatter_10.6.1"]
 instring = """:param param1: Description of param1\n
 :return: Description of return value\n"""
 style = "epytext"
 expected = false
 
 [is_sphinx_field_list]
+requirements = ["docformatter_10.4.4"]
 instring = """:param param1: Description of param1\n
 :return: Description of return value\n"""
 style = "sphinx"
 expected = true
 
 [is_epytext_field_list_sphinx_style]
+requirements = ["docformatter_10.4.1"]
 instring = """@param param1: Description of param1\n
 @return: Description of return value\n"""
 style = "sphinx"

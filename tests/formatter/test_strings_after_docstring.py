@@ -12,6 +12,7 @@ from docformatter import Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.5")
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
 @pytest.mark.parametrize("args", [[""], ["--black", ""]])
 @pytest.mark.parametrize(

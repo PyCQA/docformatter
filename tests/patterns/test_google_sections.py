@@ -38,6 +38,7 @@ from docformatter.patterns.fields import (
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.3.3")
 def test_find_args_and_returns_headers():
     text = (
         "Connect to the database.\n"
@@ -54,6 +55,7 @@ def test_find_args_and_returns_headers():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.3.2")
 def test_parse_named_args_entries_joins_continuations():
     body = (
         "        host: Hostname used by the database.\n"
@@ -72,6 +74,7 @@ def test_parse_named_args_entries_joins_continuations():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.3.2")
 def test_parse_unnamed_returns_paragraph():
     body = (
         "        A database connection that has been initialized using the\n"
@@ -87,6 +90,7 @@ def test_parse_unnamed_returns_paragraph():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.3.2")
 def test_parse_entry_with_type_hint():
     body = "        cfg (str): Path to the model configuration file.\n"
     entries = do_parse_google_entries(body)
@@ -96,6 +100,7 @@ def test_parse_entry_with_type_hint():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.3.3")
 @pytest.mark.parametrize(
     "name",
     [

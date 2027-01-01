@@ -113,6 +113,7 @@ def test_docstring_classifiers(test_key, classifier):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_13.1")
 @pytest.mark.parametrize(
     "source",
     [
@@ -130,6 +131,7 @@ def test_is_not_attribute_docstring_inside_brackets(source):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_13.1")
 @pytest.mark.parametrize(
     "source, expected",
     [
@@ -193,6 +195,7 @@ def test_misc_classifiers(test_key, classifier):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_13.1")
 @pytest.mark.skipif(sys.version_info < (3, 12), reason="requires Python 3.12 or higher")
 def test_is_f_string():
     """Test is_f_string classifier (requires Python 3.12+)."""
@@ -209,7 +212,6 @@ def test_is_f_string():
 
 
 @pytest.mark.integration
-@pytest.mark.order(5)
 @pytest.mark.parametrize(
     "test_key, expected",
     [

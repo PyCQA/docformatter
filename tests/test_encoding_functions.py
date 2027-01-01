@@ -79,6 +79,7 @@ class TestDoOpenWithEncoding:
     """Class for testing the do_open_with_encoding function."""
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_13.6")
     @pytest.mark.parametrize("contents", ["# -*- coding: utf-8 -*-\n"])
     def test_do_open_with_utf_8_encoding(self, temporary_file, contents):
         """Return TextIOWrapper object when opening file with encoding."""
@@ -90,6 +91,7 @@ class TestDoOpenWithEncoding:
         )
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_13.6")
     @pytest.mark.parametrize("contents", ["# -*- coding: utf-8 -*-\n"])
     def test_do_open_with_wrong_encoding(self, temporary_file, contents):
         """Raise LookupError when passed unknown encoding."""
@@ -105,6 +107,7 @@ class TestDoDetectEncoding:
     """Class for testing the detect_encoding() function."""
 
     @pytest.mark.integration
+    @pytest.mark.requirement("docformatter_13.6")
     @pytest.mark.parametrize("contents", ["# -*- coding: utf-8 -*-\n"])
     def test_do_detect_encoding_with_explicit_utf_8(self, temporary_file, contents):
         """Return utf-8 when explicitly set in the file."""
@@ -114,6 +117,7 @@ class TestDoDetectEncoding:
         assert uut.encoding.replace("-", "_") == "utf_8"
 
     @pytest.mark.integration
+    @pytest.mark.requirement("docformatter_13.6")
     @pytest.mark.parametrize("contents", ["# Wow!  docformatter is super-cool.\n"])
     def test_do_detect_encoding_with_non_explicit_setting(
         self, temporary_file, contents
@@ -125,6 +129,7 @@ class TestDoDetectEncoding:
         assert uut.encoding.replace("-", "_") == "utf_8"
 
     @pytest.mark.integration
+    @pytest.mark.requirement("docformatter_13.6")
     @pytest.mark.parametrize("contents", ["# -*- coding: blah -*-"])
     def test_do_detect_encoding_with_bad_encoding(self, temporary_file, contents):
         """Fall back to the default encoding when the cookie is unknown."""
@@ -134,6 +139,7 @@ class TestDoDetectEncoding:
         assert uut.encoding == uut.DEFAULT_ENCODING
 
     @pytest.mark.integration
+    @pytest.mark.requirement("docformatter_13.6")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -153,6 +159,7 @@ class TestDoDetectEncoding:
         assert uut.encoding.replace("-", "_") == "utf_8"
 
     @pytest.mark.integration
+    @pytest.mark.requirement("docformatter_13.6")
     @pytest.mark.parametrize("contents", [""])
     def test_do_detect_encoding_with_undetectable_encoding(self, temporary_file):
         """Default to latin-1 when encoding detection fails."""

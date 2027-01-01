@@ -14,6 +14,7 @@ def _formatter(*args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.3")
 @pytest.mark.parametrize("args", [[], ["--black"]])
 @pytest.mark.parametrize(
     "summary, expected_summary",

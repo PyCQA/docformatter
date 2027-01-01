@@ -62,6 +62,7 @@ class Foo:
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_11.3")
 @pytest.mark.parametrize(
     "source",
     [SKIPPED_CLASS, SKIPPED_FUNCTION, SKIPPED_MODULE, SKIPPED_BLANK_LINES],
@@ -77,6 +78,7 @@ def test_skipped_docstring_keeps_following_blank_lines(source):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_11.3")
 @pytest.mark.parametrize(
     "args", [("--range", "10", "10"), ("--docstring-length", "1", "1")]
 )

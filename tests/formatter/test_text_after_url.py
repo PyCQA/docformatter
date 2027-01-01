@@ -22,6 +22,7 @@ def _format(source):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 def test_text_after_url_in_function_docstring():
     """The next line's indentation isn't kept as spaces inside the text."""
     source = (
@@ -46,6 +47,7 @@ def test_text_after_url_in_function_docstring():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 def test_text_after_url_in_module_docstring():
     """The line after the URL doesn't start with a space."""
     source = (
@@ -68,6 +70,7 @@ def test_text_after_url_in_module_docstring():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 def test_text_after_url_on_three_lines():
     """Every line between two URLs is wrapped as one paragraph."""
     source = (
@@ -93,6 +96,7 @@ def test_text_after_url_on_three_lines():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 def test_text_after_url_before_field_list():
     """The text between a URL and a field list is wrapped the same way."""
     source = (
@@ -120,6 +124,7 @@ def test_text_after_url_before_field_list():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
 def test_tab_after_url_before_another_url(newline):
     """A tab between the URL and the text isn't kept as extra spaces."""
@@ -146,6 +151,7 @@ def test_tab_after_url_before_another_url(newline):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
 def test_tab_after_url_before_field_list(newline):
     """A tab between the URL and the text before a field list is dropped too."""

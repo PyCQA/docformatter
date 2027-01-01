@@ -14,6 +14,7 @@ def _formatter():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.3")
 @pytest.mark.parametrize(
     "header, entry",
     [

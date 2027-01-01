@@ -12,6 +12,7 @@ from docformatter.format import Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1")
 @pytest.mark.parametrize(
     "markers",
     [

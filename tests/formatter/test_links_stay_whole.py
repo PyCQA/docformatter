@@ -14,6 +14,7 @@ LONG_URL = f"{URL}-and-some-more-words"
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.3")
 @pytest.mark.parametrize("args", [[""]])
 @pytest.mark.parametrize("link", [URL, LONG_URL, f"<{URL}>"])
 @pytest.mark.parametrize(
@@ -41,6 +42,7 @@ def test_link_is_not_split(start, indent, link, test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.3")
 @pytest.mark.parametrize("args", [[""]])
 def test_link_before_field_is_not_split(test_args, args):
     """Leave a link alone in the text before a field."""

@@ -17,6 +17,7 @@ def _source(text):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2", "docformatter_10.1.1")
 @pytest.mark.parametrize("args", [[""]])
 @pytest.mark.parametrize("after", ["", "\n\n    More text."])
 @pytest.mark.parametrize(
@@ -40,6 +41,7 @@ def test_list_is_not_joined_to_a_moved_sentence(start, items, after, test_args, 
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2.1")
 @pytest.mark.parametrize("args", [[""]])
 def test_number_of_an_item_does_not_end_the_summary(test_args, args):
     """An enumerated list after the summary is left alone."""
@@ -50,6 +52,7 @@ def test_number_of_an_item_does_not_end_the_summary(test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1")
 @pytest.mark.parametrize("args", [[""]])
 def test_number_at_the_start_of_a_line_is_not_a_list(test_args, args):
     """A sentence with a number is joined like any other."""

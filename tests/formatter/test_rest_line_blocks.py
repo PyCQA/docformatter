@@ -21,6 +21,7 @@ def _format(source):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.2")
 @pytest.mark.parametrize(
     "lines",
     [
@@ -46,6 +47,7 @@ def test_line_block_is_not_joined(lines):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1")
 def test_vertical_bar_inside_paragraph_is_wrapped():
     """A line block cannot start in the middle of a paragraph."""
     source = (

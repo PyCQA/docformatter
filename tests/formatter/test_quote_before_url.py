@@ -19,6 +19,7 @@ def _format(source):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 def test_first_line_ends_with_a_quoted_word():
     """A quoted word at the end of the first line does not belong to the URL."""
     source = (
@@ -35,6 +36,7 @@ def test_first_line_ends_with_a_quoted_word():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 def test_first_line_ends_with_an_empty_string():
     """An empty string at the end of the first line is kept."""
     source = (
@@ -52,6 +54,7 @@ def test_first_line_ends_with_an_empty_string():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 def test_quoted_url_after_several_lines():
     """The opening quote of a quoted URL moves to the line of the URL."""
     source = (

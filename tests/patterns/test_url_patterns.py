@@ -129,6 +129,7 @@ def test_do_skip_link(test_key, index):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.3.1")
 @pytest.mark.parametrize(
     "link",
     [
@@ -149,6 +150,7 @@ def test_do_find_complete_link(link):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.3")
 @pytest.mark.parametrize("text", ["详情请见", "詳しくは", "voilà"])
 def test_do_find_link_right_after_other_script(text):
     """Find a link that follows non-ASCII text without a space."""
@@ -158,6 +160,7 @@ def test_do_find_link_right_after_other_script(text):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.3.3")
 @pytest.mark.parametrize(
     "text",
     [
@@ -174,6 +177,7 @@ def test_do_not_find_links_in_plain_text(text):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.3.3")
 @pytest.mark.parametrize(
     "prefix",
     [

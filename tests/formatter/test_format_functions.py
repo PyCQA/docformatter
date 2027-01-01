@@ -90,7 +90,6 @@ def test_module_docstring_newlines(test_key):
 
 
 @pytest.mark.unit
-@pytest.mark.order(4)
 @pytest.mark.parametrize(
     "test_key, classifier",
     [
@@ -231,7 +230,6 @@ def test_do_remove_preceding_blank_lines(test_key, block):
 
 
 @pytest.mark.integration
-@pytest.mark.order(5)
 @pytest.mark.parametrize(
     "test_key",
     [
@@ -254,7 +252,6 @@ def test_get_newlines_by_type(test_key):
 
 
 @pytest.mark.integration
-@pytest.mark.order(4)
 @pytest.mark.parametrize(
     "test_key",
     [
@@ -287,7 +284,6 @@ def test_get_unmatched_start_end_indices(test_key):
 
 
 @pytest.mark.integration
-@pytest.mark.order(5)
 @pytest.mark.parametrize(
     "test_key",
     [

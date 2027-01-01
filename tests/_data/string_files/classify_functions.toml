@@ -1,10 +1,12 @@
 [is_module_docstring]
+requirements = ["docformatter_13.5"]
 instring = '''
 """This is a module docstring."""
 '''
 expected = true
 
 [is_class_docstring]
+requirements = ["docformatter_13.5"]
 instring = '''
 class A:
     """Class-level docstring."""
@@ -12,6 +14,7 @@ class A:
 expected = true
 
 [is_method_docstring]
+requirements = ["docformatter_13.5"]
 instring = '''
     def foo():
         """Method docstring."""
@@ -19,6 +22,7 @@ instring = '''
 expected = true
 
 [is_function_docstring]
+requirements = ["docformatter_13.5"]
 instring = '''
 def foo():
     """Function docstring."""
@@ -26,6 +30,7 @@ def foo():
 expected = true
 
 [is_attribute_docstring]
+requirements = ["docformatter_13.5"]
 instring = '''
 class A:
     x = 1
@@ -34,6 +39,7 @@ class A:
 expected = true
 
 [is_not_attribute_docstring]
+requirements = ["docformatter_13.1"]
 instring = '''
 #!/usr/bin/env python
 
@@ -46,6 +52,7 @@ IMPORTANT_CONSTANT = "potato"
 expected = false
 
 [is_code_line]
+requirements = ["PEP_257_9.5"]
 type=1
 string='x = 42\n'
 start='(3,10)'
@@ -54,6 +61,7 @@ line='x = 42\n'
 expected = true
 
 [is_closing_quotes]
+requirements = ["PEP_257_9.5"]
 prev_type=5
 prev_string='    '
 prev_start='(3,10)'
@@ -67,6 +75,7 @@ line='    """\n'
 expected = true
 
 [is_definition_line_class]
+requirements = ["docformatter_8.4"]
 type = 1
 string = 'class foo():\n'
 start = "(3,10)"
@@ -75,6 +84,7 @@ line = 'class foo():\n'
 expected = true
 
 [is_definition_line_function]
+requirements = ["docformatter_8.4"]
 type = 1
 string = 'def foo():\n'
 start = "(3,10)"
@@ -83,6 +93,7 @@ line = 'def foo():\n'
 expected = true
 
 [is_definition_line_async_function]
+requirements = ["docformatter_8.4"]
 type = 1
 string = 'async def foo():\n'
 start = "(3,10)"
@@ -91,6 +102,7 @@ line = 'async def foo():\n'
 expected = true
 
 [is_not_definition_line_function]
+requirements = ["docformatter_8.4"]
 type = 1
 string = 'definitely\n'
 start = "(3,10)"
@@ -99,6 +111,7 @@ line = 'definitely\n'
 expected = false
 
 [is_nested_definition_line_class]
+requirements = ["docformatter_9.6"]
 type = 1
 string = '    class foo():\n'
 start = "(3,10)"
@@ -107,6 +120,7 @@ line = '    class foo():\n'
 expected = true
 
 [is_nested_definition_line_function]
+requirements = ["docformatter_9.6"]
 type = 1
 string = '    def foo():\n'
 start = "(3,10)"
@@ -115,6 +129,7 @@ line = '    def foo():\n'
 expected = true
 
 [is_nested_definition_line_async_function]
+requirements = ["docformatter_9.6"]
 type = 1
 string = '    async def foo():\n'
 start = "(3,10)"
@@ -123,6 +138,7 @@ line = '    async def foo():\n'
 expected = true
 
 [is_not_nested_definition_line_async_with]
+requirements = ["PEP_257_9.5"]
 type = 1
 string = '    async with lock:\n'
 start = "(3,10)"
@@ -131,6 +147,7 @@ line = '    async with lock:\n'
 expected = false
 
 [is_not_nested_definition_line_function]
+requirements = ["docformatter_9.6"]
 type = 1
 string = '    definitely\n'
 start = "(3,10)"
@@ -139,6 +156,7 @@ line = '    definitely\n'
 expected = false
 
 [is_inline_comment]
+requirements = ["docformatter_6.9"]
 type = 64
 string = "# This is an inline comment"
 start = "(3,10)"
@@ -147,6 +165,7 @@ line = '"""This is a docstring with an inline comment"""  # This is an inline co
 expected = true
 
 [is_string_variable]
+requirements = ["docformatter_13.1"]
 prev_type = 55
 prev_string = 'x = """This is a string variable"""'
 prev_start = "(3,10)"
@@ -160,6 +179,7 @@ line = 'x = """This is a string variable"""'
 expected = true
 
 [is_newline_continuation]
+requirements = ["docformatter_13.2"]
 prev_type = 3
 prev_string = '"""\n'
 prev_start = "(3,10)"
@@ -173,6 +193,7 @@ line = '"""\n'
 expected = true
 
 [is_line_following_indent]
+requirements = ["PEP_257_9.5"]
 prev_type = 5
 prev_string = '    '
 prev_start = "(3,10)"
@@ -200,10 +221,12 @@ expected = true
 expected313 = false
 
 [find_module_docstring]
+requirements = ["docformatter_13.5"]
 instring = '''"""Module docstring."""
 import os'''
 
 [find_class_docstring]
+requirements = ["docformatter_13.5"]
 instring = '''
 class A:
     """Class docstring."""
@@ -211,6 +234,7 @@ class A:
 '''
 
 [find_function_docstring]
+requirements = ["docformatter_13.5"]
 instring = '''
 def foo():
     """Function docstring."""
@@ -218,6 +242,7 @@ def foo():
 '''
 
 [find_function_docstring_with_equal_sign]
+requirements = ["docformatter_13.5"]
 instring = '''
 def foo():
     """Function docstring.
@@ -228,11 +253,13 @@ def foo():
 '''
 
 [find_assigned_string]
+requirements = ["docformatter_13.1"]
 instring = '''
 foo = """Not a docstring."""
 '''
 
 [find_function_docstring_with_decorator]
+requirements = ["docformatter_13.5"]
 instring = '''
 @decorator
 def f():
@@ -241,12 +268,14 @@ def f():
 '''
 
 [find_attribute_docstring]
+requirements = ["docformatter_13.5"]
 instring = '''
 x = 1
 """Doc for x."""
 '''
 
 [find_multiple_docstrings]
+requirements = ["docformatter_13.5"]
 instring = '''
 """Module."""
 

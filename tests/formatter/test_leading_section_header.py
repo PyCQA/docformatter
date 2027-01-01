@@ -17,6 +17,7 @@ def _format(source, *args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.7.1")
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
 @pytest.mark.parametrize("style", ["sphinx", "numpy", "google", "epytext"])
 @pytest.mark.parametrize(
@@ -52,6 +53,7 @@ def test_leading_section_header(docstring, style, newline):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.7.1")
 @pytest.mark.parametrize("text", ["Notes on the format", "Returns: the count"])
 def test_summary_with_a_section_name(text):
     """A summary that only starts with a section name is still formatted."""

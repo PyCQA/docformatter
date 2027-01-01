@@ -13,7 +13,7 @@ NO_ARGS = [""]
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
+@pytest.mark.requirement("docformatter_10.4.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_indent_wrapped_module_field(test_args, args):
     """The wrapped lines of a field are indented when the docstring is not."""

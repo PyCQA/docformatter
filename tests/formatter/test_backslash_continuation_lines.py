@@ -11,6 +11,7 @@ from docformatter import Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.2")
 @pytest.mark.parametrize("args", [[""], ["--black", ""]])
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
 @pytest.mark.parametrize(
@@ -34,6 +35,7 @@ def test_continuation_lines_are_kept(source, newline, test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.2")
 @pytest.mark.parametrize("args", [[""], ["--black", ""]])
 @pytest.mark.parametrize(
     "source, expected",

@@ -26,6 +26,7 @@ def _format(source, style):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.2")
 @pytest.mark.parametrize("style", ["sphinx", "numpy", "google", "epytext"])
 @pytest.mark.parametrize(
     "after",
@@ -46,6 +47,7 @@ def test_code_block_is_not_wrapped(after, style):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.2")
 def test_code_block_in_a_section():
     """Only the section with the code block is left alone."""
     code = CODE.replace("    `", "        `").replace("\n    ", "\n        ")
@@ -61,6 +63,7 @@ def test_code_block_in_a_section():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1")
 def test_backticks_in_a_sentence_are_not_a_code_block():
     """Text with an inline literal is wrapped."""
     source = (

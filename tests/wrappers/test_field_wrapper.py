@@ -95,7 +95,6 @@ def test_do_wrap_field(test_key):
 
 
 @pytest.mark.integration
-@pytest.mark.order(0)
 @pytest.mark.parametrize(
     "test_key, field_idx, text_idx",
     [

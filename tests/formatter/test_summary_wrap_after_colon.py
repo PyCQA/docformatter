@@ -20,6 +20,7 @@ def _format(source, *options):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.3")
 @pytest.mark.parametrize("options", [[], ["--make-summary-multi-line"]])
 def test_summary_is_stable_when_it_wraps_at_a_colon(options):
     """A second run must not move the text after the colon to the description."""
@@ -35,6 +36,7 @@ def test_summary_is_stable_when_it_wraps_at_a_colon(options):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.4")
 @pytest.mark.parametrize(
     "options, is_split", [([], True), (["--no-break-long-words"], False)]
 )
@@ -51,6 +53,7 @@ def test_long_word_follows_break_long_words_when_it_wraps_at_a_colon(options, is
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.4")
 @pytest.mark.parametrize("length", ["31", "32"])
 def test_long_word_after_a_colon_at_the_end_of_the_line(length):
     """Keep the colon with a long word when there is no room to split the word."""
@@ -63,6 +66,7 @@ def test_long_word_after_a_colon_at_the_end_of_the_line(length):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2")
 def test_colon_at_the_end_of_a_source_line_still_ends_the_summary():
     """A colon that ends a line in the source still starts the description."""
     source = 'def f():\n    """Return, in this order:\n    name, size.\n    """\n'

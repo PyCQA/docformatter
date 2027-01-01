@@ -8,6 +8,7 @@ from docformatter import Configurater, Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.5")
 @pytest.mark.parametrize(
     "url",
     [

@@ -11,6 +11,7 @@ from docformatter import Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.3.3")
 @pytest.mark.parametrize("args", [[""]])
 @pytest.mark.parametrize(
     "word", [":file:`/etc/app/config.toml`", "profile:read", "path/to/file:12"]

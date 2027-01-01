@@ -29,6 +29,7 @@ def _source(text, indentation="    "):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.2")
 @pytest.mark.parametrize("indentation", ["", "    "])
 @pytest.mark.parametrize(
     "lines",
@@ -53,6 +54,7 @@ def test_indented_lines_are_kept(indentation, lines, after):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1")
 @pytest.mark.parametrize(
     "rest",
     [
@@ -69,6 +71,7 @@ def test_text_without_indented_lines_is_wrapped(rest):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1")
 def test_summary_on_several_lines_is_wrapped():
     """Only the first line of a summary starts right after the quotes."""
     source = _source("Work with the\nresults and write them\nto a file.")

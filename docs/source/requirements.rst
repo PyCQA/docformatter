@@ -184,6 +184,7 @@ the requirement falls in, the type of requirement, and whether
     ' PEP_257_5.6',' Indented the same as the quotes at its first line.',' Convention',' Shall',' Yes'
     ' docformatter_5.7', ' Should allow the user to place a blank line between the description and the closing quotes.', ' Style', ' Should', ' Yes'
     ' docformatter_5.8', ' Should allow the user to place one-line docstrings on multiple lines.', ' Style', ' Should', ' Yes'
+    ' docformatter_5.9', ' Should allow the user to place a space before the summary.', ' Style', ' Should', ' Yes'
     ' PEP_257_6','**Class  docstrings:**'
     ' PEP_257_6.1', ' Insert blank line after.', ' Convention', ' Shall', ' Yes [PR #330, #393]'
     ' PEP_257_6.2',' Summarize its behavior.',' Methodology',' Should',' No'
@@ -229,18 +230,18 @@ the requirement falls in, the type of requirement, and whether
     ' docformatter_10.1.6', ' Should allow the user to keep the existing line breaks in descriptions.', ' Style', ' Should', ' Yes [PR #445]'
     ' docformatter_10.1.7', ' Should allow the user to set the width of a tab when wrapping.', ' Style', ' Should', ' Yes'
     ' docformatter_10.2', ' Should format docstrings using NumPy style.', ' Style', ' Should', ' No'
-    ' docformatter_10.2.1', ' Shall ignore docstrings in other styles when using NumPy style.', ' Style', ' Shall', ' Yes'
+    ' docformatter_10.2.1', ' Shall ignore docstrings in other styles when using NumPy style.', ' Style', ' Shall', ' Partial'
     ' docformatter_10.2.2', ' Shall wrap NumPy-style parameter descriptions that exceed wrap length when using NumPy style.', ' Style', ' Shall', ' No'
     ' docformatter_10.2.3', ' Shall recognize NumPy section headers.', ' Style', ' Shall', ' Yes [PR #339, #491]'
     ' docformatter_10.3', ' Should format docstrings using Google style.', ' Style', ' Should', ' Partial [PR #381]'
-    ' docformatter_10.3.1', ' Shall ignore docstrings in other styles when using Google style.', ' Style', ' Shall', ' Yes'
+    ' docformatter_10.3.1', ' Shall ignore docstrings in other styles when using Google style.', ' Style', ' Shall', ' Partial'
     ' docformatter_10.3.2', ' Shall wrap Google-style parameter descriptions that exceed wrap length when using Google style.', ' Style', ' Shall', ' Partial [PR #381, #462, #522]'
     ' docformatter_10.3.3', ' Shall recognize Google section names.', ' Style', ' Shall', ' Yes [PR #463]'
     ' docformatter_10.4', ' Should format docstrings using Sphinx style.', ' Style', ' Should', ' Yes'
-    ' docformatter_10.4.1', ' Shall ignore docstrings in other styles when using Sphinx style.', ' Style', ' Shall', ' Yes'
+    ' docformatter_10.4.1', ' Shall ignore docstrings in other styles when using Sphinx style.', ' Style', ' Shall', ' Partial'
     ' docformatter_10.4.2', ' Shall wrap Sphinx-style parameter descriptions that exceed wrap length when using Sphinx style.', ' Style', ' Shall', ' Yes [PR #219, #237, #461, #484]'
     ' docformatter_10.4.3', ' Shall ensure one blank space between a field name and field body.', ' Style', ' Shall', ' Yes [PR #220]'
-    ' docformatter_10.4.3.1', ' Shall add a blank space after a field name when the field body is a link, as required by reST field-marker syntax.', ' Style', ' Shall', ' Yes [Issue #279, PR #396]'
+    ' docformatter_10.4.3.1', ' Shall add a blank space after a field name when the field body is a link, as required by reST field-marker syntax.', ' Style', ' Shall', ' Partial [Issue #279, PR #396]'
     ' docformatter_10.4.3.2', ' Shall NOT add a blank space after a field name when there is no field body.', ' Style', ' Shall', ' Yes [PR #220]'
     ' docformatter_10.4.4', ' Shall recognize Sphinx field names.', ' Style', ' Shall', ' Yes [PR #248, #249, #254, #295, #396]'
     ' docformatter_10.5', ' Should format docstrings compatible with black.', ' Style', ' Should', ' Yes [PR #192]'
@@ -249,7 +250,7 @@ the requirement falls in, the type of requirement, and whether
     ' docformatter_10.5.3', ' Should insert a space before the first word in the summary if that word is quoted when in black mode.', ' Style', ' Should', ' Yes [PR #508]'
     ' docformatter_10.5.4', ' Default black mode options should be over-rideable by passing arguments or using configuration files.', ' Style', ' Should', ' Yes'
     ' docformatter_10.6', ' Should format docstrings using Epytext style.', ' Style', ' Should', ' Yes [PR #211]'
-    ' docformatter_10.6.1', ' Shall ignore docstrings in other styles when using Epytext style.', ' Style', ' Shall', ' Yes'
+    ' docformatter_10.6.1', ' Shall ignore docstrings in other styles when using Epytext style.', ' Style', ' Shall', ' Partial'
     ' docformatter_10.6.2', ' Shall wrap Epytext-style parameter descriptions that exceed wrap length when using Epytext style.', ' Style', ' Shall', ' Yes [PR #211]'
     ' docformatter_10.7', ' Should format docstrings using ReStructured Text (reST) directives.', ' Style', ' Should', ' Partial'
     ' docformatter_10.7.1', ' Shall NOT wrap section headers or their adornments.', ' Style', ' Shall', ' Yes [PR #220, #339, #451, #481, #505]'
@@ -285,6 +286,8 @@ the requirement falls in, the type of requirement, and whether
     ' docformatter_13.4', ' Shall keep the indentation characters of the original code.', ' Derived', ' Shall', ' Yes [PR #380]'
     ' docformatter_13.5', ' Shall recognize a docstring whatever text it contains or follows.', ' Derived', ' Shall', ' Yes [PR #472, #504]'
     ' docformatter_13.6', ' Shall detect the encoding of a source file and keep it.', ' Derived', ' Shall', ' Yes [PR #238, #304, #323, #386]'
+    ' docformatter_13.7', ' Shall keep the line endings of the source file.', ' Derived', ' Shall', ' Yes'
+    ' docformatter_13.8', ' Shall leave source code with syntax errors unchanged.', ' Derived', ' Shall', ' Yes'
 
 Requirement ID's that begin with PEP_257 are taken from PEP 257.  Those
 prefaced with docformatter are un-related to PEP 257.
@@ -297,8 +300,19 @@ Test Suite
 ----------
 
 Each requirement in the table above should have one or more test in the test
-suite to verify compliance.  Ideally the test docstring will reference the
-requirement(s) it is verifying to provide traceability.
+suite to verify compliance.  To provide traceability, tests are marked with the
+requirement(s) they verify:
+::
+
+    @pytest.mark.requirement("docformatter_10.1.4", "docformatter_13.3")
+
+Tests that read their cases from a TOML file list them in the case instead:
+::
+
+    requirements = ["docformatter_10.1.1"]
+
+An ID that isn't in the table above is an error.  Use ``pytest --requirements`` to
+list the implemented requirements that have no test.
 
 Current Implementation
 ----------------------
