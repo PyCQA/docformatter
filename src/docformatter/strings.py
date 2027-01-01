@@ -99,6 +99,24 @@ def use_textwrap_options(
         _TEXTWRAP_OPTIONS.reset(_token)
 
 
+class LinkWrapper(textwrap.TextWrapper):
+    """Wrap text without breaking the links in it, which would no longer work."""
+
+    def _split(self, text: str) -> List[str]:
+        _chunks: List[str] = []
+        for _word in re.split("( +)", text):
+            _chunks.extend([_word] if "://" in _word else super()._split(_word))
+        return _chunks
+
+    def _handle_long_word(
+        self, reversed_chunks: List[str], cur_line: List[str], cur_len: int, width: int
+    ) -> None:
+        if "://" not in reversed_chunks[-1]:
+            super()._handle_long_word(reversed_chunks, cur_line, cur_len, width)
+        elif not cur_line:
+            cur_line.append(reversed_chunks.pop())
+
+
 def description_to_list(
     description: str,
     indentation: str,
@@ -788,7 +806,7 @@ def do_wrap_text(
     _lines : list
         A list containing each line of the text wrapped at wrap_length.
     """
-    _wrapper = textwrap.TextWrapper(
+    _wrapper = LinkWrapper(
         width=wrap_length,
         initial_indent=initial_indent,
         subsequent_indent=subsequent_indent,
