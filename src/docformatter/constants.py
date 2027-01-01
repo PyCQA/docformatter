@@ -164,6 +164,9 @@ REST_SECTION_REGEX = (
 )
 """Regular expression to use for finding reST section headers."""
 
+SIMPLE_TABLE_REGEX = r"^[ \t]*=+(?: +=+)+[ \t]*$"
+"""Regular expression to use for finding the borders of reST simple tables."""
+
 DEFAULT_REST_SECTION_ADORNS = r"[!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~]{4,}"
 """Default regular expression for the --rest-section-adorns option."""
 
