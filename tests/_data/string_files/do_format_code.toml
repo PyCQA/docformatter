@@ -129,7 +129,7 @@ def new_function():
 '''
 
 [preserve_line_ending]
-requirements = ["docformatter_5.1.2"]
+requirements = ["docformatter_5.1.2", "docformatter_13.7"]
 source = "def foo():\r\n    \"\"\"\r\n    Hello foo. This is a docstring.\r\n    \"\"\"\r\n"
 expected = "def foo():\r\n    \"\"\"Hello foo.\r\n\r\n    This is a docstring.\r\n    \"\"\"\r\n"
 
@@ -523,16 +523,19 @@ expected='''def foo():
     touched	"""'''
 
 [syntax_error]
+requirements = ["docformatter_13.8"]
 source='''"""
 '''
 expected='''"""
 '''
 
 [slash_r]
+requirements = ["docformatter_13.8"]
 source='''"""\r'''
 expected='''"""\r'''
 
 [slash_r_slash_n]
+requirements = ["docformatter_13.8"]
 source='''"""\r\n'''
 expected='''"""\r\n'''
 
@@ -1484,4 +1487,42 @@ expected='''class Counter:
         >>> Counter('abracadabra').most_common(3)
         [('a', 5), ('b', 2), ('r', 2)]
         """
+'''
+
+[module_docstring_after_blank_lines]  # One blank line is still left.
+requirements = ["docformatter_8.3"]
+source='''
+
+
+"""Module docstring."""
+
+import os
+'''
+expected='''
+
+"""Module docstring."""
+
+import os
+'''
+
+[two_lines_between_stub_functions]
+requirements = ["docformatter_9.7"]
+source='''def foo():
+    """Foo function."""
+async def bar():
+    """Bar function."""
+
+def baz():
+    """Baz function."""
+'''
+expected='''def foo():
+    """Foo function."""
+
+
+async def bar():
+    """Bar function."""
+
+
+def baz():
+    """Baz function."""
 '''

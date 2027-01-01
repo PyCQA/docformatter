@@ -151,6 +151,7 @@ expected='''"""
     """'''
 
 [presummary_space]
+requirements = ["docformatter_5.9"]
 source='''"""This one-line docstring will have a leading space."""'''
 expected='''""" This one-line docstring will have a leading space."""'''
 
@@ -1165,6 +1166,7 @@ expected = '''""" "xxxxxxxxxxxxx".
     """'''
 
 [issue_259_pre_summary_space]
+requirements = ["docformatter_5.9"]
 source = '''"""
     "xxxxxxxxxxxxx".
 

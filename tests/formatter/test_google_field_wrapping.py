@@ -550,3 +550,23 @@ def split(text):
 '''
     uut = _formatter(test_args)
     assert uut._do_format_code(source) == expected
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.1")
+@pytest.mark.parametrize("args", [["--style", "google", ""]])
+def test_ignores_numpy_sections(test_args, args):
+    """A long NumPy parameter description isn't wrapped with Google style."""
+    source = (
+        "def f(x):\n"
+        '    """Do it.\n'
+        "\n"
+        "    Parameters\n"
+        "    ----------\n"
+        "    x : int\n"
+        "        The value that is described by a sentence which is much too long "
+        "for one line.\n"
+        '    """\n'
+    )
+    formatter = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    assert formatter._do_format_code(source) == source

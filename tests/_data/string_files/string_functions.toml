@@ -106,10 +106,12 @@ instring = "setup.py"
 expected = "setup.py."
 
 [do_normalize_line]
+requirements = ["docformatter_13.7"]
 instring = "This is a line with carriage return\r"
 expected = "This is a line with carriage return\n"
 
 [do_normalize_line_endings]
+requirements = ["docformatter_13.7"]
 instring = ["This is a line with carriage return\r\n", "This is another line with carriage return\r"]
 expected = "This is a line with carriage return\nThis is another line with carriage return\n"
 

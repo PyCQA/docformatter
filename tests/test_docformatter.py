@@ -36,6 +36,7 @@ import pytest
 
 # docformatter Package Imports
 from docformatter import __main__ as main
+from docformatter.__pkginfo__ import __version__
 
 
 class TestMain:
@@ -457,6 +458,21 @@ Print my path and return error code
             standard_in=None,
         )
         assert ret_code == 0
+
+    @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.13")
+    def test_version_output(self, capsys):
+        """Print the version number and exit when passed --version."""
+        with pytest.raises(SystemExit) as excinfo:
+            main._main(
+                argv=["docformatter", "--version"],
+                standard_out=None,
+                standard_error=None,
+                standard_in=None,
+            )
+
+        assert excinfo.value.code == 0
+        assert capsys.readouterr().out == f"docformatter {__version__}\n"
 
     @pytest.mark.system
     @pytest.mark.requirement("docformatter_11.11")
@@ -991,7 +1007,7 @@ class TestEndToEndPyproject:
         return ["--config", temporary_pyproject_toml]
 
     @pytest.mark.system
-    @pytest.mark.requirement("docformatter_11.7")
+    @pytest.mark.requirement("docformatter_5.9", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1031,7 +1047,7 @@ pre-summary-space = false
         )
 
     @pytest.mark.system
-    @pytest.mark.requirement("docformatter_11.7")
+    @pytest.mark.requirement("docformatter_5.9", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1421,7 +1437,7 @@ class TestEndToEndSetupcfg:
         return ["--config", temporary_setup_cfg]
 
     @pytest.mark.system
-    @pytest.mark.requirement("docformatter_11.7")
+    @pytest.mark.requirement("docformatter_5.9", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [

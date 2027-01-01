@@ -149,6 +149,8 @@ with open("tests/_data/string_files/do_format_code.toml", "rb") as f:
         ("summary_title_ends_with_double_quote", NO_ARGS),
         ("summary_sentence_ends_on_second_line", NO_ARGS),
         ("summary_split_keeps_indentation_before_doctest", NO_ARGS),
+        ("module_docstring_after_blank_lines", NO_ARGS),
+        ("two_lines_between_stub_functions", NO_ARGS),
     ],
 )
 def test_do_format_code(test_key, test_args, args):
