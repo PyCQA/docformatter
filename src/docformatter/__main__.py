@@ -71,7 +71,8 @@ options:
 
   -s style, --style style
                         the docstring style to use when formatting parameter
-                        lists.  One of epytext, sphinx. (default: sphinx)
+                        lists.  One of epytext, sphinx, or google
+                        (partly supported). (default: sphinx)
   --rest-section-adorns REGEX
                         regular expression for identifying reST section adornments
                         (default: [!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~]{4,})

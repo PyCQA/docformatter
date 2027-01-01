@@ -33,7 +33,12 @@ from re import Match
 from typing import Union
 
 # docformatter Package Imports
-from docformatter.constants import GRID_TABLE_REGEX, LITERAL_REGEX, URL_REGEX
+from docformatter.constants import (
+    GRID_TABLE_REGEX,
+    LITERAL_REGEX,
+    SIMPLE_TABLE_REGEX,
+    URL_REGEX,
+)
 
 
 # TODO: Create INLINE_MATH_REGEX in constants.py and use it here.
@@ -81,6 +86,33 @@ def is_grid_table(line: str) -> Union[Match[str], None]:
     See <https://docutils.sourceforge.io/docs/user/rst/quickref.html#tables>`_
     """
     return re.match(GRID_TABLE_REGEX, line)
+
+
+def is_simple_table(line: str) -> Union[Match[str], None]:
+    """Check if the line is a border of a simple table.
+
+    Parameters
+    ----------
+    line : str
+        The line to check for simple table patterns.
+
+    Returns
+    -------
+    Match[str] | None
+        A match object if the line matches a simple table pattern, None otherwise.
+
+    Notes
+    -----
+    Simple tables have the following pattern:
+        ====  =====
+        name  value
+        ====  =====
+        a     1
+        ====  =====
+
+    See <https://docutils.sourceforge.io/docs/user/rst/quickref.html#tables>`_
+    """
+    return re.match(SIMPLE_TABLE_REGEX, line)
 
 
 def is_literal_block(line: str) -> Union[Match[str], None]:

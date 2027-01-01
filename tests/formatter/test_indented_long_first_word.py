@@ -10,7 +10,7 @@ from docformatter.strings import do_wrap_text, use_textwrap_options
 
 @pytest.mark.integration
 @pytest.mark.requirement("docformatter_10.1.5")
-@pytest.mark.parametrize("args", [[""]])
+@pytest.mark.parametrize("args", [["--style", "google", ""]])
 def test_text_after_an_indented_link_is_kept(test_args, args):
     """Keep the link and the text after it above a Google section."""
     source = '''def fetch(name):

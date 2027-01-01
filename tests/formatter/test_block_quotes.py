@@ -11,9 +11,9 @@ from docformatter.configuration import Configurater
 from docformatter.format import Formatter
 
 
-def _format(source):
-    """Format source with the default options."""
-    configurater = Configurater(["docformatter", ""])
+def _format(source, style="sphinx"):
+    """Format source with the default options except for the style."""
+    configurater = Configurater(["docformatter", "--style", style, ""])
     configurater.do_parse_arguments()
     formatter = Formatter(configurater.args, sys.stderr, sys.stdin, sys.stdout)
 
@@ -138,4 +138,4 @@ def test_text_without_indented_block_is_wrapped():
         '    """\n'
     )
 
-    assert "    The results are written to a file.\n" in _format(source)
+    assert "    The results are written to a file.\n" in _format(source, "google")
