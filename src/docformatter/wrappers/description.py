@@ -122,6 +122,7 @@ def do_wrap_description(  # noqa: PLR0913
             or _patterns.do_find_rest_directives(text)
             or _patterns.is_type_of_list(text, strict, style, rest_sections)
             or _patterns.has_indented_lines(text)
+            or _patterns.has_other_field_list(text, style)
         )
     ):
         if wrap_first_line and wrap_length > 0:

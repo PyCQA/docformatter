@@ -122,10 +122,10 @@ def is_type_of_list(
 
     # Google Args/Returns entries look like NumPy "name : description" fields.
     # That would skip wrapping of the entire description.
-    # When a Google section is present, leave wrapping to do_wrap_google_description.
-    # NumPy style keeps the historical skip behaviour.
+    # With Google style, leave wrapping to do_wrap_google_description.  Other styles
+    # skip the description.
     _google_headers = do_find_google_section_headers(text)
-    _has_wrappable_google = style != "numpy" and any(
+    _has_wrappable_google = style == "google" and any(
         _name.lower() in GOOGLE_WRAPPABLE_SECTIONS for _, _, _name in _google_headers
     )
 
