@@ -42,6 +42,7 @@ class TestMain:
     """Class for testing the _main() function."""
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.12")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -75,6 +76,7 @@ class TestMain:
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.12")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -126,6 +128,7 @@ class TestMain:
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.2", "docformatter_11.12")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -166,6 +169,7 @@ def foo():
             assert "def foo" not in output_file
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1", "docformatter_13.3")
     def test_wrap_description_with_inline_literal(self, tmp_path):
         """Wrap inline literals in both summary and description (issue #272)."""
         source = (
@@ -215,6 +219,7 @@ def foo():
             assert path.read_text(encoding="utf-8") == expected
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_13.3", "docformatter_13.6")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -268,6 +273,7 @@ def foo():
         assert exit_code == 0
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.6.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -302,6 +308,7 @@ def foo():
         assert "" == output_file.getvalue().strip()
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.9")
     def test_io_error_exit_code(self):
         """Return error code 1 when file does not exist."""
         stderr = io.StringIO()
@@ -316,6 +323,7 @@ def foo():
         assert ret_code == 1
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.9")
     @pytest.mark.parametrize("needs_formatting", [False, True])
     def test_missing_directory_with_python_file(self, tmp_path, needs_formatting):
         """Report a missing path even when another input yields a Python file."""
@@ -338,6 +346,7 @@ def foo():
             assert str(existing) in stderr.getvalue()
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.9")
     def test_no_python_files_exit_code(self, temporary_directory):
         """Return error code 0 when the paths hold no Python files.
 
@@ -369,6 +378,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.1", "docformatter_11.9")
     @pytest.mark.parametrize(
         "contents",
         ["""Totally fine docstring, do not report anything."""],
@@ -394,6 +404,11 @@ def foo():
         assert stderr.getvalue() == ""
 
     @pytest.mark.system
+    @pytest.mark.requirement(
+        "docformatter_11.1",
+        "docformatter_11.9",
+        "docformatter_11.12",
+    )
     @pytest.mark.parametrize(
         "contents",
         [
@@ -427,6 +442,7 @@ Print my path and return error code
             assert "Print my path" in stdout.getvalue()
         assert stderr.getvalue().strip() == temporary_file
 
+    @pytest.mark.requirement("docformatter_11.11")
     def test_help_output(self):
         """Ensure help message is printed when passed --help."""
         stdout = io.StringIO()
@@ -442,6 +458,7 @@ Print my path and return error code
         assert ret_code == 0
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.11")
     def test_help_flag_after_end_of_options_is_a_path(
         self, tmp_path, monkeypatch, capsys
     ):

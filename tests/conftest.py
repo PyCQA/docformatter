@@ -29,6 +29,7 @@
 
 # Standard Library Imports
 import argparse
+import csv
 import os
 import shutil
 import subprocess
@@ -43,6 +44,71 @@ from docformatter.constants import DEFAULT_REST_SECTION_ADORNS
 
 # Root directory is up one because we're in tests/.
 ROOT_DIRECTORY = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+REQUIREMENTS_FILE = os.path.join(ROOT_DIRECTORY, "docs", "source", "requirements.rst")
+
+
+def read_requirements():
+    """Return the status of each requirement ID in requirements.rst."""
+    with open(REQUIREMENTS_FILE, encoding="utf-8") as f:
+        rows = [line.strip() for line in f if line.startswith("    ' ")]
+    # Section headers in the table have no status.
+    return {
+        row[0].strip(): row[4].strip()
+        for row in csv.reader(rows, quotechar="'", skipinitialspace=True)
+        if len(row) == 5
+    }
+
+
+def pytest_addoption(parser):
+    """Add the option to report which requirements have tests."""
+    parser.addoption(
+        "--requirements",
+        action="store_true",
+        help="list the implemented requirements that no collected test verifies",
+    )
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    """Mark tests with the requirements in their TOML case, and check all IDs."""
+    # The documentation may be missing when testing from a source archive.
+    known = read_requirements() if os.path.isfile(REQUIREMENTS_FILE) else None
+    verified = set()
+    unknown = []
+    for item in items:
+        test_key = getattr(item, "callspec", None) and item.callspec.params.get(
+            "test_key"
+        )
+        case = getattr(item.module, "TEST_STRINGS", {}).get(test_key, {})
+        if "requirements" in case:
+            item.add_marker(pytest.mark.requirement(*case["requirements"]))
+
+        for mark in item.iter_markers("requirement"):
+            verified.update(mark.args)
+            if known is not None:
+                unknown += [
+                    f"{item.nodeid}: {requirement}"
+                    for requirement in mark.args
+                    if requirement not in known
+                ]
+    if unknown:
+        raise pytest.UsageError(
+            "requirement IDs that are not in requirements.rst:\n" + "\n".join(unknown)
+        )
+    config.untested_requirements = [
+        requirement
+        for requirement, status in (known or {}).items()
+        if requirement not in verified and not status.startswith("No")
+    ]
+
+
+def pytest_terminal_summary(terminalreporter, config):
+    """List the implemented requirements without a test."""
+    if config.getoption("requirements"):
+        untested = getattr(config, "untested_requirements", [])
+        terminalreporter.section(f"{len(untested)} requirements without a test")
+        for requirement in untested:
+            terminalreporter.line(requirement)
 
 
 @pytest.fixture(scope="function")

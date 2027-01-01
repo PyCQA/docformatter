@@ -110,6 +110,7 @@ markers = [
     "unit: mark the test as a unit test.",
     "integration: mark the test as an integration test.",
     "system: mark the test as a system test.",
+    "requirement(*ids): requirement IDs from requirements.rst that the test verifies.",
 ]
 
 [tool.coverage.run]

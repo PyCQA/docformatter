@@ -1,4 +1,5 @@
 [is_bullet_list]
+requirements = ["docformatter_10.1.1"]
 instring = """* parameter\n
             - parameter\n
             + parameter\n"""
@@ -7,6 +8,7 @@ style = "sphinx"
 expected = true
 
 [is_enum_list]
+requirements = ["docformatter_10.1.1"]
 instring = """1. parameter\n
             2. parameter\n
             3. parameter\n"""
@@ -15,6 +17,7 @@ style = "sphinx"
 expected = true
 
 [is_unicode_bullet_list]
+requirements = ["docformatter_10.1.1"]
 instring = """• parameter\n
             ‣ parameter\n
             ⁃ parameter\n"""
@@ -23,6 +26,7 @@ style = "sphinx"
 expected = true
 
 [is_enum_list_right_parenthesis]
+requirements = ["docformatter_10.1.1"]
 instring = """1) parameter\n
             2) parameter\n"""
 strict = true
@@ -30,6 +34,7 @@ style = "sphinx"
 expected = true
 
 [is_enum_list_parentheses]
+requirements = ["docformatter_10.1.1"]
 instring = """(1) parameter\n
             (2) parameter\n"""
 strict = true
@@ -37,6 +42,7 @@ style = "sphinx"
 expected = true
 
 [is_enum_list_auto_numbered]
+requirements = ["docformatter_10.1.1"]
 instring = """#. parameter\n
             #. parameter\n"""
 strict = true
@@ -44,6 +50,7 @@ style = "sphinx"
 expected = true
 
 [is_not_enum_list_without_space]
+requirements = ["docformatter_10.1"]
 instring = """The first line calls the function f with
             (1)(2) and the hash of the next line is
             #.x which is not a list marker."""
@@ -52,6 +59,7 @@ style = "sphinx"
 expected = false
 
 [is_block_quote]
+requirements = ["docformatter_10.1.1.2"]
 instring = """Run both scripts.
 
                 python first.py
@@ -63,6 +71,7 @@ style = "sphinx"
 expected = true
 
 [is_block_quote_before_google_args]
+requirements = ["docformatter_10.1.1.2"]
 instring = """                python first.py
 
             Args:
@@ -72,6 +81,7 @@ style = "sphinx"
 expected = true
 
 [is_not_block_quote_in_google_args]
+requirements = ["docformatter_10.1"]
 instring = """Run the script.
 
             Args:
@@ -84,6 +94,7 @@ style = "sphinx"
 expected = false
 
 [is_not_block_quote_inside_paragraph]
+requirements = ["docformatter_10.1"]
 instring = """The name of the script that is run
                 when nothing else is given."""
 strict = true
@@ -91,6 +102,7 @@ style = "sphinx"
 expected = false
 
 [is_line_block]
+requirements = ["docformatter_10.1.1.2"]
 instring = """Lines are kept as the sender wrote them.
 
             | 221B Baker Street
@@ -101,6 +113,7 @@ style = "sphinx"
 expected = true
 
 [is_line_block_google_args]
+requirements = ["docformatter_10.1.1.2"]
 instring = """| 221B Baker Street
             | London
 
@@ -111,6 +124,7 @@ style = "sphinx"
 expected = true
 
 [is_not_line_block_inside_paragraph]
+requirements = ["docformatter_10.1"]
 instring = """The value that was passed by the caller, an int
             | None when the caller did not pass one."""
 strict = true
@@ -118,6 +132,7 @@ style = "sphinx"
 expected = false
 
 [is_not_line_block_substitution]
+requirements = ["docformatter_10.1"]
 instring = """|version| is replaced with the version of the
             package."""
 strict = true
@@ -125,6 +140,7 @@ style = "sphinx"
 expected = false
 
 [is_option_list]
+requirements = ["docformatter_10.1.1"]
 instring = """
 -a include all the stuff\n
 --config the path to the configuration file\n
@@ -134,6 +150,7 @@ style = "sphinx"
 expected = true
 
 [is_option_list_indented]
+requirements = ["docformatter_10.1.1"]
 instring = """
     -a include all the stuff\n
     --config the path to the configuration file\n
@@ -143,6 +160,7 @@ style = "sphinx"
 expected = true
 
 [is_list_with_single_hyphen]
+requirements = ["docformatter_10.1.1"]
 instring = """\
         Keyword arguments:
         real - the real part (default 0.0)
@@ -153,6 +171,7 @@ style = "sphinx"
 expected = true
 
 [is_list_with_double_hyphen]
+requirements = ["docformatter_10.1.1"]
 instring = """\
         Keyword arguments:
         real -- the real part (default 0.0)
@@ -163,6 +182,7 @@ style = "sphinx"
 expected = true
 
 [is_list_with_at_sign]
+requirements = ["docformatter_10.1.1"]
 instring = """\
         Keyword arguments:
         @real the real part (default 0.0)
@@ -173,24 +193,28 @@ style = "sphinx"
 expected = true
 
 [is_heuristic_list]
+requirements = ["docformatter_10.1.1"]
 instring = "Example:\nrelease-1.1/\nrelease-1.2/\nrelease-1.3/\nrelease-1.4/\nrelease-1.4.1/\nrelease-1.5/\n"
 strict = false
 style = "sphinx"
 expected = true
 
 [is_type_of_list_strict_wrap]
+requirements = ["docformatter_10.1.1.1"]
 instring = "Launch\nthe\nrocket."
 strict = true
 style = "numpy"
 expected = false
 
 [is_type_of_list_non_strict_wrap]   # See issue #67.
+requirements = ["docformatter_10.1.1.1"]
 instring = "Launch\nthe\nrocket."
 strict = false
 style = "numpy"
 expected = true
 
 [is_type_of_list_alembic_header]    # See issue #242.
+requirements = ["docformatter_10.1.1"]
 instring = """Add some column.
 
     Revision ID: <some id>>
@@ -201,7 +225,8 @@ strict = false
 style = "numpy"
 expected = true
 
-[is_not_list_sphinx_style]  # See requirement docformatter_10.4
+[is_not_list_sphinx_style]
+requirements = ["docformatter_10.4.2"]
 instring = """\
 Using Sphinx parameter list
 
@@ -212,7 +237,8 @@ strict = false
 style = "sphinx"
 expected = false
 
-[is_sphinx_list_numpy_style]   # See requirements docformatter_10.2.1 and docformatter_10.3.1
+[is_sphinx_list_numpy_style]
+requirements = ["docformatter_10.2.1"]
 instring = """\
 Using Sphinx parameter list
 
@@ -223,7 +249,8 @@ strict = false
 style = "numpy"
 expected = true
 
-[is_numpy_list_sphinx_style]    # See requirement docformatter_10.4.1
+[is_numpy_list_sphinx_style]
+requirements = ["docformatter_10.4.1"]
 instring = """\
 Using Numpy parameter list
 
@@ -239,6 +266,7 @@ style = "sphinx"
 expected = true
 
 [is_google_list_numpy_style]
+requirements = ["docformatter_10.2.1"]
 instring = """\
     Args:
         stream (BinaryIO): Binary stream (usually a file object).
@@ -248,6 +276,7 @@ style = "numpy"
 expected = true
 
 [is_google_args_sphinx_style]
+requirements = ["docformatter_10.3.2"]
 instring = """\
     Args:
         stream (BinaryIO): Binary stream (usually a file object).
@@ -257,6 +286,7 @@ style = "sphinx"
 expected = false
 
 [is_literal_block]
+requirements = ["docformatter_10.7.2"]
 instring = """\
 This is a description.
 
@@ -274,6 +304,7 @@ style = "numpy"
 expected = true
 
 [is_reST_header]
+requirements = ["docformatter_10.7.1"]
 instring = """\
 ===============================
 Example of creating an example.
@@ -289,6 +320,7 @@ style = "numpy"
 expected = true
 
 [is_sphinx_field_list]
+requirements = ["docformatter_10.4.2"]
 instring = """\
 This is a description.
 
@@ -300,6 +332,7 @@ style = "sphinx"
 expected = false
 
 [is_epytext_field_list]
+requirements = ["docformatter_10.6.2"]
 instring = """\
 This is a description.
 
@@ -311,6 +344,7 @@ style = "epytext"
 expected = false
 
 [is_numpy_section_in_docstring_issue_338]    # See GitHub issue #338
+requirements = ["docformatter_10.2.3"]
 instring = """Do a number of things.
 
 Parameters
@@ -331,6 +365,7 @@ style = "numpy"
 expected = true
 
 [is_rest_section_in_docstring]
+requirements = ["docformatter_10.7.1"]
 instring = """This is a description.
 
 Section Title

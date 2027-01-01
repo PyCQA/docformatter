@@ -27,6 +27,7 @@ def _formatter(*args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.4", "docformatter_13.3")
 @pytest.mark.parametrize(
     "args, source, expected",
     [
@@ -117,6 +118,7 @@ def test_no_break_on_hyphens_keeps_hyphenated_word(args, source, expected):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.4", "docformatter_10.1.5")
 def test_rewrapping_keeps_hyphenated_word_intact():
     """With --no-break-on-hyphens, rewrapping at a wider width keeps 'well-known'."""
     source = (
@@ -145,6 +147,7 @@ _HYPHEN_SOURCE = (
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.4")
 def test_default_breaks_on_hyphens_like_textwrap():
     """By default a hyphenated word may be split, as textwrap does."""
     formatted = _formatter()._do_format_code(_HYPHEN_SOURCE)
@@ -152,6 +155,7 @@ def test_default_breaks_on_hyphens_like_textwrap():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.4", "docformatter_11.7")
 def test_break_on_hyphens_from_configuration_file(tmp_path):
     """The option can be turned off in pyproject.toml."""
     config = tmp_path / "pyproject.toml"
@@ -162,6 +166,7 @@ def test_break_on_hyphens_from_configuration_file(tmp_path):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.4", "docformatter_11.7.1")
 def test_command_line_overrides_configuration_file(tmp_path):
     """--break-on-hyphens on the command line wins over the file."""
     config = tmp_path / "pyproject.toml"
@@ -182,6 +187,7 @@ _LONG_WORD_SOURCE = (
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.4")
 def test_default_breaks_long_words_like_textwrap():
     """By default a word longer than the wrap length is split, as textwrap does."""
     formatted = _formatter("--wrap-descriptions", "40")._do_format_code(
@@ -191,6 +197,7 @@ def test_default_breaks_long_words_like_textwrap():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.2", "docformatter_13.3")
 @pytest.mark.parametrize(
     "prefix, word, flags",
     [
@@ -210,6 +217,7 @@ def test_wrapping_keeps_the_closing_quotes_together(prefix, word, flags):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.2")
 def test_wrapping_keeps_the_opening_quotes_together():
     """A width narrower than the indented quotes must still yield valid Python."""
     formatter = _formatter("--wrap-summaries", "6")
@@ -218,6 +226,7 @@ def test_wrapping_keeps_the_opening_quotes_together():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.4", "docformatter_13.3")
 def test_no_break_long_words_keeps_long_word():
     """With --no-break-long-words a long word moves to its own line whole."""
     formatter = _formatter("--wrap-descriptions", "40", "--no-break-long-words")

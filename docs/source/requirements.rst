@@ -297,8 +297,19 @@ Test Suite
 ----------
 
 Each requirement in the table above should have one or more test in the test
-suite to verify compliance.  Ideally the test docstring will reference the
-requirement(s) it is verifying to provide traceability.
+suite to verify compliance.  To provide traceability, tests are marked with the
+requirement(s) they verify:
+::
+
+    @pytest.mark.requirement("docformatter_10.1.4", "docformatter_13.3")
+
+Tests that read their cases from a TOML file list them in the case instead:
+::
+
+    requirements = ["docformatter_10.1.1"]
+
+An ID that isn't in the table above is an error.  Use ``pytest --requirements`` to
+list the implemented requirements that have no test.
 
 Current Implementation
 ----------------------
