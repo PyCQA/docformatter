@@ -314,17 +314,25 @@ with *convention* requirements.
     -s, --style [string, default sphinx]
         name of the docstring syntax style to use for formatting parameter
         lists.
-    --rest-section-adorns [REGEX, default [!\"#$%&'()*+,-./\\:;<=>?@[]^_`{|}~]{4,}]
+    --rest-section-adorns [REGEX, default [!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~]{4,}]
         regular expression for identifying reST section adornments
     -n, --non-cap [string, default []]
         list of words not to capitalize when they appear as the first word in the
         summary
     --black [boolean, default False]
         Boolean to indicate whether to format docstrings to be compatible
-        with black.
+        with black.  Changes the defaults of --wrap-descriptions and
+        --wrap-summaries to 88 and of --pre-summary-space to True.  See
+        requirement docformatter_10.5.
     --blank [boolean, default False]
         Boolean to indicate whether to add a blank line between the
         elaborate description and the closing triple quotes.
+    --break-long-words, --no-break-long-words [boolean, default True]
+        Boolean to indicate whether wrapping may split a word that is longer
+        than the wrap length.  See requirement docformatter_10.1.4.
+    --break-on-hyphens, --no-break-on-hyphens [boolean, default True]
+        Boolean to indicate whether wrapping may break a line after a hyphen
+        in a word.  See requirement docformatter_10.1.4.
     --close-quotes-on-newline [boolean, default False]
         Boolean to indicate whether to place closing triple quotes on new line
         for wrapped one-line docstrings.
@@ -335,40 +343,54 @@ with *convention* requirements.
     --non-strict [boolean, default False]
         Boolean to indicate whether to ignore strict compliance with reST list
         syntax (see issue #67).
-    --pre-summary-space [boolean, default False]
+    --pre-summary-space [boolean, default False, True with --black]
         Boolean to indicate whether to add a space between the opening triple
         quotes and the first word in a one-line or summary line of a
         multi-line docstring.
+    --preserve-description-line-breaks [boolean, default False]
+        Boolean to indicate whether to keep the existing line breaks in
+        descriptions and wrap each line individually.  See requirement
+        docformatter_10.1.6.
     --tab-width [integer, defaults to 1]
         Sets the number of characters represented by a tab when line
         wrapping, for Richard Hendricks and others who use tabs instead of
         spaces.
-    --wrap-descriptions length [integer, default 79]
-        Wrap long descriptions at this length.
-    --wrap-summaries length [integer, default 72]
+    --wrap-descriptions length [integer, default 72, 88 with --black]
+        Wrap long descriptions at this length.  Set to 0 to disable wrapping.
+    --wrap-summaries length [integer, default 79, 88 with --black]
         Wrap long one-line docstrings and summary lines in multi-line
-        docstrings at this length.
+        docstrings at this length.  Set to 0 to disable wrapping.
 
 ``docformatter`` currently provides these arguments for *stakeholder* requirements.
 ::
 
-    --check
+    -c, --check
         Only check and report incorrectly formatted files.
     --config CONFIG
         Path to the file containing docformatter options.
+    -d, --diff
+        Also show the changes as a diff when used with --check or --in-place.
+        See requirement docformatter_11.12.
     --docstring-length min_length max_length
         Only format docstrings that are [min_length, max_length] rows long.
-    --exclude
-        Exclude directories and files by names.
+    -e, --exclude
+        Exclude directories and files by names in recursive mode.
     --force-wrap
         Force descriptions to be wrapped even if it may result in a mess.
         This should likely be removed after implementing the syntax option.
-    --in-place
+    -h, --help
+        Show a help message and exit.  See requirement docformatter_11.11.
+    -i, --in-place
         Make changes to files instead of printing diffs.
+    --preserve-module-docstrings
+        Leave module docstrings unformatted.  See requirement
+        docformatter_11.10.
     --range start end
         Only format docstrings that are between [start, end] rows in the file.
-    --recursive
+    -r, --recursive
         Drill down directories recursively.
+    --version
+        Show the version number and exit.
 
 Arguments Needed for Future Releases
 ------------------------------------
