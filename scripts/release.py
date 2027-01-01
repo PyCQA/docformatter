@@ -9,9 +9,11 @@ The usual sequence is:
    ``release/vX.Y.Z`` branch.  Give it a version to override the suggested one.
    Open the pull request from the link it prints.
 3. Review and merge the pull request.  The ``do-release.yml`` workflow then
-   creates the tag and the GitHub release.
-4. ``python scripts/release.py publish X.Y.Z`` to build from the tag and upload
-   to PyPI.
+   creates the tag and the GitHub release, and uploads the packages to PyPI.
+   The upload may wait for approval on the workflow's page.
+
+If the workflow cannot upload to PyPI, ``python scripts/release.py publish X.Y.Z``
+builds from the tag and uploads from this computer instead.
 
 The ``check`` and ``notes`` commands are used by the ``do-release.yml`` workflow.
 Only the standard library is needed, except that ``publish`` calls poetry and
@@ -347,7 +349,8 @@ def prepare(args):
     print(
         f"\nOpen the pull request: {REPO_URL}/compare/{MAIN_BRANCH}...{branch}?expand=1"
     )
-    print(f"After merging it, run: python scripts/release.py publish {version}")
+    print(f"Merging it releases {tag} on GitHub and PyPI. Follow the progress at:")
+    print(f"{REPO_URL}/actions/workflows/do-release.yml")
 
 
 def on_pypi(version):
