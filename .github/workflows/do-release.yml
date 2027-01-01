@@ -1,7 +1,8 @@
 # This workflow runs when a release pull request is merged.
 #
 # A release pull request comes from a release/vX.Y.Z branch in this repository,
-# which is created by: python scripts/release.py prepare [X.Y.Z]
+# which is created by do-prepare-release.yml, or by:
+# python scripts/release.py prepare [X.Y.Z]
 #
 # - Check that the version files match the branch name, then build and check the
 #   packages.

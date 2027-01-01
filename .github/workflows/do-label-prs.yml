@@ -1,6 +1,7 @@
 # This workflow runs when a pull request is opened or changed.
 #
 # - Set the P: label from the type in the pull request title.
+# - Add the release label to release pull requests.
 # - Copy the C: labels, and the highest U: label, of the issues that it closes.
 #
 # The rules are in scripts/labels.py.

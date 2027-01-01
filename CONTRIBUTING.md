@@ -60,5 +60,5 @@ Please add or update tests when you change how docformatter behaves.
 
 ## Files to leave alone
 
-`AUTHORS.rst` is updated automatically. `CHANGELOG.md` and the version number are
-updated when a release is made, so please don't change them in your pull request.
+`AUTHORS.rst`, `CHANGELOG.md` and the version number are updated automatically when
+a release is prepared, so please don't change them in your pull request.

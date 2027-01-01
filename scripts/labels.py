@@ -4,7 +4,8 @@
 - ``python scripts/labels.py issue NUMBER`` sets the U: label of an issue from
   its C: and P: labels.
 - ``python scripts/labels.py pr NUMBER`` sets the P: label of a pull request from
-  its title, and copies the C: and U: labels of the issues that it closes.
+  its title, and copies the C: and U: labels of the issues that it closes.  Release
+  pull requests also get the release label.
 
 These are run by the ``do-prioritize-issues.yml`` and ``do-label-prs.yml``
 workflows.  They need the GitHub CLI and the GITHUB_REPOSITORY variable.  Add
@@ -56,6 +57,8 @@ URGENCY_RULES = {
         {"P: refactor"},
     ],
 }
+
+RELEASE_TITLE = re.compile(r"chore: release v\d")
 
 CLOSING_KEYWORD = re.compile(
     r"\b(close[sd]?|fix(es|ed)?|resolve[sd]?):?\s+(#|https://|\w+/)", re.IGNORECASE
@@ -114,6 +117,8 @@ def pr_labels(current, title, closed_issues):
     if match:
         wanted -= set(TYPE_LABELS.values())
         wanted.add(TYPE_LABELS[match[1].lower()])
+    if RELEASE_TITLE.match(title):
+        wanted.add("release")
     inherited = set().union(*closed_issues)
     wanted |= {label for label in inherited if label.startswith("C: ")}
     urgency = most_urgent(inherited)
