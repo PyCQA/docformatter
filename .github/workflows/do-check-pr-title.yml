@@ -36,11 +36,13 @@ jobs:
             echo "The title follows Conventional Commits."
             exit 0
           fi
-          echo "::error::The PR title must look like 'fix: handle empty docstrings'."
-          echo "Start the title with a type, an optional (scope), a colon and a space."
-          echo "Use 'feat:' for a new feature or option and 'fix:' for a bug fix."
-          echo "Other types: build, chore, ci, docs, perf, refactor, revert, style, test."
-          echo "Add '!' before the colon for a breaking change."
-          echo "Editing the title runs this check again."
-          echo "See https://github.com/PyCQA/docformatter/blob/master/CONTRIBUTING.md"
+          # An annotation can only span lines when they are joined with %0A.
+          message="The PR title must look like 'fix: handle empty docstrings'."
+          message+="%0AStart it with one of these types, an optional (scope), a colon and a space:"
+          message+="%0A${types//|/, }"
+          message+="%0AUse 'feat' for a new feature or option and 'fix' for a bug fix."
+          message+="%0AAdd '!' before the colon for a breaking change."
+          message+="%0AEditing the title runs this check again."
+          message+="%0ASee https://github.com/PyCQA/docformatter/blob/master/CONTRIBUTING.md"
+          echo "::error title=Invalid PR title::$message"
           exit 1

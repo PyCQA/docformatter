@@ -1,0 +1,47 @@
+# This workflow runs when a pull request is opened or changed.
+#
+# - Set the P: label from the type in the pull request title.
+# - Add the release label to release pull requests.
+# - Copy the C: labels, and the highest U: label, of the issues that it closes.
+#
+# The rules are in scripts/labels.py.
+#
+# SECURITY: pull_request_target gives this workflow write access, even for pull
+# requests from forks. The checkout below gets master, not the pull request.
+# Never check out or run code from the pull request here.
+name: Label PRs Workflow
+
+on:
+  pull_request_target:
+    branches:
+      - master
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+
+permissions: {}
+
+concurrency:
+  group: label-pr-${{ github.event.pull_request.number }}
+
+jobs:
+  label_pr:
+    name: Label pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          persist-credentials: false
+
+      - name: Label pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 scripts/labels.py pr "$NUMBER"
