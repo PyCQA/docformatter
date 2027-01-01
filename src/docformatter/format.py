@@ -1199,15 +1199,20 @@ class Formatter:
             return docstring
 
         if description:
-            # Sentences moved here from the summary are joined into one line.
-            _first_line = description.strip().split("\n", 1)[0]
-            _is_moved = all(
-                _line.strip() != _first_line for _line in contents.splitlines()
+            _lines = [_line.rstrip() for _line in contents.splitlines()]
+            _first_line = (
+                _strings.do_strip_leading_blank_lines(description)
+                .split("\n", 1)[0]
+                .rstrip()
             )
-            if _is_moved:
+            # The first line of a description that comes from the summary can have the
+            # indentation of the code or list below it, even if its text didn't change.
+            if _first_line not in _lines:
                 description = _strings.do_indent_moved_sentence(
                     description, contents, indentation
                 )
+            # Sentences moved here from the summary are joined into one line.
+            _is_moved = _first_line.strip() not in [_line.strip() for _line in _lines]
             return self._do_format_multiline_docstring(
                 indentation,
                 summary,

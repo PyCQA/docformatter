@@ -96,6 +96,32 @@ def test_sentence_moved_from_summary_is_not_part_of_block(indentation, block, af
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2", "docformatter_10.1.1.2")
+@pytest.mark.parametrize("indentation", ["", "    "])
+@pytest.mark.parametrize(
+    "block",
+    [
+        "cache = make_cache(1)\n\n@cache(3600)\ndef view(request):\n    pass",
+        ">>> cache = make_cache(1)\n>>> cache.size\n1",
+        "- the first item\n- the second item",
+    ],
+)
+def test_sentence_on_its_own_line_is_not_part_of_block(indentation, block):
+    """A sentence keeps its indentation if the summary above it has several lines."""
+
+    def _source(text):
+        docstring = "\n".join(f"{indentation}{line}".rstrip() for line in text).lstrip()
+        docstring = f'{indentation}"""{docstring}\n{indentation}"""\n'
+        return f"def work():\n{docstring}" if indentation else docstring
+
+    rest = ["Use like::", "", *(f"    {line}" for line in block.split("\n"))]
+
+    assert _format(
+        _source(["Return a function that gets", "the arguments of the cache.", *rest])
+    ) == _source(["Return a function that gets the arguments of the cache.", "", *rest])
+
+
+@pytest.mark.integration
 @pytest.mark.requirement("docformatter_10.1")
 def test_text_without_indented_block_is_wrapped():
     """Text before a Google section is wrapped if only the section is indented."""
