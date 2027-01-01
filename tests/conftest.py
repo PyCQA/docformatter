@@ -70,33 +70,19 @@ def temporary_file(contents, file_directory=".", file_prefix=""):
 
 
 @pytest.fixture(scope="function")
-def temporary_pyproject_toml(
-    config,
-    config_file_directory="/tmp",
-):
-    """Write contents to temporary configuration and yield it."""
-    f = open(f"{config_file_directory}/pyproject.toml", "wb")
-    try:
-        f.write(config.encode())
-        f.close()
-        yield f.name
-    finally:
-        os.remove(f.name)
+def temporary_pyproject_toml(config, tmp_path):
+    """Write a per-test pyproject.toml and return its path."""
+    path = tmp_path / "pyproject.toml"
+    path.write_text(config, encoding="utf-8")
+    return str(path)
 
 
 @pytest.fixture(scope="function")
-def temporary_setup_cfg(
-    config,
-    config_file_directory="/tmp",
-):
-    """Write contents to temporary configuration and yield it."""
-    f = open(f"{config_file_directory}/setup.cfg", "wb")
-    try:
-        f.write(config.encode())
-        f.close()
-        yield f.name
-    finally:
-        os.remove(f.name)
+def temporary_setup_cfg(config, tmp_path):
+    """Write a per-test setup.cfg and return its path."""
+    path = tmp_path / "setup.cfg"
+    path.write_text(config, encoding="utf-8")
+    return str(path)
 
 
 @pytest.fixture(scope="function")

@@ -3,11 +3,18 @@
 # A release pull request comes from a release/vX.Y.Z branch in this repository,
 # which is created by: python scripts/release.py prepare [X.Y.Z]
 #
-# - Check that the version files match the branch name.
+# - Check that the version files match the branch name, then build and check the
+#   packages.
 # - Create the vX.Y.Z tag and GitHub release, using the CHANGELOG.md section as
 #   the release notes, and attach the wheel.
+# - Upload the same packages to PyPI.
 #
-# Uploading to PyPI is done by: python scripts/release.py publish X.Y.Z
+# The upload uses trusted publishing, so there is no API token.  This file's name
+# and the pypi environment must match the publisher settings on PyPI:
+# https://docs.pypi.org/trusted-publishers/
+#
+# If the upload fails, use "Re-run failed jobs", or upload with:
+# python scripts/release.py publish X.Y.Z
 name: Do Release Workflow
 
 on:
@@ -17,20 +24,20 @@ on:
     types:
       - closed
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
-  create_new_release:
-    name: Create New Release
+  build:
+    name: Build Packages
     if: >-
       github.event.pull_request.merged == true &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       startsWith(github.event.pull_request.head.ref, 'release/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       BRANCH: ${{ github.event.pull_request.head.ref }}
-      MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,10 +48,45 @@ jobs:
         run: |
           version="${BRANCH#release/v}"
           python3 scripts/release.py check "$version"
-          python3 scripts/release.py notes "$version" > "$RUNNER_TEMP/notes.md"
+          mkdir notes
+          python3 scripts/release.py notes "$version" > notes/notes.md
 
-      - name: Build wheel
-        run: pipx run build --wheel
+      - name: Build and check packages
+        run: |
+          pipx run build
+          pipx run twine check --strict dist/*
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: notes/
+          if-no-files-found: error
+
+  github_release:
+    name: Create GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+          path: notes/
 
       - name: Create tag and GitHub release
         env:
@@ -55,4 +97,21 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$MERGE_SHA" \
             --title "${tag#v}" \
-            --notes-file "$RUNNER_TEMP/notes.md"
+            --notes-file notes/notes.md
+
+  pypi:
+    name: Upload to PyPI
+    needs: github_release
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/docformatter/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
