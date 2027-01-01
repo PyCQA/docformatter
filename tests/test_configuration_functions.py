@@ -89,7 +89,6 @@ def test_do_read_parser_configuration(config_file):
 
 
 @pytest.mark.integration
-@pytest.mark.order(1)
 @pytest.mark.parametrize(
     "config_file",
     [
@@ -140,7 +139,6 @@ class TestConfigurater:
         assert config.args.wrap_summaries == (71 if explicit else 43)
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
     def test_initialize_configurator_with_default(self):
         """Return a Configurater() instance using default pyproject.toml."""
         argb = [
@@ -155,7 +153,6 @@ class TestConfigurater:
         assert uut.config_file == "./pyproject.toml"
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
     def test_initialize_configurator_with_pyproject_toml(self):
         """Return a Configurater() instance loaded from a pyproject.toml."""
         argb = [
@@ -186,7 +183,6 @@ class TestConfigurater:
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
     def test_initialize_configurator_with_setup_cfg(self):
         """Return docformatter configuration loaded from a setup.cfg file."""
         argb = [
@@ -208,7 +204,6 @@ class TestConfigurater:
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
     def test_initialize_configurator_with_tox_ini(self):
         """Return docformatter configuration loaded from a tox.ini file."""
         argb = [
@@ -230,7 +225,6 @@ class TestConfigurater:
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
     def test_unsupported_config_file(self):
         """Return empty configuration dict when file is unsupported."""
         argb = [
@@ -248,7 +242,6 @@ class TestConfigurater:
         assert uut.flargs == {}
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
     def test_cli_override_config_file(self):
         """Command line arguments override configuration file options."""
         argb = [
@@ -289,7 +282,6 @@ class TestConfigurater:
         assert not uut.args.non_strict
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
     def test_only_format_in_line_range(self, capsys):
         """Only format docstrings in line range."""
         argb = [
@@ -307,7 +299,6 @@ class TestConfigurater:
         assert uut.args.line_range == [1, 3]
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
     def test_low_line_range_is_zero(self, capsys):
         """Raise parser error if the first value for the range is zero."""
         argb = [
@@ -328,7 +319,6 @@ class TestConfigurater:
         assert "--range must be positive numbers" in err
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
     def test_low_line_range_greater_than_high_line_range(self, capsys):
         """Raise parser error if first value for range > than second."""
         argb = [
@@ -351,7 +341,6 @@ class TestConfigurater:
         )
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
     def test_only_format_in_length_range(self, capsys):
         """Only format docstrings in length range."""
         argb = [
@@ -369,7 +358,6 @@ class TestConfigurater:
         assert uut.args.length_range == [25, 55]
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
     def test_low_length_range_is_zero(self, capsys):
         """Raise parser error if the first value for the length range = 0."""
         argb = [
@@ -390,7 +378,6 @@ class TestConfigurater:
         assert "--docstring-length must be positive numbers" in err
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
     def test_low_length_range_greater_than_high_length_range(self, capsys):
         """Raise parser error if first value for range > second value."""
         argb = [
@@ -414,7 +401,6 @@ class TestConfigurater:
         )
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
     @pytest.mark.parametrize(
         "config",
         [
@@ -445,7 +431,6 @@ class TestConfigurater:
         assert uut.args.wrap_descriptions == WRAP_88
 
     @pytest.mark.integration
-    @pytest.mark.order(2)
     @pytest.mark.parametrize(
         "config",
         [
@@ -483,7 +468,6 @@ wrap-summaries = 80
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(2)
     @pytest.mark.parametrize(
         "config",
         [
@@ -521,7 +505,6 @@ wrap-descriptions = 80
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(2)
     @pytest.mark.parametrize(
         "config",
         [
@@ -566,7 +549,6 @@ exclude = ["src/", "tests/"]
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(2)
     @pytest.mark.parametrize(
         "config",
         [
@@ -611,7 +593,6 @@ exclude = ["src/", "tests/"]
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
     def test_non_capitalize_words(self, capsys):
         """Read list of words not to capitalize.
 
@@ -633,7 +614,6 @@ exclude = ["src/", "tests/"]
         assert uut.args.non_cap == ["qBittorrent", "eBay", "iPad"]
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
     @pytest.mark.parametrize(
         "config",
         [
@@ -678,7 +658,6 @@ non-cap = ["qBittorrent", "iPad", "iOS", "eBay"]
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
     @pytest.mark.parametrize(
         "config",
         [

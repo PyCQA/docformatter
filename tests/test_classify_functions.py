@@ -209,7 +209,6 @@ def test_is_f_string():
 
 
 @pytest.mark.integration
-@pytest.mark.order(5)
 @pytest.mark.parametrize(
     "test_key, expected",
     [

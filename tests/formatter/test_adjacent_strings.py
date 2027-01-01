@@ -13,7 +13,6 @@ NO_ARGS = [""]
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize(
     "source",

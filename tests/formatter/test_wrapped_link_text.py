@@ -8,7 +8,6 @@ from docformatter import Formatter
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize("args", [[""]])
 def test_wrapped_link_text_in_module_docstring(test_args, args):
     """Keep the space between the lines when the docstring is not indented."""
@@ -33,7 +32,6 @@ It is heavily based on code from Mark Pilgrim's
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize("args", [[""]])
 def test_wrapped_link_text_in_function_docstring(test_args, args):
     """Keep a single space between the lines when the docstring is indented."""

@@ -52,7 +52,6 @@ with open("tests/_data/string_files/do_format_code.toml", "rb") as f:
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize(
     "test_key, args",
     [
@@ -197,7 +196,6 @@ def test_do_format_code_preserves_summary_paragraphs(test_args, args, separator)
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_do_format_code_inline_comment_after_docstring(test_args, args):
     """Docstring followed by an inline comment round-trips unchanged.

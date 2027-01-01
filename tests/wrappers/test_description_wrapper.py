@@ -65,7 +65,6 @@ def test_do_close_description(test_key, text_index):
 
 
 @pytest.mark.integration
-@pytest.mark.order(2)
 @pytest.mark.parametrize(
     "test_key, force_wrap",
     [

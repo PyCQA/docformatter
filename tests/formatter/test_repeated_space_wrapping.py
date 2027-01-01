@@ -9,7 +9,6 @@ from docformatter.strings import do_wrap_text
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize("args", [[""]])
 def test_description_with_repeated_spaces_is_wrapped_once(test_args, args):
     """Reach the final line breaks on the first run."""
@@ -36,7 +35,6 @@ indirectly provides the Distribution and Command classes.
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize("args", [[""]])
 def test_field_with_repeated_spaces_is_wrapped_once(test_args, args):
     """Fill the lines of a field after its repeated spaces are collapsed."""

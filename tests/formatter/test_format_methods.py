@@ -126,7 +126,6 @@ def test_do_add_unformatted_docstring(test_key, args):
 
 
 @pytest.mark.integration
-@pytest.mark.order(5)
 @pytest.mark.parametrize(
     "test_key, args",
     [
@@ -180,7 +179,6 @@ def test_do_add_formatted_docstring(test_key, test_args, args):
 
 
 @pytest.mark.integration
-@pytest.mark.order(3)
 @pytest.mark.parametrize(
     "test_key, args",
     [
@@ -252,7 +250,6 @@ def test_format_multiline_docstring(test_key, test_args, args):
 
 
 @pytest.mark.integration
-@pytest.mark.order(6)
 @pytest.mark.parametrize(
     "test_key, args",
     [

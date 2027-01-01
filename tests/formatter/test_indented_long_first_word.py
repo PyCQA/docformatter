@@ -9,7 +9,6 @@ from docformatter.strings import do_wrap_text, use_textwrap_options
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize("args", [[""]])
 def test_text_after_an_indented_link_is_kept(test_args, args):
     """Keep the link and the text after it above a Google section."""
@@ -46,7 +45,6 @@ def test_text_after_an_indented_link_is_kept(test_args, args):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize("args", [["--force-wrap", ""]])
 def test_text_after_an_indented_link_is_kept_with_force_wrap(test_args, args):
     """Keep the arguments that follow an indented link."""

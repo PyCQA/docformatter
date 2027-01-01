@@ -61,7 +61,6 @@ with open("tests/_data/string_files/do_format_docstrings.toml", "rb") as f:
 
 
 @pytest.mark.integration
-@pytest.mark.order(4)
 @pytest.mark.parametrize(
     "test_key, args",
     [

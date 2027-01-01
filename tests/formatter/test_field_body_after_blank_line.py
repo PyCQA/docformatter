@@ -14,7 +14,6 @@ EPYTEXT = ["--style", "epytext", ""]
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize(
     "args, field, second_field",
     [(NO_ARGS, ":param x:", ":returns:"), (EPYTEXT, "@param x:", "@return:")],
@@ -46,7 +45,6 @@ def f(x):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize(
     "args, field, second_field",
     [(NO_ARGS, ":Example:", ":returns:"), (EPYTEXT, "@note:", "@return:")],

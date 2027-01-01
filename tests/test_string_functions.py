@@ -346,7 +346,6 @@ def test_do_clean_excess_whitespace(test_key, indentation):
 
 
 @pytest.mark.integration
-@pytest.mark.order(5)
 @pytest.mark.parametrize("test_key", ["do_normalize_line_endings"])
 def test_do_normalize_line_endings(test_key):
     """Test the do_normalize_line_endings function."""
@@ -361,7 +360,6 @@ def test_do_normalize_line_endings(test_key):
 
 
 @pytest.mark.integration
-@pytest.mark.order(1)
 @pytest.mark.parametrize(
     "test_key, indentation, wrap_length, style",
     [
@@ -384,7 +382,6 @@ def test_do_split_description(test_key, indentation, wrap_length, style):
 
 
 @pytest.mark.integration
-@pytest.mark.order(3)
 @pytest.mark.parametrize(
     "test_key",
     [
