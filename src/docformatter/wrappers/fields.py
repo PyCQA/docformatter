@@ -200,13 +200,12 @@ def _do_wrap_field(field_name, field_body, indentation, wrap_length):
 
     # Collapse repeated spaces before wrapping. Doing it afterwards leaves lines
     # that are too short, which the next run would wrap differently.
-    return textwrap.wrap(
-        re.sub(" +", " ", textwrap.dedent(f"{field_name}{field_body}")),
+    return _strings.LinkWrapper(
         width=wrap_length,
         initial_indent=indentation,
         subsequent_indent=_subsequent,
         **_strings.get_textwrap_options(),
-    )
+    ).wrap(re.sub(" +", " ", textwrap.dedent(f"{field_name}{field_body}")))
 
 
 def do_wrap_google_description(
@@ -308,26 +307,24 @@ def _do_wrap_google_entry(  # noqa: PLR0913
     if name is None:
         if not description:
             return []
-        return textwrap.wrap(
-            description,
+        return _strings.LinkWrapper(
             width=wrap_length,
             initial_indent=_entry_indent,
             subsequent_indent=_entry_indent,
             **_strings.get_textwrap_options(),
-        )
+        ).wrap(description)
 
     _type_part = f" ({type_hint})" if type_hint else ""
     _prefix = f"{name}{_type_part}: "
     _text = f"{_prefix}{description}".rstrip()
     _continuation = indentation + (2 * DEFAULT_INDENT) * " "
 
-    _wrapped = textwrap.wrap(
-        _text,
+    _wrapped = _strings.LinkWrapper(
         width=wrap_length,
         initial_indent=_entry_indent,
         subsequent_indent=_continuation,
         **_strings.get_textwrap_options(),
-    )
+    ).wrap(_text)
     return _wrapped or [f"{_entry_indent}{_text}"]
 
 
