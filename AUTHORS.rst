@@ -59,12 +59,14 @@ Additional contributions by (sorted by name)
 - Josef Kemetmüller <josef.kemetmueller@gmail.com>
 - Kapshuna Alexander <kapsh@kap.sh>
 - Karim Masmoudi <125830216+Kernel-Hunter@users.noreply.github.com>
+- Kartik Chilkoti <163172119+chilkotiKartik@users.noreply.github.com>
 - Kian-Meng Ang <kianmeng.ang@gmail.com>
 - Kothapalli Johnvaraprasad <160283000+Johnkothapalli@users.noreply.github.com>
 - KotlinIsland <65446343+KotlinIsland@users.noreply.github.com>
 - Leo.chen <leo.chen@felo.ai>
 - Lisha Li <65045844+lli-fincad@users.noreply.github.com>
 - M001N <mail@dataflowsolutions.sk>
+- Manoj Gowda <134201787+MGpromax@users.noreply.github.com>
 - Manuel Kaufmann <humitos@gmail.com>
 - Mikeyp170 <miky1place@gmail.com>
 - MinYi Xie <risky9763@gmail.com>
@@ -108,6 +110,7 @@ Additional contributions by (sorted by name)
 - juno-kyojin <136924962+juno-kyojin@users.noreply.github.com>
 - kelly <kelly@eclipse.id.au>
 - koshiro <163620373+k0shir0@users.noreply.github.com>
+- laoyuansu <3603010028@qq.com>
 - mdemrc <143207001+mdemrc@users.noreply.github.com>
 - menttii <125797398+menttii@users.noreply.github.com>
 - migiii\_ <deadmigisnow@gmail.com>

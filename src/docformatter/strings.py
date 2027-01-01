@@ -99,6 +99,24 @@ def use_textwrap_options(
         _TEXTWRAP_OPTIONS.reset(_token)
 
 
+class LinkWrapper(textwrap.TextWrapper):
+    """Wrap text without breaking the links in it, which would no longer work."""
+
+    def _split(self, text: str) -> List[str]:
+        _chunks: List[str] = []
+        for _word in re.split("( +)", text):
+            _chunks.extend([_word] if "://" in _word else super()._split(_word))
+        return _chunks
+
+    def _handle_long_word(
+        self, reversed_chunks: List[str], cur_line: List[str], cur_len: int, width: int
+    ) -> None:
+        if "://" not in reversed_chunks[-1]:
+            super()._handle_long_word(reversed_chunks, cur_line, cur_len, width)
+        elif not cur_line:
+            cur_line.append(reversed_chunks.pop())
+
+
 def description_to_list(
     description: str,
     indentation: str,
@@ -161,6 +179,32 @@ def description_to_list(
         _wrapped_lines.pop(-1)
 
     return _wrapped_lines
+
+
+def do_indent_rest_of_line(text: str, indentation: str) -> str:
+    """Indent text that starts in the middle of a line like the lines below it.
+
+    The text that follows a URL on the same line has no indentation, unlike the
+    lines below it.  Without it ``textwrap.dedent`` leaves the indentation of
+    those lines in place and wrapping turns it into extra spaces.
+
+    Parameters
+    ----------
+    text : str
+        The description text that starts right after a URL.
+    indentation : str
+        The indentation of the lines in the description.
+
+    Returns
+    -------
+    text : str
+        The text with the first line indented like the other ones.
+    """
+    _rest = text.lstrip(" \t")
+    if _rest.startswith("\n"):
+        return _rest
+
+    return f"{indentation}{_rest}"
 
 
 def do_clean_excess_whitespace(text: str, indentation: str) -> str:
@@ -776,7 +820,7 @@ def do_wrap_text(
     _lines : list
         A list containing each line of the text wrapped at wrap_length.
     """
-    _wrapper = textwrap.TextWrapper(
+    _wrapper = LinkWrapper(
         width=wrap_length,
         initial_indent=initial_indent,
         subsequent_indent=subsequent_indent,

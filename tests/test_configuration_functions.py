@@ -434,7 +434,7 @@ class TestConfigurater:
             "-c",
             "--black",
             "--config",
-            "/tmp/pyproject.toml",
+            temporary_pyproject_toml,
             "",
         ]
         uut = Configurater(argb)
@@ -466,7 +466,7 @@ wrap-summaries = 80
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/pyproject.toml",
+            temporary_pyproject_toml,
             "",
         ]
 
@@ -504,7 +504,7 @@ wrap-descriptions = 80
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/setup.cfg",
+            temporary_setup_cfg,
             "",
         ]
 
@@ -547,7 +547,7 @@ exclude = ["src/", "tests/"]
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/pyproject.toml",
+            temporary_pyproject_toml,
             "",
         ]
 
@@ -557,7 +557,7 @@ exclude = ["src/", "tests/"]
         assert uut.args.check
         assert not uut.args.in_place
         assert uut.args_lst == argb
-        assert uut.config_file == "/tmp/pyproject.toml"
+        assert uut.config_file == temporary_pyproject_toml
         assert uut.flargs == {
             "recursive": "True",
             "check": "True",
@@ -592,7 +592,7 @@ exclude = ["src/", "tests/"]
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/setup.cfg",
+            temporary_setup_cfg,
             "",
         ]
 
@@ -602,7 +602,7 @@ exclude = ["src/", "tests/"]
         assert uut.args.check
         assert not uut.args.in_place
         assert uut.args_lst == argb
-        assert uut.config_file == "/tmp/setup.cfg"
+        assert uut.config_file == temporary_setup_cfg
         assert uut.flargs == {
             "recursive": "true",
             "check": "true",
@@ -659,7 +659,7 @@ non-cap = ["qBittorrent", "iPad", "iOS", "eBay"]
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/pyproject.toml",
+            temporary_pyproject_toml,
             "",
         ]
 
@@ -669,7 +669,7 @@ non-cap = ["qBittorrent", "iPad", "iOS", "eBay"]
         assert uut.args.check
         assert not uut.args.in_place
         assert uut.args_lst == argb
-        assert uut.config_file == "/tmp/pyproject.toml"
+        assert uut.config_file == temporary_pyproject_toml
         assert uut.flargs == {
             "recursive": "True",
             "check": "True",
@@ -704,7 +704,7 @@ non-cap = ["qBittorrent", "iPad", "iOS", "eBay"]
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/setup.cfg",
+            temporary_setup_cfg,
             "",
         ]
 
@@ -714,7 +714,7 @@ non-cap = ["qBittorrent", "iPad", "iOS", "eBay"]
         assert uut.args.check
         assert not uut.args.in_place
         assert uut.args_lst == argb
-        assert uut.config_file == "/tmp/setup.cfg"
+        assert uut.config_file == temporary_setup_cfg
         assert uut.flargs == {
             "recursive": "true",
             "check": "true",
