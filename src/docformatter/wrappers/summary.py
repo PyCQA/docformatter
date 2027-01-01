@@ -82,23 +82,31 @@ def do_wrap_summary(
     """
     if wrap_length > 0:
         text = do_unwrap_summary(summary)
+        options = _strings.get_textwrap_options()
         wrapped = textwrap.fill(
             text,
             width=wrap_length,
             initial_indent=initial_indent,
             subsequent_indent=subsequent_indent,
-            **_strings.get_textwrap_options(),
+            **options,
         )
-        if not break_after_colon and ":\n" in wrapped:
+        if not break_after_colon and re.search(r": ?\n", wrapped):
             # Join each colon to the next word so that textwrap can't split them.
-            options = {**_strings.get_textwrap_options(), "break_long_words": False}
-            wrapped = textwrap.fill(
-                re.sub(r":\s+", ":\0", text),
-                width=wrap_length,
-                initial_indent=initial_indent,
-                subsequent_indent=subsequent_indent,
-                **options,
-            ).replace("\0", " ")
+            # Splitting a long word can still leave the colon at the end of a line.
+            # Keep long words whole in that case.
+            joined = re.sub(r":\s+", ":\0", text)
+            for break_long_words in (options["break_long_words"], False):
+                options["break_long_words"] = break_long_words
+                wrapped = textwrap.fill(
+                    joined,
+                    width=wrap_length,
+                    initial_indent=initial_indent,
+                    subsequent_indent=subsequent_indent,
+                    **options,
+                )
+                if not re.search(r":[\0 ]?\n", wrapped):
+                    break
+            wrapped = wrapped.replace("\0", " ")
         return wrapped.strip()
     else:
         return summary
