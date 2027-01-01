@@ -42,6 +42,9 @@ If your change breaks existing usage, add `!` before the colon, as in
 If the check fails, edit the pull request title and it will run again. You don't
 need to close the pull request or rewrite your commits: only the title is checked.
 
+Labels are added to your pull request automatically, using its title and the labels
+of any issue it closes. To link an issue, put `Closes #123` in the description.
+
 ## Running the checks
 
 The tests and linters run with [tox](https://tox.wiki):
