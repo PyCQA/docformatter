@@ -945,6 +945,11 @@ def foo():
 class TestEndToEndPyproject:
     """Class to test docformatter using pyproject.toml for options."""
 
+    @pytest.fixture
+    def arguments(self, temporary_pyproject_toml):
+        """Pass the config path to the subprocess after the file is ready."""
+        return ["--config", temporary_pyproject_toml]
+
     @pytest.mark.system
     @pytest.mark.parametrize(
         "contents",
@@ -964,21 +969,10 @@ pre-summary-space = false
 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_no_pre_summary_space_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1014,21 +1008,10 @@ class TestFoo():
                 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_pre_summary_space_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1067,21 +1050,10 @@ class TestFoo():
                 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_no_pre_summary_newline_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1125,21 +1097,10 @@ class TestFoo():
                 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_pre_summary_newline_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1183,21 +1144,10 @@ class TestFoo():
                     """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_no_pre_summary_multiline_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1236,21 +1186,10 @@ class TestFoo():
                         """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_pre_summary_multiline_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1292,21 +1231,10 @@ class TestFoo():
                         """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_no_blank_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1351,21 +1279,10 @@ class TestFoo():
             """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_blank_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1408,21 +1325,10 @@ class foo():
                 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_format_wrap_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1460,6 +1366,11 @@ class foo():
 class TestEndToEndSetupcfg:
     """Class to test docformatter using setup.cfg for options."""
 
+    @pytest.fixture
+    def arguments(self, temporary_setup_cfg):
+        """Pass the config path to the subprocess after the file is ready."""
+        return ["--config", temporary_setup_cfg]
+
     @pytest.mark.system
     @pytest.mark.parametrize(
         "contents",
@@ -1479,21 +1390,10 @@ pre-summary-space = false
 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/setup.cfg",
-            ]
-        ],
-    )
     def test_no_pre_summary_space_using_setup_cfg(
         self,
         run_docformatter,
-        temporary_setup_cfg,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1531,21 +1431,10 @@ diff = false
 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/setup.cfg",
-            ]
-        ],
-    )
     def test_in_place_using_setup_cfg(
         self,
         run_docformatter,
-        temporary_setup_cfg,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1586,21 +1475,10 @@ diff = false
 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/setup.cfg",
-            ]
-        ],
-    )
     def test_check_using_setup_cfg(
         self,
         run_docformatter,
-        temporary_setup_cfg,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1632,21 +1510,10 @@ diff = true
 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/setup.cfg",
-            ]
-        ],
-    )
     def test_check_with_diff_using_setup_cfg(
         self,
         run_docformatter,
-        temporary_setup_cfg,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
