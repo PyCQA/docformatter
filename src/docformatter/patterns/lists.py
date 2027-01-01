@@ -34,6 +34,7 @@ from typing import Iterator, List, Optional, Union
 # docformatter Package Imports
 from docformatter.constants import (
     BULLET_REGEX,
+    CODE_FENCE_REGEX,
     ENUM_REGEX,
     GOOGLE_WRAPPABLE_SECTIONS,
     HEURISTIC_MIN_LIST_ASPECT_RATIO,
@@ -128,7 +129,9 @@ def is_type_of_list(
         _name.lower() in GOOGLE_WRAPPABLE_SECTIONS for _, _, _name in _google_headers
     )
 
-    if not _has_wrappable_google and is_heuristic_list(text, strict):
+    if (
+        not _has_wrappable_google and is_heuristic_list(text, strict)
+    ) or has_code_fence(text, style):
         return True
 
     if is_field_list(text, style):
@@ -278,6 +281,39 @@ def is_block_quote(text: str) -> bool:
         previous = stripped
 
     return False
+
+
+def has_code_fence(text: str, style: str) -> bool:
+    """Check if wrapping the text would join the lines of a Markdown code block.
+
+    Parameters
+    ----------
+    text : str
+        The text to check for code fences.
+    style : str
+        The docstring style in use.
+
+    Returns
+    -------
+    bool
+        True if the text contains a code fence, False otherwise.
+
+    Notes
+    -----
+    Code blocks have the following pattern:
+        ```python
+        code
+        ```
+
+    Google sections are wrapped one by one, and those with a code block are left alone,
+    so only the text before the first section is checked.
+    """
+    if not is_field_list(text, style):
+        headers = do_find_google_section_headers(text)
+        if headers:
+            text = text[: headers[0][0]]
+
+    return re.search(CODE_FENCE_REGEX, text, re.MULTILINE) is not None
 
 
 def is_bullet_list(line: str) -> Union[Match[str], None]:

@@ -99,6 +99,24 @@ def use_textwrap_options(
         _TEXTWRAP_OPTIONS.reset(_token)
 
 
+class LinkWrapper(textwrap.TextWrapper):
+    """Wrap text without breaking the links in it, which would no longer work."""
+
+    def _split(self, text: str) -> List[str]:
+        _chunks: List[str] = []
+        for _word in re.split("( +)", text):
+            _chunks.extend([_word] if "://" in _word else super()._split(_word))
+        return _chunks
+
+    def _handle_long_word(
+        self, reversed_chunks: List[str], cur_line: List[str], cur_len: int, width: int
+    ) -> None:
+        if "://" not in reversed_chunks[-1]:
+            super()._handle_long_word(reversed_chunks, cur_line, cur_len, width)
+        elif not cur_line:
+            cur_line.append(reversed_chunks.pop())
+
+
 def description_to_list(
     description: str,
     indentation: str,
@@ -161,6 +179,32 @@ def description_to_list(
         _wrapped_lines.pop(-1)
 
     return _wrapped_lines
+
+
+def do_indent_rest_of_line(text: str, indentation: str) -> str:
+    """Indent text that starts in the middle of a line like the lines below it.
+
+    The text that follows a URL on the same line has no indentation, unlike the
+    lines below it.  Without it ``textwrap.dedent`` leaves the indentation of
+    those lines in place and wrapping turns it into extra spaces.
+
+    Parameters
+    ----------
+    text : str
+        The description text that starts right after a URL.
+    indentation : str
+        The indentation of the lines in the description.
+
+    Returns
+    -------
+    text : str
+        The text with the first line indented like the other ones.
+    """
+    _rest = text.lstrip(" \t")
+    if _rest.startswith("\n"):
+        return _rest
+
+    return f"{indentation}{_rest}"
 
 
 def do_clean_excess_whitespace(text: str, indentation: str) -> str:
@@ -553,8 +597,13 @@ def do_split_summary(lines) -> List[str]:
         _leading_spaces = " " * (len(_indented) - len(_indented.lstrip()))
         _internal_spaces = " " * (_pos)
         lines.insert(1, "")
-        if _pos and not lines[_pos + 1].strip() and lines[_pos + 2].strip():
-            # Do not replace the only separator before the next paragraph.
+        if _pos and (
+            _patterns.is_bullet_list(lines[_pos + 1])
+            or _starts_numbered_item(lines[_pos + 1])
+            or (not lines[_pos + 1].strip() and lines[_pos + 2].strip())
+        ):
+            # Do not replace the only separator before the next paragraph, and do not
+            # join a list to the text before it.
             lines.insert(_pos + 1, f"{_leading_spaces}{rest_text}")
         else:
             lines[_pos + 1] = (
@@ -616,6 +665,11 @@ def _starts_section_or_field(line) -> bool:
     )
 
 
+def _starts_numbered_item(line) -> bool:
+    """Check if the line is an item of an enumerated list, not only a number."""
+    return bool(re.match(r"\s*\(?(\d{1,2}|#)[.)]\s", line))
+
+
 def do_split_summary_and_description(contents):
     """Split docstring into summary and description.
 
@@ -649,24 +703,28 @@ def do_split_summary_and_description(contents):
 
         # Empty line separation would indicate the rest is the description or
         # symbol on second line probably is a description with a list.
-        # A Google section header (e.g. ``Args:``) or a field (e.g. ``:return:``)
-        # also starts the description.
+        # A Google section header (e.g. ``Args:``), a field (e.g. ``:return:``) or an
+        # enumerated list after a colon also starts the description.
         _is_blank = not split_lines[index].strip()
         _is_section_or_field = _starts_section_or_field(split_lines[index])
+        _is_numbered_list = split_lines[index - 1].rstrip().endswith(
+            ":"
+        ) and _starts_numbered_item(split_lines[index])
         if (
             _is_blank
             or _is_section_or_field
+            or _is_numbered_list
             or (
                 index + 1 < len(split_lines)
                 and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
             )
         ):
-            if index > 1 and (_is_blank or _is_section_or_field):
+            if index > 1 and (_is_blank or _is_section_or_field or _is_numbered_list):
                 # The summary spans several lines, so a sentence may end after the
                 # first one.  Split it as if it were on one line, which is how the
                 # next run would see it.
                 _summary = " ".join(line.strip() for line in split_lines[:index])
-                _separator = [] if _is_blank else [""]
+                _separator = [""] if _is_section_or_field else []
                 _lines = do_split_summary([_summary, *_separator, *split_lines[index:]])
                 if _lines[0] != _summary:
                     return do_split_summary_and_description("\n".join(_lines))
@@ -762,7 +820,7 @@ def do_wrap_text(
     _lines : list
         A list containing each line of the text wrapped at wrap_length.
     """
-    _wrapper = textwrap.TextWrapper(
+    _wrapper = LinkWrapper(
         width=wrap_length,
         initial_indent=initial_indent,
         subsequent_indent=subsequent_indent,

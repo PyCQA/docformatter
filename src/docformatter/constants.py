@@ -111,6 +111,9 @@ GOOGLE_WRAPPABLE_SECTIONS = frozenset(
 )
 """Google section names whose entries should be wrapped independently."""
 
+CODE_FENCE_REGEX = r"^[ \t]*```[^`\n]*$"
+"""Regular expression to use for finding the lines around a Markdown code block."""
+
 GRID_TABLE_REGEX = r"^[ \t]*\+-[-+ ]*-\+[ \t]*$"
 """Regular expression to use for finding the borders of reST grid tables."""
 
