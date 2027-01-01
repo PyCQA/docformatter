@@ -224,9 +224,8 @@ source='''"""Return line-wrapped description text.
 """'''
 expected='''"""Return line-wrapped description text.
 
-    We only wrap simple descriptions. We leave doctests, multi-paragraph text, and
-    bulleted lists alone.  See
-    http://www.docformatter.com/.
+    We only wrap simple descriptions. We leave doctests, multi-paragraph text,
+    and bulleted lists alone.  See http://www.docformatter.com/.
 
     @param text: the text argument.
     @param indentation: the super long description for the indentation argument that will require docformatter to wrap this line.
@@ -281,9 +280,7 @@ source='''"""Return line-wrapped description text.
 """'''
 expected='''"""Return line-wrapped description text.
 
-    We only wrap simple descriptions. We leave doctests, multi-paragraph text, and
-    bulleted lists alone.  See
-    http://www.docformatter.com/.
+    We only wrap simple descriptions. We leave doctests, multi-paragraph text, and bulleted lists alone.  See http://www.docformatter.com/.
 
     :param str text: the text argument.
     :param str indentation: the super long description for the indentation argument that will require docformatter to wrap this line.
