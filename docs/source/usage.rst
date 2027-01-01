@@ -128,9 +128,6 @@ help output provides a summary of these options:
       --version
                             show program's version number and exit
 
-Set ``--style`` to the style that your docstrings use.  Fields in other styles may be
-wrapped as ordinary text, which can join them into one paragraph.
-
 Possible exit codes from ``docformatter``:
 
 - **1** - if any error encountered
