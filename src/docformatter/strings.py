@@ -597,8 +597,13 @@ def do_split_summary(lines) -> List[str]:
         _leading_spaces = " " * (len(_indented) - len(_indented.lstrip()))
         _internal_spaces = " " * (_pos)
         lines.insert(1, "")
-        if _pos and not lines[_pos + 1].strip() and lines[_pos + 2].strip():
-            # Do not replace the only separator before the next paragraph.
+        if _pos and (
+            _patterns.is_bullet_list(lines[_pos + 1])
+            or _starts_numbered_item(lines[_pos + 1])
+            or (not lines[_pos + 1].strip() and lines[_pos + 2].strip())
+        ):
+            # Do not replace the only separator before the next paragraph, and do not
+            # join a list to the text before it.
             lines.insert(_pos + 1, f"{_leading_spaces}{rest_text}")
         else:
             lines[_pos + 1] = (
@@ -660,6 +665,11 @@ def _starts_section_or_field(line) -> bool:
     )
 
 
+def _starts_numbered_item(line) -> bool:
+    """Check if the line is an item of an enumerated list, not only a number."""
+    return bool(re.match(r"\s*\(?(\d{1,2}|#)[.)]\s", line))
+
+
 def do_split_summary_and_description(contents):
     """Split docstring into summary and description.
 
@@ -693,24 +703,28 @@ def do_split_summary_and_description(contents):
 
         # Empty line separation would indicate the rest is the description or
         # symbol on second line probably is a description with a list.
-        # A Google section header (e.g. ``Args:``) or a field (e.g. ``:return:``)
-        # also starts the description.
+        # A Google section header (e.g. ``Args:``), a field (e.g. ``:return:``) or an
+        # enumerated list after a colon also starts the description.
         _is_blank = not split_lines[index].strip()
         _is_section_or_field = _starts_section_or_field(split_lines[index])
+        _is_numbered_list = split_lines[index - 1].rstrip().endswith(
+            ":"
+        ) and _starts_numbered_item(split_lines[index])
         if (
             _is_blank
             or _is_section_or_field
+            or _is_numbered_list
             or (
                 index + 1 < len(split_lines)
                 and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
             )
         ):
-            if index > 1 and (_is_blank or _is_section_or_field):
+            if index > 1 and (_is_blank or _is_section_or_field or _is_numbered_list):
                 # The summary spans several lines, so a sentence may end after the
                 # first one.  Split it as if it were on one line, which is how the
                 # next run would see it.
                 _summary = " ".join(line.strip() for line in split_lines[:index])
-                _separator = [] if _is_blank else [""]
+                _separator = [""] if _is_section_or_field else []
                 _lines = do_split_summary([_summary, *_separator, *split_lines[index:]])
                 if _lines[0] != _summary:
                     return do_split_summary_and_description("\n".join(_lines))
