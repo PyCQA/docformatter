@@ -54,7 +54,7 @@ from .fields import (
     is_user_defined_field_list,
 )
 from .headers import is_alembic_header, is_numpy_section_header, is_rest_section_header
-from .misc import is_grid_table, is_inline_math, is_literal_block
+from .misc import is_grid_table, is_inline_math, is_literal_block, is_simple_table
 
 
 def _create_multiline_windows(lines: list[str], window_size: int = 3) -> list[str]:
@@ -148,6 +148,7 @@ def is_type_of_list(
                 or is_option_list(line)
                 or is_grid_table(line)
                 or is_literal_block(line)
+                or is_simple_table(line)
                 or is_inline_math(line)
                 or is_alembic_header(line)
             )
@@ -176,6 +177,7 @@ def is_type_of_list(
             or is_user_defined_field_list(line)
             or is_grid_table(line)
             or is_literal_block(line)
+            or is_simple_table(line)
             or is_inline_math(line)
             or is_alembic_header(line)
         )
