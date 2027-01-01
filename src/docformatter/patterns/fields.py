@@ -134,8 +134,8 @@ def is_wrappable_google_section(name: str, body: str) -> bool:
     Returns
     -------
     bool
-        False if the section has nested entries, entries with several paragraphs or
-        other text that must not be joined.
+        False if the section has nested entries, entries with several paragraphs, a
+        type on its own line or other text that must not be joined.
     """
     _lines = body.expandtabs().strip("\n").splitlines()
     if not _lines:
@@ -152,6 +152,14 @@ def is_wrappable_google_section(name: str, body: str) -> bool:
         return False
 
     _entry_indent = len(_lines[0]) - len(_lines[0].lstrip())
+    if (
+        not _has_entries
+        and _is_type_line(_lines[0])
+        and len(_lines) > 1
+        and len(_lines[1]) - len(_lines[1].lstrip()) > _entry_indent
+    ):
+        return False
+
     for _previous, _line in zip(_lines, _lines[1:]):
         if not _line.strip():
             continue
@@ -170,6 +178,16 @@ def is_wrappable_google_section(name: str, body: str) -> bool:
             return False
 
     return True
+
+
+def _is_type_line(line: str) -> bool:
+    """Check if the line only holds the type of a returned value.
+
+    The description is indented on the next line then, and nothing would separate the
+    two if they were joined.  A type with a colon after it can be joined.
+    """
+    _type = re.sub(r"\[.*\]|\(.*\)|\s*\|\s*|\s+(?:or|of)\s+", "", line.strip()).strip()
+    return not line.rstrip().endswith(":") and re.fullmatch(r"\S+", _type) is not None
 
 
 def do_parse_google_entries(

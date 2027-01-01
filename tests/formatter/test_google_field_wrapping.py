@@ -491,3 +491,62 @@ def connect(configuration):
 '''
     uut = _formatter(test_args)
     assert uut._do_format_code(source) == expected
+
+
+@pytest.mark.integration
+@pytest.mark.order(7)
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize(
+    "returns",
+    [
+        "bool",
+        "dict[str, int] | None",
+        "list of str",
+        "np.ndarray or torch.Tensor",
+        "output (`torch.Tensor` of shape `(batch, channels)`)",
+    ],
+)
+def test_keeps_return_type_above_its_description(test_args, args, returns):
+    """A type on its own line isn't joined to the description below it."""
+    source = f'''\
+def check(name):
+    """Check a command.
+
+    Args:
+        name: The name of the command.
+
+    Returns:
+        {returns}
+            The result for the command, which is cached for
+            the next call.
+    """
+'''
+    uut = _formatter(test_args)
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.order(7)
+@pytest.mark.parametrize("args", [NO_ARGS])
+def test_wraps_returns_paragraph_with_hanging_indent(test_args, args):
+    """A sentence that continues on an indented line is still wrapped."""
+    source = '''\
+def split(text):
+    """Split the text.
+
+    Returns:
+        A tuple of the parts of the text and the length of the whole text, which
+            is the number of characters.
+    """
+'''
+    expected = '''\
+def split(text):
+    """Split the text.
+
+    Returns:
+        A tuple of the parts of the text and the length of the whole
+        text, which is the number of characters.
+    """
+'''
+    uut = _formatter(test_args)
+    assert uut._do_format_code(source) == expected
