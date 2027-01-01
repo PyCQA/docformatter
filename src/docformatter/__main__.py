@@ -74,7 +74,7 @@ options:
                         lists.  One of epytext, sphinx. (default: sphinx)
   --rest-section-adorns REGEX
                         regular expression for identifying reST section adornments
-                        (default: [!\"#$%&'()*+,-./\\:;<=>?@[]^_`{|}~]{4,})
+                        (default: [!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~]{4,})
   --black               make formatting compatible with standard black options
                         (default: False)
   --wrap-summaries length
