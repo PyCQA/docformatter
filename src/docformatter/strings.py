@@ -367,8 +367,13 @@ def do_indent_moved_sentence(text: str, contents: str, indentation: str) -> str:
     """
     lines = contents.splitlines()[1:]
     indents = [line[: len(line) - len(line.lstrip())] for line in lines if line.strip()]
-    if not lines or not lines[0].strip():
-        # The paragraph has only one line, so nothing else shows its indentation.
+    if (
+        not lines
+        or not lines[0].strip()
+        or text.lstrip().split("\n", 1)[0].rstrip().endswith(":")
+    ):
+        # The paragraph has only one line, or the lines below it can all be code, so
+        # nothing else shows its indentation.
         indents.append(indentation)
 
     return min(indents, key=len) + text.lstrip()
@@ -547,7 +552,7 @@ def do_split_first_sentence(text):
     return sentence, delimiter + rest
 
 
-def do_split_summary(lines) -> List[str]:
+def do_split_summary(lines, indentation: str = "") -> List[str]:
     """Split multi-sentence summary into the first sentence and the rest."""
     if not lines or not lines[0].strip():
         return lines
@@ -603,9 +608,10 @@ def do_split_summary(lines) -> List[str]:
             _patterns.is_bullet_list(lines[_pos + 1])
             or _starts_numbered_item(lines[_pos + 1])
             or (not lines[_pos + 1].strip() and lines[_pos + 2].strip())
+            or _starts_indented_block(rest_text, lines[_pos + 1 :], indentation)
         ):
             # Do not replace the only separator before the next paragraph, and do not
-            # join a list to the text before it.
+            # join a list or code to the text before it.
             lines.insert(_pos + 1, f"{_leading_spaces}{rest_text}")
         else:
             lines[_pos + 1] = (
@@ -616,6 +622,24 @@ def do_split_summary(lines) -> List[str]:
         lines.insert(1, "")
 
     return lines
+
+
+def _get_indent_length(line) -> int:
+    """Return the number of whitespace characters at the start of the line."""
+    return len(line) - len(line.lstrip())
+
+
+def _starts_indented_block(sentence, lines, indentation) -> bool:
+    """Check if the first line below the sentence is indented, such as code.
+
+    All lines can be code if the sentence ends with a colon.  Only the indentation of
+    the docstring shows that they are indented.
+    """
+    indents = [_get_indent_length(line) for line in lines if line.strip()]
+    if sentence.endswith(":"):
+        indents.append(len(indentation))
+
+    return _get_indent_length(lines[0]) > min(indents)
 
 
 def _ends_summary_before_new_sentence(lines) -> bool:
@@ -672,13 +696,13 @@ def _starts_numbered_item(line) -> bool:
     return bool(re.match(r"\s*\(?(\d{1,2}|#)[.)]\s", line))
 
 
-def do_split_summary_and_description(contents):
+def do_split_summary_and_description(contents, indentation: str = ""):
     """Split docstring into summary and description.
 
     Return tuple (summary, description).
     """
     split_lines = contents.rstrip().splitlines()
-    split_lines = do_split_summary(split_lines)
+    split_lines = do_split_summary(split_lines, indentation)
 
     for index in range(1, len(split_lines)):
         # A doctest is never a part of the summary.
@@ -727,12 +751,27 @@ def do_split_summary_and_description(contents):
             if index > 1 and (_is_blank or _is_section_or_field or _is_numbered_list):
                 # The summary spans several lines, so a sentence may end after the
                 # first one.  Split it as if it were on one line, which is how the
-                # next run would see it.
-                _summary = " ".join(line.strip() for line in split_lines[:index])
-                _separator = [""] if _is_section_or_field else []
-                _lines = do_split_summary([_summary, *_separator, *split_lines[index:]])
-                if _lines[0] != _summary:
-                    return do_split_summary_and_description("\n".join(_lines))
+                # next run would see it.  Lines that are indented below the others,
+                # such as code, stay on their own if a sentence ends before them.
+                _block = next(
+                    (
+                        _idx
+                        for _idx in range(2, index)
+                        if _get_indent_length(split_lines[_idx])
+                        > _get_indent_length(split_lines[_idx - 1])
+                    ),
+                    index,
+                )
+                for _end in sorted({_block, index}):
+                    _summary = " ".join(line.strip() for line in split_lines[:_end])
+                    _separator = [""] if _is_section_or_field and _end == index else []
+                    _lines = do_split_summary(
+                        [_summary, *_separator, *split_lines[_end:]], indentation
+                    )
+                    if _lines[0] != _summary:
+                        return do_split_summary_and_description(
+                            "\n".join(_lines), indentation
+                        )
             return (
                 "\n".join(split_lines[:index]).strip(),
                 "\n".join(split_lines[index:]).rstrip(),
