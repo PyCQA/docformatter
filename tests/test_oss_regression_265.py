@@ -8,6 +8,7 @@ from docformatter.format import Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2.1")
 @pytest.mark.parametrize("args", [[""]])
 @pytest.mark.parametrize("continuation_indent", ["", "    "])
 def test_wrapped_summary_sentence(test_args, continuation_indent):

@@ -56,7 +56,7 @@ def _do_remove_preceding_blank_lines(
 
     docformatter_6.8: No blank lines before a class docstring.
     docformatter_8.3: No blank lines before a module docstring.
-    docformatter_8.3: One blank line before a module docstring if the docstring
+    docformatter_8.3.1: One blank line before a module docstring if the docstring
     follows immediately after a shebang line.
     docformatter_9.9: No blank lines before a function or method docstring.
     docformatter_12.2: No blank lines before an attribute docstring.
@@ -91,7 +91,7 @@ def _do_remove_preceding_blank_lines(
                     break
                 elif (
                     tokens[j].type in (tokenize.NEWLINE, tokenize.NL)
-                    and tokens[j].line == "\n"
+                    and tokens[j].line in ("\n", "\r\n")
                     and not tokens[j - 1].line.startswith("#")
                 ):
                     _indices_to_remove.append(j)
@@ -307,19 +307,19 @@ def _get_attribute_docstring_newlines(
     newlines : int
         The number of newlines to insert after the docstring.
     """
-    _num_tokens = len(tokens)
-    _offset = 2
+    for i in range(index + 1, len(tokens)):
+        token = tokens[i]
+        if token.type in (tokenize.NL, tokenize.NEWLINE, tokenize.DEDENT):
+            continue
 
-    for i in range(index + 2, _num_tokens):
-        if tokens[i].line == "\n":
-            _offset += 1
-        else:
+        # A decorator on a method still belongs to the enclosing class.
+        if token.start[1] != 0:
             break
-
-    if tokens[index + _offset].line.startswith("class") or tokens[
-        index + _offset
-    ].line.startswith("def"):
-        return 2
+        if token.type == tokenize.OP and token.string == "@":
+            return 2
+        if token.type == tokenize.NAME and token.string in ("class", "def", "async"):
+            return 2
+        break
 
     return 1
 
@@ -633,6 +633,19 @@ def _get_unmatched_start_end_indices(
 class _Untokenizer(tokenize.Untokenizer):
     __line = ""
 
+    @property
+    def prev_type(self):
+        """Hide the type of the previous token.
+
+        Python 3.12.3 to 3.12.9, 3.13.0 and 3.13.1 use it to add another space between
+        two strings.
+        """
+        return None
+
+    @prev_type.setter
+    def prev_type(self, value):
+        pass
+
     def untokenize(self, iterable):
         def _remember_line(tokens):
             for tok in tokens:
@@ -723,13 +736,20 @@ class Formatter:
 
         self.new_tokens: list[tokenize.TokenInfo] = []
 
-    def do_format_standard_in(self, parser: argparse.ArgumentParser) -> None:
-        """Print formatted text from standard in to standard out.
+    def do_format_standard_in(
+        self, parser: argparse.ArgumentParser
+    ) -> Union[int, None]:
+        """Check or format text from standard input.
 
         Parameters
         ----------
         parser : argparse.ArgumentParser
             The argument parser containing the formatting options.
+
+        Returns
+        -------
+        int or None
+            A FormatResult code when checking, or None after writing output.
         """
         if len(self.args.files) > 1:
             parser.error("cannot mix standard in and regular files")
@@ -765,9 +785,18 @@ class Formatter:
         bom = "\ufeff" if source.startswith("\ufeff") else ""
         formatted_source = bom + self._do_format_code(source[len(bom) :])
 
+        if self.args.check:
+            if source == formatted_source:
+                return FormatResult.ok
+            print("-", file=self.stderror)
+            if self.args.diff:
+                self._print_diff("-", source, formatted_source)
+            return FormatResult.format_required
+
         stdout.write(
             formatted_source.encode(encoding) if encoding else formatted_source
         )
+        return None
 
     def do_format_files(self) -> Union[int, None]:
         """Format multiple files.
@@ -785,13 +814,18 @@ class Formatter:
             FormatResult.ok,
         ]
 
-        _files_to_format = _util.find_py_files(
-            list(self.args.files), self.args.recursive, self.args.exclude
-        )
+        # Check explicit paths before discovery filters out non-Python inputs.
+        sources = []
+        for path in self.args.files:
+            if os.path.exists(path):
+                sources.append(path)
+            elif path != "-":
+                outcomes[FormatResult.error] += 1
+                print(f"file not found: {path}", file=self.stderror)
 
-        is_empty = True
-        for filename in _files_to_format:
-            is_empty = False
+        for filename in _util.find_py_files(
+            sources, self.args.recursive, self.args.exclude
+        ):
             try:
                 result = self._do_format_file(filename)
                 outcomes[result] += 1
@@ -799,14 +833,6 @@ class Formatter:
                 outcomes[FormatResult.error] += 1
                 # noinspection PyTypeChecker
                 print(unicode(exception), file=self.stderror)
-
-        # There were no Python files to process.  This is only an error when a
-        # path that was explicitly passed on the command line doesn't exist;
-        # finding no Python files in an existing file or directory is a no-op.
-        if is_empty and any(
-            not os.path.exists(_file) for _file in self.args.files if _file != "-"
-        ):
-            outcomes[FormatResult.error] += 1
 
         for code in return_codes:
             if outcomes[code]:
@@ -997,25 +1023,27 @@ class Formatter:
                 show_diff = True
 
             if show_diff:
-                diff = difflib.unified_diff(
-                    source.splitlines(),
-                    formatted_source.splitlines(),
-                    f"before/{filename}",
-                    f"after/{filename}",
-                    lineterm="",
-                )
-                diff_text = "\n".join(list(diff) + [""])
-                # The diff is only for display, so escape characters the output
-                # encoding cannot represent (e.g. an emoji on a Windows code page)
-                # instead of failing with UnicodeEncodeError.
-                encoding = getattr(self.stdout, "encoding", None)
-                if encoding:
-                    diff_text = diff_text.encode(
-                        encoding, errors="backslashreplace"
-                    ).decode(encoding)
-                self.stdout.write(diff_text)
+                self._print_diff(filename, source, formatted_source)
 
         return ret
+
+    def _print_diff(self, filename: str, source: str, formatted_source: str) -> None:
+        """Write a unified diff to standard output."""
+        diff = difflib.unified_diff(
+            source.splitlines(),
+            formatted_source.splitlines(),
+            f"before/{filename}",
+            f"after/{filename}",
+            lineterm="",
+        )
+        diff_text = "\n".join(list(diff) + [""])
+        # Escape characters that the output encoding cannot represent.
+        encoding = getattr(self.stdout, "encoding", None)
+        if encoding:
+            diff_text = diff_text.encode(encoding, errors="backslashreplace").decode(
+                encoding
+            )
+        self.stdout.write(diff_text)
 
     def _do_format_code(self, source: str) -> str:
         """Return source code with docstrings formatted.
@@ -1046,7 +1074,11 @@ class Formatter:
             )
 
             # Perform docstring rewriting
-            self._do_rewrite_docstring_blocks(tokens)
+            with _strings.use_textwrap_options(
+                break_on_hyphens=getattr(self.args, "break_on_hyphens", True),
+                break_long_words=getattr(self.args, "break_long_words", True),
+            ):
+                self._do_rewrite_docstring_blocks(tokens)
             _code = _Untokenizer().untokenize(self.new_tokens)
 
             return _strings.do_normalize_line_endings(
@@ -1115,6 +1147,8 @@ class Formatter:
                 ),
             ).lstrip()
             pre_summary = "\n" + indentation if self.args.pre_summary_newline else ""
+            if self.args.pre_summary_newline:
+                open_quote = open_quote.rstrip()
             post_description = "\n" if self.args.post_description_blank else ""
             return (
                 f"{open_quote}{pre_summary}{wrapped}{post_description}\n"
@@ -1127,7 +1161,20 @@ class Formatter:
             if _links[0][0] == 0 and _links[0][1] == len(contents):
                 return docstring
 
-        summary, description = _strings.do_split_summary_and_description(contents)
+        # Leave docstrings that start with a section header alone.  They have no
+        # summary, and the section would lose its line breaks or its indentation.
+        _lines = contents.splitlines()
+        _header = "\n".join(_lines[:3])
+        if not self.args.force_wrap and (
+            _patterns.is_rest_section_header(_header, self.args.rest_section_adorns)
+            or _patterns.is_numpy_section_header(_header)
+            or _patterns.do_find_google_section_headers("".join(_lines[:1]))
+        ):
+            return docstring
+
+        summary, description = _strings.do_split_summary_and_description(
+            contents, indentation
+        )
 
         # Leave docstrings with only field lists alone.
         if _patterns.is_field_list(
@@ -1154,11 +1201,26 @@ class Formatter:
             return docstring
 
         if description:
+            _lines = [_line.rstrip() for _line in contents.splitlines()]
+            _first_line = (
+                _strings.do_strip_leading_blank_lines(description)
+                .split("\n", 1)[0]
+                .rstrip()
+            )
+            # The first line of a description that comes from the summary can have the
+            # indentation of the code or list below it, even if its text didn't change.
+            if _first_line not in _lines:
+                description = _strings.do_indent_moved_sentence(
+                    description, contents, indentation
+                )
+            # Sentences moved here from the summary are joined into one line.
+            _is_moved = _first_line.strip() not in [_line.strip() for _line in _lines]
             return self._do_format_multiline_docstring(
                 indentation,
                 summary,
                 description,
                 open_quote,
+                wrap_first_line=_is_moved,
             )
 
         return self._do_format_oneline_docstring(
@@ -1194,25 +1256,41 @@ class Formatter:
         wrap_length = self.args.wrap_summaries - indentation.count("\t") * (
             self.args.tab_width - 1
         )
+        summary = _strings.do_normalize_summary(contents, self.args.non_cap)
+        # A line that ends with a colon would be split from the rest on the next run.
         if self.args.make_summary_multi_line:
-            beginning = f"{open_quote}\n{indentation}"
+            beginning = f"{open_quote.rstrip()}\n{indentation}"
             ending = f'\n{indentation}"""'
             summary_wrapped = _wrappers.do_wrap_summary(
-                _strings.do_normalize_summary(contents, self.args.non_cap),
+                summary,
                 wrap_length=wrap_length,
                 initial_indent=indentation,
                 subsequent_indent=indentation,
+                break_after_colon=False,
             ).strip()
             return f"{beginning}{summary_wrapped}{ending}"
         else:
             summary_wrapped = _wrappers.do_wrap_summary(
-                open_quote
-                + _strings.do_normalize_summary(contents, self.args.non_cap)
-                + '"""',
+                open_quote + summary + '"""',
                 wrap_length=wrap_length,
                 initial_indent=indentation,
                 subsequent_indent=indentation,
+                break_after_colon=False,
             ).strip()
+            if not (
+                summary_wrapped.startswith(open_quote.rstrip())
+                and summary_wrapped.endswith('"""')
+            ):
+                # textwrap can split a triple quote as part of a long word.
+                # Keep both delimiters outside the text it can break.
+                summary_wrapped = _wrappers.do_wrap_summary(
+                    summary,
+                    wrap_length=wrap_length,
+                    initial_indent=indentation + " " * len(open_quote),
+                    subsequent_indent=indentation,
+                    break_after_colon=False,
+                )
+                return f'{open_quote}{summary_wrapped}\n{indentation}"""'
             if self.args.close_quotes_on_newline and "\n" in summary_wrapped:
                 summary_wrapped = (
                     f"{summary_wrapped[:-3]}\n{indentation}{summary_wrapped[-3:]}"
@@ -1225,6 +1303,8 @@ class Formatter:
         summary: str,
         description: str,
         open_quote: str,
+        *,
+        wrap_first_line: bool = False,
     ) -> str:
         """Format multiline docstrings.
 
@@ -1239,6 +1319,9 @@ class Formatter:
         open_quote : str
             The type of quote used by the original docstring.  Selected from
             QUOTE_TYPES.
+        wrap_first_line : bool
+            Whether to wrap the first line of the description even if the rest of
+            it isn't wrapped.
 
         Returns
         -------
@@ -1252,6 +1335,9 @@ class Formatter:
             indentation if self.args.pre_summary_newline else 3 * " " + indentation
         )
         pre_summary = "\n" + indentation if self.args.pre_summary_newline else ""
+        if self.args.pre_summary_newline:
+            # Avoid trailing whitespace when a newline immediately follows open_quote.
+            open_quote = open_quote.rstrip()
         summary = _wrappers.do_wrap_summary(
             _strings.do_normalize_summary(summary, self.args.non_cap),
             wrap_length=self.args.wrap_summaries - tab_compensation,
@@ -1269,6 +1355,7 @@ class Formatter:
             preserve_line_breaks=getattr(
                 self.args, "preserve_description_line_breaks", False
             ),
+            wrap_first_line=wrap_first_line,
         )
         post_description = "\n" if self.args.post_description_blank else ""
         return f'''\
@@ -1307,12 +1394,6 @@ class Formatter:
                 _last_idx = _do_skip_newlines(tokens, _docstr_idx)
                 _skip_indices.update(range(_anchor_idx + 1, _last_idx))
 
-                # The indices in _blocks point into the original token list.  Once
-                # a docstring gains or loses blank lines, they no longer match
-                # self.new_tokens, so record where this docstring lands in the new
-                # list for the blank line removal below.
-                _new_blocks.append((_anchor_idx, len(self.new_tokens), _type))
-
                 _docstring_token = tokens[_docstr_idx]
                 _blank_line_count = _get_newlines_by_type(
                     tokens,
@@ -1332,6 +1413,9 @@ class Formatter:
                     )
                     and not _patterns.is_string_constant(tokens[_docstr_idx - 1])
                 ):
+                    # Remove preceding blank lines only for selected docstrings.
+                    # Earlier edits may have shifted their output token indices.
+                    _new_blocks.append((_anchor_idx, len(self.new_tokens), _type))
                     self._do_add_formatted_docstring(
                         _docstring_token,
                         tokens[_idx + 1],

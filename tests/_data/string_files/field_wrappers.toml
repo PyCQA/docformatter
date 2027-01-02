@@ -1,4 +1,5 @@
 [do_join_field_body]
+requirements = ["docformatter_10.4.2"]
 instring = """
     We only wrap simple descriptions. We leave doctests, multi-paragraph text, and bulleted lists alone.  See http://www.docformatter.com/.
 
@@ -12,6 +13,7 @@ instring = """
 expected = " the text argument."
 
 [do_join_field_body_2]
+requirements = ["docformatter_10.4.2"]
 instring = """
     We only wrap simple descriptions. We leave doctests, multi-paragraph text, and bulleted lists alone.  See http://www.docformatter.com/.
 
@@ -25,6 +27,7 @@ instring = """
 expected = " the super long description for the indentation argument that will require docformatter to wrap this line."
 
 [do_join_field_body_3]
+requirements = ["docformatter_10.4.2"]
 instring = """
     We only wrap simple descriptions. We leave doctests, multi-paragraph text, and bulleted lists alone.  See http://www.docformatter.com/.
 
@@ -38,15 +41,18 @@ instring = """
 expected = " the wrap_length argument."
 
 [do_wrap_field]
+requirements = ["docformatter_10.4.3"]
 instring = [":param bundle:", " The bundle identifier."]
 expected = ["    :param bundle: The bundle identifier."]
 
 [do_wrap_long_field]
+requirements = ["docformatter_10.4.2"]
 instring = [":param long:", " A very long description of a parameter that is going to need to be wrapped at 72 characters or else."]
 expected = ["    :param long: A very long description of a parameter that is going to",
     "        need to be wrapped at 72 characters or else."]
 
 [do_wrap_field_list]
+requirements = ["docformatter_10.4.2"]
 instring = """
      We only wrap simple descriptions. We leave doctests, multi-paragraph text, and bulleted lists alone.  See http://www.docformatter.com/.
 

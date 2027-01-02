@@ -36,12 +36,14 @@ import pytest
 
 # docformatter Package Imports
 from docformatter import __main__ as main
+from docformatter.__pkginfo__ import __version__
 
 
 class TestMain:
     """Class for testing the _main() function."""
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.12")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -75,6 +77,7 @@ class TestMain:
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.12")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -126,6 +129,7 @@ class TestMain:
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.2", "docformatter_11.12")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -166,6 +170,57 @@ def foo():
             assert "def foo" not in output_file
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1", "docformatter_13.3")
+    def test_wrap_description_with_inline_literal(self, tmp_path):
+        """Wrap inline literals in both summary and description (issue #272)."""
+        source = (
+            "def format_record():\n"
+            '    """\n'
+            "    Return a formatted ``record`` for callers that need a "
+            "readable display.\n"
+            "\n"
+            "    The ``record`` contains fields that can be included in "
+            "the final rendered result.\n"
+            '    """\n'
+            "    pass\n"
+        )
+        expected = (
+            "def format_record():\n"
+            '    """\n'
+            "    Return a formatted ``record`` for callers that need a\n"
+            "    readable display.\n"
+            "\n"
+            "    The ``record`` contains fields that can be included in\n"
+            "    the final rendered result.\n"
+            '    """\n'
+            "    pass\n"
+        )
+        path = tmp_path / "example.py"
+        path.write_text(source, encoding="utf-8")
+
+        args = [
+            "my_fake_program",
+            "--black",
+            "--make-summary-multi-line",
+            "--pre-summary-newline",
+            "--wrap-summaries",
+            "60",
+            "--wrap-descriptions",
+            "60",
+            "--in-place",
+            str(path),
+        ]
+        for _ in range(2):
+            main._main(
+                argv=args,
+                standard_out=io.StringIO(),
+                standard_error=io.StringIO(),
+                standard_in=None,
+            )
+            assert path.read_text(encoding="utf-8") == expected
+
+    @pytest.mark.system
+    @pytest.mark.requirement("docformatter_13.3", "docformatter_13.6")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -219,6 +274,7 @@ def foo():
         assert exit_code == 0
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.6.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -253,6 +309,7 @@ def foo():
         assert "" == output_file.getvalue().strip()
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.9")
     def test_io_error_exit_code(self):
         """Return error code 1 when file does not exist."""
         stderr = io.StringIO()
@@ -267,6 +324,30 @@ def foo():
         assert ret_code == 1
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.9")
+    @pytest.mark.parametrize("needs_formatting", [False, True])
+    def test_missing_directory_with_python_file(self, tmp_path, needs_formatting):
+        """Report a missing path even when another input yields a Python file."""
+        existing = tmp_path / "example.py"
+        source = '"""   Needs fixing.   """\n' if needs_formatting else "pass\n"
+        existing.write_text(source)
+        missing = tmp_path / "missing"
+        stderr = io.StringIO()
+
+        ret_code = main._main(
+            argv=["docformatter", "-cr", str(existing), str(missing)],
+            standard_out=io.StringIO(),
+            standard_error=stderr,
+            standard_in=None,
+        )
+
+        assert ret_code == 1
+        assert str(missing) in stderr.getvalue()
+        if needs_formatting:
+            assert str(existing) in stderr.getvalue()
+
+    @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.9")
     def test_no_python_files_exit_code(self, temporary_directory):
         """Return error code 0 when the paths hold no Python files.
 
@@ -298,6 +379,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.1", "docformatter_11.9")
     @pytest.mark.parametrize(
         "contents",
         ["""Totally fine docstring, do not report anything."""],
@@ -323,6 +405,11 @@ def foo():
         assert stderr.getvalue() == ""
 
     @pytest.mark.system
+    @pytest.mark.requirement(
+        "docformatter_11.1",
+        "docformatter_11.9",
+        "docformatter_11.12",
+    )
     @pytest.mark.parametrize(
         "contents",
         [
@@ -356,6 +443,8 @@ Print my path and return error code
             assert "Print my path" in stdout.getvalue()
         assert stderr.getvalue().strip() == temporary_file
 
+    @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.11")
     def test_help_output(self):
         """Ensure help message is printed when passed --help."""
         stdout = io.StringIO()
@@ -371,6 +460,22 @@ Print my path and return error code
         assert ret_code == 0
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.13")
+    def test_version_output(self, capsys):
+        """Print the version number and exit when passed --version."""
+        with pytest.raises(SystemExit) as excinfo:
+            main._main(
+                argv=["docformatter", "--version"],
+                standard_out=None,
+                standard_error=None,
+                standard_in=None,
+            )
+
+        assert excinfo.value.code == 0
+        assert capsys.readouterr().out == f"docformatter {__version__}\n"
+
+    @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.11")
     def test_help_flag_after_end_of_options_is_a_path(
         self, tmp_path, monkeypatch, capsys
     ):
@@ -398,6 +503,7 @@ class TestEndToEnd:
     """Class to test docformatter by executing it from the command line."""
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.12")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -430,6 +536,7 @@ class TestEndToEnd:
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -463,6 +570,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -491,6 +599,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -521,6 +630,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("PEP_257_4.5")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -551,6 +661,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1.3.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -583,13 +694,14 @@ def foo():
     ):
         """Keep reST in-line URL link on one line.
 
-        See issue #145. See requirement docformatter_10.1.3.1.
+        See issue #145.
         """
         assert "" == "\n".join(
             run_docformatter.communicate()[0].decode().replace("\r", "").split("\n")[2:]
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1.3.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -640,6 +752,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1.5")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -697,6 +810,7 @@ def create_wix_wrapper(tools, wix_home, bin_install):
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("PEP_257_5.2", "docformatter_5.1.3", "docformatter_10.1")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -748,6 +862,7 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.4")
     @pytest.mark.parametrize("contents", [""])
     @pytest.mark.parametrize(
         "arguments",
@@ -781,6 +896,7 @@ def foo():
         assert "" == run_docformatter.communicate()[1].decode()
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.8")
     @pytest.mark.parametrize("arguments", [["-"]])
     @pytest.mark.parametrize("contents", [""])
     def test_standard_in(
@@ -811,6 +927,51 @@ def foo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement(
+        "docformatter_11.1",
+        "docformatter_11.8",
+        "docformatter_11.9",
+    )
+    @pytest.mark.parametrize(
+        "arguments",
+        [["--check", "-"], ["--check", "--diff", "-"]],
+        ids=["check", "check-with-diff"],
+    )
+    @pytest.mark.parametrize("contents", ['"""sample"""\n'])
+    def test_check_standard_in_needs_formatting(
+        self, run_docformatter, arguments, contents
+    ):
+        """Report when standard input needs formatting."""
+        stdout, stderr = run_docformatter.communicate(contents.encode())
+
+        assert run_docformatter.returncode == 3
+        assert stderr.decode().splitlines() == ["-"]
+        if "--diff" in arguments:
+            assert stdout.decode().splitlines() == [
+                "--- before/-",
+                "+++ after/-",
+                "@@ -1 +1 @@",
+                '-"""sample"""',
+                '+"""Sample."""',
+            ]
+        else:
+            assert stdout == b""
+
+    @pytest.mark.system
+    @pytest.mark.requirement(
+        "docformatter_11.1",
+        "docformatter_11.8",
+        "docformatter_11.9",
+    )
+    @pytest.mark.parametrize("arguments", [["--check", "-"]])
+    @pytest.mark.parametrize("contents", ["", '"""Sample."""\n'])
+    def test_check_standard_in_is_clean(self, run_docformatter, contents):
+        """Stay silent when standard input needs no changes."""
+        assert run_docformatter.communicate(contents.encode()) == (b"", b"")
+        assert run_docformatter.returncode == 0
+
+    @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.8")
     @pytest.mark.parametrize(
         "arguments",
         [
@@ -840,7 +1001,13 @@ def foo():
 class TestEndToEndPyproject:
     """Class to test docformatter using pyproject.toml for options."""
 
+    @pytest.fixture
+    def arguments(self, temporary_pyproject_toml):
+        """Pass the config path to the subprocess after the file is ready."""
+        return ["--config", temporary_pyproject_toml]
+
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.9", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -859,21 +1026,10 @@ pre-summary-space = false
 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_no_pre_summary_space_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -891,6 +1047,7 @@ pre-summary-space = false
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.9", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -909,21 +1066,10 @@ class TestFoo():
                 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_pre_summary_space_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -941,6 +1087,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("PEP_257_5.2", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -962,21 +1109,10 @@ class TestFoo():
                 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_no_pre_summary_newline_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -999,6 +1135,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("PEP_257_5.2", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1020,21 +1157,10 @@ class TestFoo():
                 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_pre_summary_newline_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1059,6 +1185,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.8", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1078,21 +1205,10 @@ class TestFoo():
                     """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_no_pre_summary_multiline_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1112,6 +1228,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.8", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1131,21 +1248,10 @@ class TestFoo():
                         """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_pre_summary_multiline_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1165,6 +1271,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.7", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1187,21 +1294,10 @@ class TestFoo():
                         """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_no_blank_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1224,6 +1320,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.7", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1246,21 +1343,10 @@ class TestFoo():
             """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_blank_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1284,6 +1370,7 @@ class TestFoo():
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_10.1", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1303,21 +1390,10 @@ class foo():
                 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/pyproject.toml",
-            ]
-        ],
-    )
     def test_format_wrap_using_pyproject(
         self,
         run_docformatter,
-        temporary_pyproject_toml,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1355,7 +1431,13 @@ class foo():
 class TestEndToEndSetupcfg:
     """Class to test docformatter using setup.cfg for options."""
 
+    @pytest.fixture
+    def arguments(self, temporary_setup_cfg):
+        """Pass the config path to the subprocess after the file is ready."""
+        return ["--config", temporary_setup_cfg]
+
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_5.9", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1374,21 +1456,10 @@ pre-summary-space = false
 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/setup.cfg",
-            ]
-        ],
-    )
     def test_no_pre_summary_space_using_setup_cfg(
         self,
         run_docformatter,
-        temporary_setup_cfg,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1406,6 +1477,7 @@ pre-summary-space = false
         )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.2", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1426,21 +1498,10 @@ diff = false
 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/setup.cfg",
-            ]
-        ],
-    )
     def test_in_place_using_setup_cfg(
         self,
         run_docformatter,
-        temporary_setup_cfg,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1461,6 +1522,7 @@ class TestFoo():
             )
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.1", "docformatter_11.7")
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1481,21 +1543,10 @@ diff = false
 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/setup.cfg",
-            ]
-        ],
-    )
     def test_check_using_setup_cfg(
         self,
         run_docformatter,
-        temporary_setup_cfg,
         temporary_file,
-        arguments,
         contents,
         config,
     ):
@@ -1505,9 +1556,14 @@ diff = false
         """
         _results = run_docformatter.communicate()
         assert "" == "\n".join(_results[0].decode().replace("\r", "").split("\n")[2:])
-        assert temporary_file == _results[1].decode().rstrip("\n")
+        assert _results[1].decode().splitlines() == [temporary_file]
 
     @pytest.mark.system
+    @pytest.mark.requirement(
+        "docformatter_11.1",
+        "docformatter_11.7",
+        "docformatter_11.12",
+    )
     @pytest.mark.parametrize(
         "contents",
         [
@@ -1527,21 +1583,10 @@ diff = true
 """
         ],
     )
-    @pytest.mark.parametrize(
-        "arguments",
-        [
-            [
-                "--config",
-                "/tmp/setup.cfg",
-            ]
-        ],
-    )
     def test_check_with_diff_using_setup_cfg(
         self,
         run_docformatter,
-        temporary_setup_cfg,
         temporary_file,
-        arguments,
         contents,
         config,
     ):

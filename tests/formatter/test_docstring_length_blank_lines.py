@@ -1,4 +1,4 @@
-"""Keep blank lines after docstrings that --docstring-length skips."""
+"""Keep blank lines around docstrings excluded from formatting."""
 
 # Standard Library Imports
 import io
@@ -62,6 +62,7 @@ class Foo:
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_11.3")
 @pytest.mark.parametrize(
     "source",
     [SKIPPED_CLASS, SKIPPED_FUNCTION, SKIPPED_MODULE, SKIPPED_BLANK_LINES],
@@ -74,3 +75,29 @@ def test_skipped_docstring_keeps_following_blank_lines(source):
     formatted = format_source(source, "--docstring-length", "1", "1")
     assert formatted == source
     assert format_source(formatted, "--docstring-length", "1", "1") == formatted
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_11.3")
+@pytest.mark.parametrize(
+    "args", [("--range", "10", "10"), ("--docstring-length", "1", "1")]
+)
+def test_skipped_docstring_keeps_preceding_blank_line(args):
+    """Only the second function's docstring is selected for formatting."""
+    source = '''\
+def first():
+
+    """
+    keep this
+    """
+    pass
+
+
+def second():
+    """update me"""
+    pass
+'''
+    expected = source.replace('"""update me"""', '"""Update me."""')
+
+    assert format_source(source, *args) == expected
+    assert format_source(expected, *args) == expected

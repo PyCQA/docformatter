@@ -50,12 +50,24 @@ with open("tests/_data/string_files/list_patterns.toml", "rb") as f:
 
 
 @pytest.mark.integration
-@pytest.mark.order(3)
 @pytest.mark.parametrize(
     "test_key",
     [
         "is_bullet_list",
         "is_enum_list",
+        "is_unicode_bullet_list",
+        "is_enum_list_right_parenthesis",
+        "is_enum_list_parentheses",
+        "is_enum_list_auto_numbered",
+        "is_not_enum_list_without_space",
+        "is_block_quote",
+        "is_block_quote_before_google_args",
+        "is_not_block_quote_in_google_args",
+        "is_not_block_quote_inside_paragraph",
+        "is_line_block",
+        "is_line_block_google_args",
+        "is_not_line_block_inside_paragraph",
+        "is_not_line_block_substitution",
         "is_option_list",
         "is_option_list_indented",
         "is_list_with_single_hyphen",

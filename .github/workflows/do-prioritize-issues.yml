@@ -1,42 +1,45 @@
-# This workflow runs when labels are applied to issues.
+# This workflow runs when the C: or P: labels of an issue change.
 #
-# - Get list of labels.
-# - Determine issue priority based on labels:
+# It sets the U: label from the other labels, replacing any earlier U: label:
 #   - C: convention && P: bug --> U: high
 #   - C: style && P: bug --> U: medium
-#   - C: stakeholder && P:bug --> U: medium
+#   - C: stakeholder && P: bug --> U: medium
 #   - C: convention && P: enhancement --> U: medium
 #   - C: style && P: enhancement --> U: low
 #   - C: stakeholder && P: enhancement --> U: low
-#   - chore || P: docs --> U: low
+#   - P: chore || P: docs || P: test || P: refactor --> U: low
+#
+# The highest match is used, and the U: label is removed if nothing matches. A U:
+# label that is set by hand is kept until a C: or P: label changes. The rules are
+# in scripts/labels.py.
 name: Prioritize Issues Workflow
 
 on:
   issues:
-    types: ['labeled', 'unlabeled']
+    types:
+      - labeled
+      - unlabeled
+
+permissions: {}
+
+concurrency:
+  group: prioritize-issue-${{ github.event.issue.number }}-${{ startsWith(github.event.label.name, 'C:') || startsWith(github.event.label.name, 'P:') }}
 
 jobs:
   prioritize_issues:
+    name: Set urgency label
+    if: startsWith(github.event.label.name, 'C:') || startsWith(github.event.label.name, 'P:')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - name: Get Issue Labels
-        id: getlabels
-        uses: weibullguy/get-labels-action@main
-
-      - name: Add High Urgency Labels
-        if: "${{ (contains(steps.getlabels.outputs.labels, 'C: convention') && contains (steps.getlabels.outputs.labels, 'P: bug')) }}"
-        uses: andymckay/labeler@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          add-labels: "U: high"
+          persist-credentials: false
 
-      - name: Add Medium Urgency Labels
-        if: "${{ (contains(steps.getlabels.outputs.labels, 'C: style') && contains(steps.getlabels.outputs.labels, 'P: bug')) || (contains(steps.getlabels.outputs.labels, 'C: stakeholder') && contains(steps.getlabels.outputs.labels, 'P: bug')) || (contains(steps.getlabels.outputs.labels, 'C: convention') && contains(steps.getlabels.outputs.labels, 'P: enhancement')) }}"
-        uses: andymckay/labeler@master
-        with:
-          add-labels: "U: medium"
-
-      - name: Add Low Urgency Labels
-        if: "${{ (contains(steps.getlabels.outputs.labels, 'C: style') && contains(steps.getlabels.outputs.labels, 'P: enhancement')) || (contains(steps.getlabels.outputs.labels, 'C: stakeholder') && contains(steps.getlabels.outputs.labels, 'P: enhancement')) || contains(steps.getlabels.outputs.labels, 'doc') || contains(steps.getlabels.outputs.labels, 'chore') }}"
-        uses: andymckay/labeler@master
-        with:
-          add-labels: "U: low"
+      - name: Set urgency label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: python3 scripts/labels.py issue "$NUMBER"

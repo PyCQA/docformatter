@@ -50,7 +50,6 @@ with open("tests/_data/string_files/field_patterns.toml", "rb") as f:
 
 
 @pytest.mark.integration
-@pytest.mark.order(3)
 @pytest.mark.parametrize(
     "test_key",
     [

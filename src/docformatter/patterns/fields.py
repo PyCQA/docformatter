@@ -33,6 +33,7 @@ from typing import List, Optional, Tuple, Union
 
 # docformatter Package Imports
 from docformatter.constants import (
+    CODE_FENCE_REGEX,
     EPYTEXT_REGEX,
     GOOGLE_ENTRY_REGEX,
     GOOGLE_REGEX,
@@ -133,8 +134,8 @@ def is_wrappable_google_section(name: str, body: str) -> bool:
     Returns
     -------
     bool
-        False if the section has nested entries, entries with several paragraphs or
-        other text that must not be joined.
+        False if the section has nested entries, entries with several paragraphs, a
+        type on its own line or other text that must not be joined.
     """
     _lines = body.expandtabs().strip("\n").splitlines()
     if not _lines:
@@ -147,7 +148,18 @@ def is_wrappable_google_section(name: str, body: str) -> bool:
     if _is_underlined or (_has_arguments and not _has_entries):
         return False
 
+    if re.search(CODE_FENCE_REGEX, body, re.MULTILINE):
+        return False
+
     _entry_indent = len(_lines[0]) - len(_lines[0].lstrip())
+    if (
+        not _has_entries
+        and _is_type_line(_lines[0])
+        and len(_lines) > 1
+        and len(_lines[1]) - len(_lines[1].lstrip()) > _entry_indent
+    ):
+        return False
+
     for _previous, _line in zip(_lines, _lines[1:]):
         if not _line.strip():
             continue
@@ -166,6 +178,16 @@ def is_wrappable_google_section(name: str, body: str) -> bool:
             return False
 
     return True
+
+
+def _is_type_line(line: str) -> bool:
+    """Check if the line only holds the type of a returned value.
+
+    The description is indented on the next line then, and nothing would separate the
+    two if they were joined.  A type with a colon after it can be joined.
+    """
+    _type = re.sub(r"\[.*\]|\(.*\)|\s*\|\s*|\s+(?:or|of)\s+", "", line.strip()).strip()
+    return not line.rstrip().endswith(":") and re.fullmatch(r"\S+", _type) is not None
 
 
 def do_parse_google_entries(
@@ -253,6 +275,37 @@ def is_field_list(
         return any(is_sphinx_field_list(line) for line in split_lines)
 
     return False
+
+
+def has_other_field_list(text: str, style: str) -> bool:
+    """Check if the text has Epytext or Sphinx fields that don't match the style.
+
+    Wrapping would join these fields into one paragraph.
+
+    Parameters
+    ----------
+    text : str
+        The docstring description to check.
+    style : str
+        The field list style to use.
+
+    Returns
+    -------
+    bool
+        True if a line starts with a field in a style other than the one in use, False
+        otherwise.
+    """
+    _patterns = []
+    if style != "epytext":
+        _patterns.append(EPYTEXT_REGEX)
+    if style != "sphinx":
+        _patterns.append(rf"{REST_FIELD_REGEX}|{SPHINX_REGEX}")
+
+    return any(
+        re.match(_pattern, _line.strip())
+        for _line in text.splitlines()
+        for _pattern in _patterns
+    )
 
 
 def is_epytext_field_list(line: str) -> Union[Match[str], None]:

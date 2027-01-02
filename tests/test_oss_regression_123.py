@@ -8,6 +8,7 @@ from docformatter.__main__ import _main
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.6")
 def test_preserve_description_line_breaks(tmp_path):
     """Wrap long description lines without joining adjacent ones."""
     config = tmp_path / "pyproject.toml"

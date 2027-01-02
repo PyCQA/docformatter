@@ -38,6 +38,8 @@ from docformatter.format import Formatter
 from docformatter.patterns.fields import do_find_field_lists
 
 
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.4.4")
 @pytest.mark.parametrize(
     "field",
     [
@@ -56,6 +58,8 @@ def test_custom_field_markers(field):
     assert [text[start:end] for start, end in indices] == [":" + field + ":"]
 
 
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.4.4")
 @pytest.mark.parametrize(
     "text",
     [
@@ -71,6 +75,8 @@ def test_prose_and_roles_are_not_field_markers(text):
     assert do_find_field_lists(text, "sphinx")[0] == []
 
 
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.4.2", "docformatter_13.3")
 @pytest.mark.parametrize("args", [[""], ["--black", ""]])
 @pytest.mark.parametrize(
     "field", ["calls", "custom-name", "param dict[str, int] value"]
@@ -98,6 +104,8 @@ def test_custom_field_wrapping_is_indented_and_idempotent(test_args, args, field
     assert formatter._do_format_code(result) == result
 
 
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1")
 @pytest.mark.parametrize("args", [[""], ["--black", ""]])
 @pytest.mark.parametrize(
     "body",

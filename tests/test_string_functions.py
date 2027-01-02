@@ -87,6 +87,7 @@ def test_do_reindent(test_key, indentation):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("PEP_257_5.6")
 def test_do_find_shortest_indentation():
     """Test the do_find_shorted_indentation function."""
     assert " " == do_find_shortest_indentation(
@@ -201,6 +202,7 @@ def test_do_split_summary(test_key):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_5.1.2.1")
 @pytest.mark.parametrize(
     ("instring", "expected"),
     [
@@ -225,6 +227,7 @@ def test_do_split_summary_inline_literal(instring, expected):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("PEP_257_5.3", "docformatter_5.1.2")
 @pytest.mark.parametrize("separator", ["", "    "])
 def test_do_split_summary_preserves_paragraph_separator(separator):
     """Keep the paragraph after the remainder of a multi-sentence summary."""
@@ -240,6 +243,7 @@ def test_do_split_summary_preserves_paragraph_separator(separator):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("PEP_257_5.3", "docformatter_5.1.2")
 def test_do_split_summary_preserves_paragraph_with_multiple_separators():
     """Multiple existing blank lines still separate the next paragraph."""
     lines = ["First sentence. Second sentence.", "", "", "Third paragraph."]
@@ -254,6 +258,7 @@ def test_do_split_summary_preserves_paragraph_with_multiple_separators():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("PEP_257_5.3", "docformatter_5.1.2")
 def test_do_split_summary_preserves_continuation_and_paragraph():
     """Keep the original issue #315 continuation before the next paragraph."""
     lines = [
@@ -363,7 +368,6 @@ def test_do_clean_excess_whitespace(test_key, indentation):
 
 
 @pytest.mark.integration
-@pytest.mark.order(5)
 @pytest.mark.parametrize("test_key", ["do_normalize_line_endings"])
 def test_do_normalize_line_endings(test_key):
     """Test the do_normalize_line_endings function."""
@@ -378,7 +382,6 @@ def test_do_normalize_line_endings(test_key):
 
 
 @pytest.mark.integration
-@pytest.mark.order(1)
 @pytest.mark.parametrize(
     "test_key, indentation, wrap_length, style",
     [
@@ -401,7 +404,6 @@ def test_do_split_description(test_key, indentation, wrap_length, style):
 
 
 @pytest.mark.integration
-@pytest.mark.order(3)
 @pytest.mark.parametrize(
     "test_key",
     [
@@ -436,4 +438,16 @@ def test_do_split_summary_and_description(test_key):
 
     assert result == expected, (
         f"\nFailed {test_key}:\nExpected {expected}" f"\nGot {result}"
+    )
+
+
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_5.1.2.1")
+def test_inline_literal_in_single_line_summary():
+    """The fallback sentence splitter must also skip literal punctuation."""
+    summary = "Return the ``.. deprecated::`` block."
+    assert do_split_summary_and_description(summary) == (summary, "")
+    assert do_split_summary_and_description(summary + " See below.") == (
+        summary,
+        "See below.",
     )

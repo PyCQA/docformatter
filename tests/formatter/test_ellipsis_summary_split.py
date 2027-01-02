@@ -16,6 +16,7 @@ def _formatter():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2.1")
 @pytest.mark.parametrize(
     "source, expected",
     [

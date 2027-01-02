@@ -38,12 +38,15 @@ help output provides a summary of these options:
     usage: docformatter [-h] [-i | -c] [-d] [-r] [-e [EXCLUDE ...]]
                         [-n [NON-CAP ...]] [-s [style]] [--rest-section-adorns REGEX]
                         [--black] [--wrap-summaries length]
-                        [--wrap-descriptions length] [--force-wrap]
+                        [--wrap-descriptions length]
+                        [--preserve-description-line-breaks] [--force-wrap]
+                        [--break-on-hyphens | --no-break-on-hyphens]
+                        [--break-long-words | --no-break-long-words]
                         [--tab-width width] [--blank] [--pre-summary-newline]
                         [--pre-summary-space] [--make-summary-multi-line]
-                        [--close-quotes-on-newline] [--range line line]
-                        [--docstring-length length length] [--non-strict]
-                        [--config CONFIG] [--version] files [files ...]
+                        [--close-quotes-on-newline] [--preserve-module-docstrings]
+                        [--range line line] [--docstring-length length length]
+                        [--non-strict] [--config CONFIG] [--version] files [files ...]
 
     Formats docstrings to follow PEP 257.
 
@@ -54,6 +57,7 @@ help output provides a summary of these options:
       -h, --help            show this help message and exit
       -i, --in-place        make changes to files instead of printing diffs
       -c, --check           only check and report incorrectly formatted files
+      -d, --diff            also show a diff when used with --check or --in-place
       -r, --recursive       drill down directories recursively
       -e, --exclude         in recursive mode, exclude directories and files by names
       -n, --non-cap         list of words not to capitalize when they appear as the
@@ -61,10 +65,11 @@ help output provides a summary of these options:
 
       -s style, --style style
                             the docstring style to use when formatting parameter
-                            lists.  One of epytext, sphinx. (default: sphinx)
+                            lists.  One of epytext, sphinx, or google
+                            (partly supported). (default: sphinx)
       --rest-section-adorns REGEX
                             regular expression for identifying reST section adornments
-                            (default: [!\"#$%&'()*+,-./\\:;<=>?@[]^_`{|}~]{4,})
+                            (default: [!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~]{4,})
       --black               make formatting compatible with standard black options
                             (default: False)
       --wrap-summaries length
@@ -73,9 +78,18 @@ help output provides a summary of these options:
       --wrap-descriptions length
                             wrap descriptions at this length; set to 0 to disable
                             wrapping (default: 72, 88 with --black option)
+      --preserve-description-line-breaks
+                            wrap plain description lines individually, keeping
+                            existing line breaks (default: False)
       --force-wrap
                             force descriptions to be wrapped even if it may result
                             in a mess (default: False)
+      --break-on-hyphens, --no-break-on-hyphens
+                            let wrapping break a line after a hyphen in a word
+                            (default: True)
+      --break-long-words, --no-break-long-words
+                            let wrapping split a word longer than the wrap length
+                            (default: True)
       --tab-width width
                             tabs in indentation are this many characters when
                             wrapping lines (default: 1)
@@ -98,6 +112,9 @@ help output provides a summary of these options:
                             place closing triple quotes on a new-line when a
                             one-line docstring wraps to two or more lines
                             (default: False)
+      --preserve-module-docstrings
+                            preserve module docstrings while formatting other
+                            docstrings (default: False)
       --range start_line end_line
                             apply docformatter to docstrings between these lines;
                             line numbers are indexed at 1

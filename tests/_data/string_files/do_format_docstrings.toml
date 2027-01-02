@@ -1,4 +1,5 @@
 [one_line]
+requirements = ["PEP_257_4.1", "PEP_257_4.3", "PEP_257_4.4"]
 source='''"""
 
 Hello.
@@ -6,6 +7,7 @@ Hello.
 expected='''"""Hello."""'''
 
 [summary_end_quote]
+requirements = ["PEP_257_4.5"]
 source='''"""
 
 "Hello"
@@ -13,6 +15,7 @@ source='''"""
 expected='''""""Hello"."""'''
 
 [bad_indentation]
+requirements = ["PEP_257_5.6"]
 source='''"""Hello.
 
  This should be indented but it is not. The
@@ -27,6 +30,7 @@ expected='''"""Hello.
     """'''
 
 [too_much_indentation]
+requirements = ["PEP_257_5.6"]
 source='''"""Hello.
 
         This should be dedented.
@@ -46,6 +50,7 @@ expected='''"""Hello.
     """'''
 
 [trailing_whitespace]
+requirements = ["docformatter_10.1", "docformatter_10.1.5"]
 source='''"""Hello.
 
     This should be not have trailing whitespace. The
@@ -60,10 +65,12 @@ expected='''"""Hello.
     """'''
 
 [empty_docstring]
+requirements = ["docformatter_13.2"]
 source='''""""""'''
 expected='''""""""'''
 
 [no_summary_period]
+requirements = ["PEP_257_4.5"]
 source='''"""
 
 Hello
@@ -71,6 +78,7 @@ Hello
 expected='''"""Hello."""'''
 
 [single_quotes]
+requirements = ["PEP_257_1"]
 source="""'''
 
 Hello.
@@ -78,6 +86,7 @@ Hello.
 expected='''"""Hello."""'''
 
 [single_quotes_multiline]
+requirements = ["PEP_257_1"]
 source="""'''
     Return x factorial.
 
@@ -104,6 +113,7 @@ expected='''"""
     """'''
 
 [no_blank]
+requirements = ["PEP_257_5.5"]
 source='''"""
 
 Hello.
@@ -118,6 +128,7 @@ expected='''"""Hello.
     """'''
 
 [presummary_newline]
+requirements = ["PEP_257_5.2"]
 source='''"""
 
 Hello.
@@ -133,25 +144,30 @@ expected='''"""
     """'''
 
 [summary_multiline]
+requirements = ["docformatter_5.8"]
 source='''"""This one-line docstring will be multi-line"""'''
 expected='''"""
     This one-line docstring will be multi-line.
     """'''
 
 [presummary_space]
+requirements = ["docformatter_5.9"]
 source='''"""This one-line docstring will have a leading space."""'''
 expected='''""" This one-line docstring will have a leading space."""'''
 
 # Examples to test when passing --black to docformatter.
 [quote_no_space_black]
+requirements = ["docformatter_10.5.3"]
 source='''"""   This one-line docstring will not have a leading space."""'''
 expected='''"""This one-line docstring will not have a leading space."""'''
 
 [quote_space_black]
+requirements = ["docformatter_10.5.3"]
 source='''""""This" quote starting one-line docstring will have a leading space."""'''
 expected='''""" "This" quote starting one-line docstring will have a leading space."""'''
 
 [quote_space_multiline_black]
+requirements = ["docformatter_10.5.3"]
 source='''""""This" quote starting one-line docstring will have a leading space.
 
 This long description will be wrapped at 88 characters because we passed the --black option and 88 characters is the default wrap length.
@@ -165,6 +181,7 @@ expected='''""" "This" quote starting one-line docstring will have a leading spa
 
 # Examples to test with Epytext style docstrings.
 [epytext]
+requirements = ["docformatter_10.6.2"]
 source='''"""Return line-wrapped description text.
 
 We only wrap simple descriptions. We leave doctests, multi-paragraph text,
@@ -193,6 +210,7 @@ expected='''"""Return line-wrapped description text.
     """'''
 
 [epytext_numpy]
+requirements = ["docformatter_10.2.1"]
 source='''"""Return line-wrapped description text.
 
     We only wrap simple descriptions. We leave doctests, multi-paragraph text,
@@ -206,9 +224,8 @@ source='''"""Return line-wrapped description text.
 """'''
 expected='''"""Return line-wrapped description text.
 
-    We only wrap simple descriptions. We leave doctests, multi-paragraph text, and
-    bulleted lists alone.  See
-    http://www.docformatter.com/.
+    We only wrap simple descriptions. We leave doctests, multi-paragraph text,
+    and bulleted lists alone.  See http://www.docformatter.com/.
 
     @param text: the text argument.
     @param indentation: the super long description for the indentation argument that will require docformatter to wrap this line.
@@ -219,6 +236,7 @@ expected='''"""Return line-wrapped description text.
 
 # Examples to test with Sphinx style docstrings.
 [sphinx]
+requirements = ["docformatter_10.4.2"]
 source='''"""Return line-wrapped description text.
 
     We only wrap simple descriptions. We leave doctests, multi-paragraph text, and bulleted lists alone.  See http://www.docformatter.com/.
@@ -248,6 +266,7 @@ expected='''"""Return line-wrapped description text.
     """'''
 
 [sphinx_numpy]
+requirements = ["docformatter_10.2.1"]
 source='''"""Return line-wrapped description text.
 
     We only wrap simple descriptions. We leave doctests, multi-paragraph text, and bulleted lists alone.  See http://www.docformatter.com/.
@@ -261,9 +280,7 @@ source='''"""Return line-wrapped description text.
 """'''
 expected='''"""Return line-wrapped description text.
 
-    We only wrap simple descriptions. We leave doctests, multi-paragraph text, and
-    bulleted lists alone.  See
-    http://www.docformatter.com/.
+    We only wrap simple descriptions. We leave doctests, multi-paragraph text, and bulleted lists alone.  See http://www.docformatter.com/.
 
     :param str text: the text argument.
     :param str indentation: the super long description for the indentation argument that will require docformatter to wrap this line.
@@ -275,6 +292,7 @@ expected='''"""Return line-wrapped description text.
 
 # Examples to test when formatting lists.
 [numbered_list]
+requirements = ["docformatter_10.1.1"]
 source='''"""Hello.
 
     1. This should be indented but it is not. The
@@ -289,6 +307,7 @@ expected='''"""Hello.
     """'''
 
 [parameter_dash]
+requirements = ["docformatter_10.1.1"]
 source='''"""Hello.
 
     foo - This is a foo. This is a foo. This is a foo. This is a foo. This is.
@@ -301,6 +320,7 @@ expected='''"""Hello.
     """'''
 
 [parameter_colon]
+requirements = ["docformatter_10.1.1"]
 source='''"""Hello.
 
     foo: This is a foo. This is a foo. This is a foo. This is a foo. This is.
@@ -313,6 +333,7 @@ expected='''"""Hello.
     """'''
 
 [many_short_columns]
+requirements = ["docformatter_10.1.1"]
 source='''"""
     one
     two
@@ -342,6 +363,7 @@ expected='''"""
 
 # Examples to test when formatter URLs.
 [inline]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""This is a docstring with a link.
 
     Here is an elaborate description containing a link.
@@ -356,6 +378,7 @@ expected='''"""This is a docstring with a link.
     """'''
 
 [inline_short]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""This is yanf with a short link.
 
     See `the link <https://www.link.com>`_ for more details.
@@ -366,6 +389,7 @@ expected='''"""This is yanf with a short link.
     """'''
 
 [inline_long]
+requirements = ["docformatter_10.1.3"]
 source='''"""Helpful docstring.
 
     A larger description that starts here.  https://github.com/apache/kafka/blob/2.5/clients/src/main/java/org/apache/kafka/common/requests/DescribeConfigsResponse.java
@@ -379,6 +403,7 @@ expected='''"""Helpful docstring.
     """'''
 
 [only_link]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""
     `Source of this snippet
     <https://www.freecodecamp.org/news/how-to-flatten-a-dictionary-in-python-in-4-different-ways/>`_.
@@ -390,6 +415,7 @@ expected='''"""
 
 # Examples to test when wrapping.
 [weird_punctuation]
+requirements = ["docformatter_5.1.2"]
 source='''"""Creates and returns four was awakens to was created tracked
                ammonites was the fifty, arithmetical four was pyrotechnic to
                pyrotechnic physicists. `four' falsified x falsified ammonites
@@ -404,6 +430,7 @@ expected='''"""Creates and returns four was awakens to was created tracked ammon
     """'''
 
 [description_wrap]
+requirements = ["docformatter_10.1"]
 source='''"""Hello.
 
     This should be indented but it is not. The
@@ -418,6 +445,7 @@ expected='''"""Hello.
     """'''
 
 [ignore_doctest]
+requirements = ["docformatter_10.1.1.2"]
 source='''"""Hello.
 
     >>> 4
@@ -430,6 +458,7 @@ expected='''"""Hello.
     """'''
 
 [ignore_summary_doctest]
+requirements = ["docformatter_10.1.1.2"]
 source='''"""
     >>> 4
     4
@@ -442,6 +471,7 @@ expected='''"""
     """'''
 
 [same_indentation_doctest]
+requirements = ["docformatter_10.1.1.2"]
 source='''"""Foo bar bing bang.
 
         >>> tests = DocTestFinder().find(_TestClass)
@@ -457,6 +487,7 @@ expected='''"""Foo bar bing bang.
     """'''
 
 [force_wrap]
+requirements = ["docformatter_4.5.2.1", "docformatter_10.1.1.1"]
 source='''"""
 num_iterations is the number of updates - instead of a better definition of convergence.
 """'''
@@ -465,22 +496,26 @@ expected='''"""num_iterations is the number of updates -
     convergence."""'''
 
 [summary_wrap_tab]
+requirements = ["docformatter_10.1.7"]
 source='''		"""Some summary x x x x."""'''
 expected='''"""Some summary x x x
 		x."""'''
 
 [one_line_wrap_newline]
+requirements = ["docformatter_5.5.1"]
 source='''"""This one-line docstring will be multi-line because it's quite long."""'''
 expected='''"""This one-line docstring will be multi-line because it's quite
     long.
     """'''
 
 [one_line_no_wrap]
+requirements = ["docformatter_5.5.1"]
 source='''"""This one-line docstring will not be wrapped and quotes will be in-line."""'''
 expected='''"""This one-line docstring will not be wrapped and quotes will be in-line."""'''
 
 # Add examples from docformatter issues on GitHub.
 [issue_75]
+requirements = ["docformatter_10.1.3"]
 source='''"""This is another docstring with `a link`_.
 
     .. a link: http://www.reliqual.com/wiki/how_to_use_ramstk/verification_and_validation_module/index.html.
@@ -492,6 +527,7 @@ expected='''"""This is another docstring with `a link`_.
     """'''
 
 [issue_75_2]
+requirements = ["docformatter_10.1.3"]
 source='''"""This is another docstring with a link.
 
     See http://www.reliqual.com/wiki/how_to_use_ramstk/verification_and_validation_module/index.html for additional information.
@@ -504,6 +540,7 @@ expected='''"""This is another docstring with a link.
     """'''
 
 [issue_75_3]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""This is yanf with a short link.
 
     See http://www.reliaqual.com for examples.
@@ -514,6 +551,7 @@ expected='''"""This is yanf with a short link.
     """'''
 
 [issue_127]
+requirements = ["docformatter_10.1"]
 source='''"""My awesome function.
 
     This line is quite long. In fact is it longer than one hundred and twenty characters so it should be wrapped but it is not.
@@ -529,6 +567,7 @@ expected='''"""My awesome function.
     """'''
 
 [issue_140]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""This is a docstring with a link that causes a wrap.
 
     See `the link <https://www.link.com/a/long/link/that/causes/line/break>`_ for more details.
@@ -541,6 +580,7 @@ expected='''"""This is a docstring with a link that causes a wrap.
     """'''
 
 [issue_140_2]
+requirements = ["docformatter_10.1.3"]
 source='''"""Helpful docstring.
 
     A larger description that starts here.
@@ -555,6 +595,7 @@ expected='''"""Helpful docstring.
     """'''
 
 [issue_140_3]
+requirements = ["docformatter_10.1.3"]
 source='''"""Do something.
 
     See https://www.postgresql.org/docs/current/static/role-removal.html
@@ -566,6 +607,7 @@ expected='''"""Do something.
     """'''
 
 [issue_145]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""<Short decription>
 
     .. _linspace API: https://numpy.org/doc/stable/reference/generated/numpy.linspace.html
@@ -580,6 +622,7 @@ expected='''"""<Short decription>
     """'''
 
 [issue_150]
+requirements = ["docformatter_10.1.3"]
 source='''"""
         Translates incoming json to a processable Entity.
 
@@ -591,6 +634,7 @@ expected='''"""Translates incoming json to a processable Entity.
     """'''
 
 [issue_157]
+requirements = ["docformatter_10.1.1"]
 source='''""".. code-block:: shell-session
 
     ► apm --version
@@ -613,6 +657,7 @@ expected='''""".. code-block:: shell-session
     """'''
 
 [issue_157_url]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""Get the Python type of a Click parameter.
 
     See the list of `custom types provided by Click
@@ -625,6 +670,7 @@ expected='''"""Get the Python type of a Click parameter.
     """'''
 
 [issue_157_2]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""Fetch parameters values from configuration file and merge them with the
     defaults.
 
@@ -647,6 +693,7 @@ expected='''"""Fetch parameters values from configuration file and merge them wi
     """'''
 
 [issue_157_3]
+requirements = ["docformatter_10.1.1"]
 source='''"""Introspects current CLI and list its parameters and metadata.
 
     .. important::
@@ -665,6 +712,7 @@ expected='''"""Introspects current CLI and list its parameters and metadata.
     """'''
 
 [issue_157_4]
+requirements = ["docformatter_10.1.1"]
 source='''"""Search on local file system or remote URL files matching the provided pattern.
 
     ``pattern`` is considered as an URL only if it is parseable as such
@@ -692,6 +740,7 @@ expected='''"""Search on local file system or remote URL files matching the prov
     """'''
 
 [issue_157_5]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""Locate and call the ``mpm`` CLI.
 
     The output must supports both `Xbar dialect
@@ -706,6 +755,7 @@ expected='''"""Locate and call the ``mpm`` CLI.
     """'''
 
 [issue_157_6]
+requirements = ["docformatter_10.1"]
 source='''"""Install one or more packages.
 
     Installation will proceed first with packages unambiguously tied to a manager. You can have an
@@ -730,6 +780,7 @@ expected='''"""Install one or more packages.
     """'''
 
 [issue_157_11]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""Fetch parameters values from configuration file and merge them with the defaults.
 
     User configuration is `merged to the context default_map as Click does
@@ -751,6 +802,7 @@ expected='''"""Fetch parameters values from configuration file and merge them wi
     """'''
 
 [issue_159]
+requirements = ["docformatter_10.1.5"]
 source='''"""Blah blah.
 
     This will normally be used with https://aaaaaaaa.bbb.ccccccccc.com/xxxxx/xxx_xxxxxxxxxxx to generate the xxx
@@ -763,6 +815,7 @@ expected='''"""Blah blah.
     """'''
 
 [issue_180]
+requirements = ["docformatter_10.1.3.2"]
 source='''"""Django settings for webapp project.
 
     Generated by 'django-admin startproject' using Django 4.1.1.
@@ -785,6 +838,7 @@ expected='''"""Django settings for webapp project.
     """'''
 
 [issue_189]
+requirements = ["docformatter_10.1.3"]
 source='''"""This method doesn't do anything.
 
     https://example.com/this-is-just-a-long-url/designed-to-trigger/the-wrapping-of-the-description
@@ -795,12 +849,14 @@ expected='''"""This method doesn't do anything.
     """'''
 
 [issue_193]
+requirements = ["docformatter_4.5.2.2"]
 source='''"""
 eBay kinda suss
 """'''
 expected='''"""eBay kinda suss."""'''
 
 [issue_199]
+requirements = ["docformatter_10.1.5"]
 source='''"""
     This is a short desription.
 
@@ -818,6 +874,7 @@ expected='''"""This is a short desription.
     """'''
 
 [issue_210]
+requirements = ["docformatter_10.1.3.1"]
 source='''"""Short description.
 
 This graphics format generates terminal escape codes that transfer
@@ -834,6 +891,7 @@ expected='''"""Short description.
     """'''
 
 [issue_215]
+requirements = ["docformatter_10.4.2"]
 source='''"""Create or return existing HTTP session.
 
     :return: Requests :class:`~requests.Session` object
@@ -844,6 +902,7 @@ expected='''"""Create or return existing HTTP session.
     """'''
 
 [issue_217_222]
+requirements = ["docformatter_10.4.2"]
 source='''"""Base for all Commands.
 
 :param logger: Logger for console and logfile.
@@ -868,6 +927,7 @@ expected='''"""Base for all Commands.
     """'''
 
 [issue_218]
+requirements = ["docformatter_10.1.3"]
 source='''"""Construct a candidate project URL from the bundle and app name.
 
 It's not a perfect guess, but it's better than having "https://example.com".
@@ -887,6 +947,7 @@ expected='''"""Construct a candidate project URL from the bundle and app name.
     """'''
 
 [issue_224]
+requirements = ["docformatter_10.4.3.2"]
 source='''"""
 Add trackers to a torrent.
 
@@ -906,6 +967,7 @@ expected='''"""Add trackers to a torrent.
     """'''
 
 [issue_228]
+requirements = ["docformatter_10.4.2"]
 source='''"""Configure application requirements by writing a requirements.txt file.
 
     :param app: The app configuration
@@ -922,6 +984,7 @@ expected='''"""Configure application requirements by writing a requirements.txt 
     """'''
 
 [issue_229]
+requirements = ["docformatter_10.4.4"]
 source='''"""CC.
 
     :meth:`!X`
@@ -932,6 +995,7 @@ expected='''"""CC.
     """'''
 
 [issue_229_2]
+requirements = ["docformatter_10.4.4"]
 source='''"""CC.
 
     :math: `-`
@@ -942,6 +1006,7 @@ expected='''"""CC.
     """'''
 
 [issue_230]
+requirements = ["docformatter_10.4.4"]
 source='''"""CC.
 
     :math:`-`
@@ -968,6 +1033,7 @@ expected='''def function:
     """'''
 
 [issue_234]
+requirements = ["docformatter_10.4.4"]
 source=''' """CC.
 
     :math:`f(0) = 1`. XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXX
@@ -978,6 +1044,7 @@ expected='''"""CC.
     """'''
 
 [issue_235]
+requirements = ["docformatter_10.4.4"]
 source='''"""CC.
 
     C.
@@ -993,6 +1060,7 @@ expected='''"""CC.
     """'''
 
 [issue_239]
+requirements = ["docformatter_10.4.4"]
 source='''"""CC.
 
     C.
@@ -1009,6 +1077,7 @@ expected='''"""CC.
     """'''
 
 [issue_239_sphinx]
+requirements = ["docformatter_10.4.3.2"]
 source='''"""
 Summary.
 
@@ -1028,6 +1097,7 @@ expected='''"""Summary.
     """'''
 
 [issue_245]
+requirements = ["docformatter_5.1.3", "docformatter_10.4.4"]
 source='''"""Some f.
     :param a: Some param.
     :raises my.package.MyReallySrsError: Bad things happened.
@@ -1039,6 +1109,7 @@ expected='''"""Some f.
     """'''
 
 [issue_250]
+requirements = ["docformatter_10.4.4"]
 source=''' """CC.
 
     c.
@@ -1053,6 +1124,7 @@ expected='''"""CC.
     """'''
 
 [issue_253]
+requirements = ["PEP_257_5.2", "docformatter_10.4.4"]
 source='''"""
     My test fixture.
 
@@ -1067,6 +1139,7 @@ expected='''"""
     """'''
 
 [issue_259]
+requirements = ["docformatter_10.5.3"]
 source = '''"""
     "xxxxxxxxxxxxx".
 
@@ -1078,6 +1151,7 @@ expected = '''""""xxxxxxxxxxxxx".
     """'''
 
 [issue_259_black]
+requirements = ["docformatter_10.5.3"]
 source = '''"""
     "xxxxxxxxxxxxx".
 
@@ -1089,6 +1163,7 @@ expected = '''""" "xxxxxxxxxxxxx".
     """'''
 
 [issue_259_pre_summary_space]
+requirements = ["docformatter_5.9"]
 source = '''"""
     "xxxxxxxxxxxxx".
 
@@ -1100,6 +1175,7 @@ expected = '''""" "xxxxxxxxxxxxx".
     """'''
 
 [issue_259_pre_summary_newline]
+requirements = ["PEP_257_5.2"]
 source = '''"""
     "xxxxxxxxxxxxx".
 
@@ -1112,6 +1188,7 @@ expected = '''"""
     """'''
 
 [issue_263_sphinx]
+requirements = ["docformatter_10.1.3", "docformatter_10.4.2"]
 # the `xx.\n\n` ensures there are a summary and a description sections
 # the `:param a:` creates a field
 # the `b`s create text that is long enough to trigger a line wrap without being so long that they count as code
@@ -1127,6 +1204,7 @@ expected='''"""Xx.
     """'''
 
 [issue_263_epytext]
+requirements = ["docformatter_10.1.3", "docformatter_10.6.2"]
 source='''"""xx.
 
     @param a: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb s3://cccc.
@@ -1138,6 +1216,7 @@ expected='''"""Xx.
     """'''
 
 [issue_271]
+requirements = ["docformatter_10.4.2", "docformatter_10.4.4"]
 source='''"""
     My test fixture.
 
@@ -1171,6 +1250,7 @@ expected='''"""
     """'''
 
 [bare_url_scheme]
+requirements = ["docformatter_10.1.3.3"]
 # a URL scheme with no host or path is plain text and must not be split onto its own line
 source='''"""Summary line.
 
@@ -1184,3 +1264,57 @@ expected='''"""Summary line.
     gets to the point where it mentions the scheme (e.g. file://) in passing and
     then keeps going on for a little while after that.
     """'''
+
+[black_pre_summary_newline]
+requirements = ["PEP_257_5.2", "docformatter_10.5.4"]
+source = '''"""
+    "xxxxxxxxxxxxx".
+
+    blah.
+    """'''
+expected = '''"""
+    "xxxxxxxxxxxxx".
+
+    blah.
+    """'''
+
+[black_make_summary_multi_line]
+requirements = ["docformatter_5.8"]
+source = '''""""xxxxxxxxxxxxx"."""'''
+expected = '''"""
+    "xxxxxxxxxxxxx".
+    """'''
+
+[pre_summary_space_and_newline]
+requirements = ["PEP_257_5.2"]
+source = '''"""Summary.
+
+    Description.
+    """'''
+expected = '''"""
+    Summary.
+
+    Description.
+    """'''
+
+[pre_summary_space_make_multiline]
+requirements = ["docformatter_5.8"]
+source = '''"""Summary."""'''
+expected = '''"""
+    Summary.
+    """'''
+
+[click_pre_summary_space_and_newline]
+requirements = ["docformatter_10.1.1.3"]
+source = '''"""\b
+    literal line.
+    """'''
+expected = '''"""
+    \b
+    literal line.
+    """'''
+
+[black_pre_summary_newline_oneline_quoted]
+requirements = ["docformatter_10.5.3"]
+source = '''""""xxxxxxxxxxxxx"."""'''
+expected = '''""" "xxxxxxxxxxxxx"."""'''

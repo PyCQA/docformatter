@@ -29,6 +29,7 @@
 # Standard Library Imports
 import contextlib
 import re
+import textwrap
 from typing import List
 
 # docformatter Package Imports
@@ -68,6 +69,7 @@ def do_wrap_description(  # noqa: PLR0913
     style: str = "sphinx",
     *,
     preserve_line_breaks: bool = False,
+    wrap_first_line: bool = False,
 ):
     """Return line-wrapped description text.
 
@@ -94,6 +96,8 @@ def do_wrap_description(  # noqa: PLR0913
         lists (default is sphinx).
     preserve_line_breaks : bool
         Whether to wrap plain description lines independently.
+    wrap_first_line : bool
+        Whether to wrap the first line even if the rest is left alone.
 
     Returns
     -------
@@ -117,8 +121,20 @@ def do_wrap_description(  # noqa: PLR0913
             _patterns.is_some_sort_of_code(text)
             or _patterns.do_find_rest_directives(text)
             or _patterns.is_type_of_list(text, strict, style, rest_sections)
+            or _patterns.has_indented_lines(text)
+            or _patterns.has_other_field_list(text, style)
         )
     ):
+        if wrap_first_line and wrap_length > 0:
+            _first, *_others = text.split("\n")
+            _wrapped = textwrap.wrap(
+                _first,
+                width=wrap_length,
+                subsequent_indent=indentation,
+                break_long_words=False,
+                break_on_hyphens=False,
+            )
+            return "\n".join([*_wrapped, *_others])
         return text
 
     if preserve_line_breaks and (

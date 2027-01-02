@@ -8,6 +8,7 @@ from docformatter import Configurater, Formatter
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_11.10")
 def test_preserve_module_docstring():
     """Keep the module header while formatting a function docstring."""
     header = (

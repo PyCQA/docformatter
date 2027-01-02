@@ -1,0 +1,64 @@
+# This configures Dependabot to open one pull request a month for each ecosystem.
+#
+# Security updates are also grouped, but they are opened when they are needed and
+# skip the cooldown. They must be enabled in the repository settings.
+#
+# The P: chore label is set here because workflows that Dependabot triggers may not
+# have permission to add labels.
+#
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+version: 2
+
+updates:
+  # Development dependencies in poetry.lock. Poetry uses the pip ecosystem.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    # Never edit pyproject.toml: its version ranges apply to everyone who installs
+    # docformatter, so they should only be changed on purpose.
+    versioning-strategy: lockfile-only
+    # Include the dependencies of our dependencies.
+    allow:
+      - dependency-type: all
+    # Wait before using a new version, in case there is a problem with it.
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        applies-to: version-updates
+        patterns:
+          - "*"
+      python-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    commit-message:
+      prefix: chore
+      include: scope
+    labels:
+      - dependencies
+      - "P: chore"
+
+  # Actions used by the workflows in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns:
+          - "*"
+      actions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    commit-message:
+      prefix: chore
+      include: scope
+    labels:
+      - dependencies
+      - "P: chore"
