@@ -84,6 +84,63 @@ connection.
 ''',
             id="epytext_field_after_second_line",
         ),
+        pytest.param(
+            '''\
+"""Return the distance, where the
+result is ``a - b`` for numbers and
+the norm of ``x - y`` for vectors.
+"""
+''',
+            '''\
+"""Return the distance, where the
+result is ``a - b`` for numbers and
+the norm of ``x - y`` for vectors.
+"""
+''',
+            id="hyphens_in_literals",
+        ),
+        pytest.param(
+            '''\
+"""Return the source, where the
+text is `` `a - b` `` for numbers and
+it is `` `x - y` `` for vectors.
+"""
+''',
+            '''\
+"""Return the source, where the
+text is `` `a - b` `` for numbers and
+it is `` `x - y` `` for vectors.
+"""
+''',
+            id="hyphens_in_literals_with_backticks",
+        ),
+        pytest.param(
+            '''\
+"""Solve the system for the matrix
+A using the residual :math:`b - Ax`
+as the error :math:`x - y` of the result.
+"""
+''',
+            '''\
+"""Solve the system for the matrix
+A using the residual :math:`b - Ax`
+as the error :math:`x - y` of the result.
+"""
+''',
+            id="hyphens_in_roles",
+        ),
+        pytest.param(
+            '''\
+"""Return the product, which
+is `a * b` for numbers and
+`x @ y` for matrices.
+"""
+''',
+            '''\
+"""Return the product, which is `a * b` for numbers and `x @ y` for matrices."""
+''',
+            id="asterisk_and_at_sign_in_backticks",
+        ),
     ],
 )
 def test_summary_is_not_split_in_the_middle_of_a_sentence(source, expected):
@@ -131,6 +188,22 @@ Arguments
 """
 ''',
             id="heading_before_list",
+        ),
+        pytest.param(
+            '''\
+"""Create a pet
+`name` - the name of the pet
+``age`` - the age of the pet
+"""
+''',
+            '''\
+"""Create a pet.
+
+`name` - the name of the pet
+``age`` - the age of the pet
+"""
+''',
+            id="literals_with_hyphens",
         ),
     ],
 )
