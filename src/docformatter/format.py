@@ -1172,7 +1172,9 @@ class Formatter:
         ):
             return docstring
 
-        summary, description = _strings.do_split_summary_and_description(contents)
+        summary, description = _strings.do_split_summary_and_description(
+            contents, indentation
+        )
 
         # Leave docstrings with only field lists alone.
         if _patterns.is_field_list(
