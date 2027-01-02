@@ -28,6 +28,8 @@
 
 # Standard Library Imports
 import contextlib
+import re
+import textwrap
 from typing import List
 
 # docformatter Package Imports
@@ -35,7 +37,29 @@ import docformatter.patterns as _patterns
 import docformatter.strings as _strings
 
 
-def do_wrap_description(  # noqa: PLR0913
+def _wrap_description_lines(
+    text: str, wrap_length: int, *, preserve_literal: bool
+) -> str:
+    """Wrap long lines independently while preserving paragraph separators."""
+    blocks = []
+    for block in re.split(r"(\n(?:[ \t]*\n)+)", text):
+        first_line = block.partition("\n")[0].strip()
+        if not block.strip() or (preserve_literal and first_line in (r"\b", "\b")):
+            blocks.append(block)
+            continue
+
+        wrapped = []
+        for line in block.split("\n"):
+            if len(line) <= wrap_length:
+                wrapped.append(line)
+            else:
+                indent = line[: len(line) - len(line.lstrip(" \t"))]
+                wrapped.extend(_strings.description_to_list(line, indent, wrap_length))
+        blocks.append("\n".join(wrapped))
+    return "".join(blocks)
+
+
+def do_wrap_description(  # noqa: PLR0913, PLR0917
     text,
     indentation,
     wrap_length,
@@ -43,6 +67,9 @@ def do_wrap_description(  # noqa: PLR0913
     strict,
     rest_sections,
     style: str = "sphinx",
+    *,
+    preserve_line_breaks: bool = False,
+    wrap_first_line: bool = False,
 ):
     """Return line-wrapped description text.
 
@@ -67,6 +94,10 @@ def do_wrap_description(  # noqa: PLR0913
     style : str
         The name of the docstring style to use when dealing with parameter
         lists (default is sphinx).
+    preserve_line_breaks : bool
+        Whether to wrap plain description lines independently.
+    wrap_first_line : bool
+        Whether to wrap the first line even if the rest is left alone.
 
     Returns
     -------
@@ -89,10 +120,34 @@ def do_wrap_description(  # noqa: PLR0913
         and (
             _patterns.is_some_sort_of_code(text)
             or _patterns.do_find_rest_directives(text)
-            or _patterns.is_type_of_list(text, strict, style)
+            or _patterns.is_type_of_list(text, strict, style, rest_sections)
+            or _patterns.has_indented_lines(text)
+            or _patterns.has_other_field_list(text, style)
         )
     ):
+        if wrap_first_line and wrap_length > 0:
+            _first, *_others = text.split("\n")
+            _wrapped = textwrap.wrap(
+                _first,
+                width=wrap_length,
+                subsequent_indent=indentation,
+                break_long_words=False,
+                break_on_hyphens=False,
+            )
+            return "\n".join([*_wrapped, *_others])
         return text
+
+    if preserve_line_breaks and (
+        force_wrap
+        or not (
+            _patterns.do_find_links(text)
+            or _patterns.do_find_field_lists(text, style)[0]
+            or _patterns.do_find_google_section_headers(text)
+        )
+    ):
+        return _wrap_description_lines(
+            text, wrap_length, preserve_literal=not force_wrap
+        )
 
     # --force-wrap still unwraps everything as ordinary prose.
     # That includes lists and Google sections.

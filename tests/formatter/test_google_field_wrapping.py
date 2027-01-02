@@ -40,7 +40,7 @@ import pytest
 # docformatter Package Imports
 from docformatter.format import Formatter
 
-NO_ARGS = [""]
+GOOGLE_ARGS = ["--style", "google", ""]
 
 
 def _formatter(test_args):
@@ -53,8 +53,8 @@ def _formatter(test_args):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.1", "docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_wraps_long_prose_before_google_args(test_args, args):
     """Prose before Args: is wrapped; short argument entries stay intact."""
     source = '''\
@@ -96,8 +96,8 @@ def split_audio():
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_wrap_google_args_entry(test_args, args):
     """A long Args entry wraps under the parameter with hanging indent."""
     source = '''\
@@ -123,8 +123,8 @@ def foo(value):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_wrap_google_args_and_returns(test_args, args):
     """Args and Returns entries wrap independently without losing structure."""
     source = '''\
@@ -159,8 +159,8 @@ def connect(host, configuration):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_reflows_existing_manual_wrapping(test_args, args):
     """Already-wrapped Args entries are unwrapped then rewrapped at width."""
     source = '''\
@@ -188,8 +188,8 @@ def foo(value):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.3.2", "docformatter_13.3")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_google_args_wrapping_is_idempotent(test_args, args):
     """Running the formatter twice yields the same source."""
     source = '''\
@@ -211,8 +211,8 @@ def connect(host, configuration):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_already_correct_google_docstring_is_unchanged(test_args, args):
     """A docstring that is already wrapped at the configured width is stable."""
     source = '''\
@@ -235,8 +235,8 @@ def connect(host, configuration):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_wraps_google_entry_with_type_hint(test_args, args):
     """Type hints on Args entries are preserved while the description wraps."""
     source = '''\
@@ -264,8 +264,8 @@ def load(cfg, task):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_wraps_method_docstring_google_args(test_args, args):
     """Method docstrings keep the extra indent while wrapping entries."""
     source = '''\
@@ -293,8 +293,8 @@ class Client:
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.3.3")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_preserves_raises_section(test_args, args):
     """Non-Args/Returns Google sections are left unchanged."""
     source = '''\
@@ -327,8 +327,36 @@ def load(cfg):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.3.3")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
+@pytest.mark.parametrize("name", ["Parameters", "Keyword Args", "Keyword Arguments"])
+def test_preserves_other_parameter_sections(test_args, args, name):
+    """Other sections with parameters aren't joined to the text around them."""
+    source = f'''\
+def load(cfg, **kwargs):
+    """Load a model from a configuration file.
+
+    {name}:
+        cfg: Path to the model configuration file.
+        task: The specific task for the model.
+
+    Args:
+        cfg: Path to the model configuration file.
+
+    {name}:
+        task: The specific task for the model.
+
+    Returns:
+        The model.
+    """
+'''
+    uut = _formatter(test_args)
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_leaves_url_in_prose_before_args(test_args, args):
     """A URL in the description before Args: does not destroy the section."""
     source = '''\
@@ -348,8 +376,8 @@ def fetch(url):
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
-@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.requirement("docformatter_10.1.1.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
 def test_leaves_doctest_docstring_unchanged(test_args, args):
     """Docstrings that contain doctests are not wrapped."""
     source = '''\
@@ -367,3 +395,178 @@ def add(left, right):
 '''
     uut = _formatter(test_args)
     assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
+@pytest.mark.parametrize(
+    "body",
+    [
+        """\
+    Args:
+        mode: How to load the model.
+            fast: Do not check the file.
+            safe: Check the file.
+        task: The specific task for the model.
+
+    Returns:
+        dict: The model and its settings.
+            model: The model.
+            settings: The settings.
+""",
+        """\
+    Args:
+        mode: How to load the model.
+
+            The safe mode checks the file.
+        task: The specific task for the model.
+
+    Returns:
+        The model.
+
+        It can be used at once.
+""",
+        """\
+    Args:
+        size (tuple(int, int)): The size of the model.
+        first, second: The settings.
+        shape (tuple(int, int)): The shape of the model.
+""",
+        """\
+    Arguments:
+    mode -- how to load the model
+    task -- the specific task for the model
+
+    Return the model.
+""",
+        """\
+    Args:
+    ----
+        mode: How to load the model.
+
+    Returns:
+    -------
+        The model.
+""",
+        """\
+    Args:
+        mode: How to load the model.
+
+    The model can be used at once.
+""",
+    ],
+    ids=["nested", "paragraphs", "other names", "dashes", "underline", "text after"],
+)
+def test_preserves_structure_of_google_section(test_args, args, body):
+    """Sections with more than plain entries are left unchanged."""
+    source = f'def load(mode, task):\n    """Load a model.\n\n{body}    """\n'
+    uut = _formatter(test_args)
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
+def test_wraps_google_entry_with_role_in_continuation(test_args, args):
+    """A continuation line with a role after the first word isn't an entry."""
+    source = '''\
+def connect(configuration):
+    """Connect to the configured database.
+
+    Args:
+        configuration: Configuration containing authentication information, passed
+            to :meth:`connect` and used when establishing the database connection.
+    """
+'''
+    expected = '''\
+def connect(configuration):
+    """Connect to the configured database.
+
+    Args:
+        configuration: Configuration containing authentication
+            information, passed to :meth:`connect` and used when
+            establishing the database connection.
+    """
+'''
+    uut = _formatter(test_args)
+    assert uut._do_format_code(source) == expected
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
+@pytest.mark.parametrize(
+    "returns",
+    [
+        "bool",
+        "dict[str, int] | None",
+        "list of str",
+        "np.ndarray or torch.Tensor",
+        "output (`torch.Tensor` of shape `(batch, channels)`)",
+    ],
+)
+def test_keeps_return_type_above_its_description(test_args, args, returns):
+    """A type on its own line isn't joined to the description below it."""
+    source = f'''\
+def check(name):
+    """Check a command.
+
+    Args:
+        name: The name of the command.
+
+    Returns:
+        {returns}
+            The result for the command, which is cached for
+            the next call.
+    """
+'''
+    uut = _formatter(test_args)
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.2")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
+def test_wraps_returns_paragraph_with_hanging_indent(test_args, args):
+    """A sentence that continues on an indented line is still wrapped."""
+    source = '''\
+def split(text):
+    """Split the text.
+
+    Returns:
+        A tuple of the parts of the text and the length of the whole text, which
+            is the number of characters.
+    """
+'''
+    expected = '''\
+def split(text):
+    """Split the text.
+
+    Returns:
+        A tuple of the parts of the text and the length of the whole
+        text, which is the number of characters.
+    """
+'''
+    uut = _formatter(test_args)
+    assert uut._do_format_code(source) == expected
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.3.1")
+@pytest.mark.parametrize("args", [GOOGLE_ARGS])
+def test_ignores_numpy_sections(test_args, args):
+    """A long NumPy parameter description isn't wrapped with Google style."""
+    source = (
+        "def f(x):\n"
+        '    """Do it.\n'
+        "\n"
+        "    Parameters\n"
+        "    ----------\n"
+        "    x : int\n"
+        "        The value that is described by a sentence which is much too long "
+        "for one line.\n"
+        '    """\n'
+    )
+    formatter = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    assert formatter._do_format_code(source) == source

@@ -72,7 +72,6 @@ def test_do_unwrap_summary(test_key):
 
 
 @pytest.mark.integration
-@pytest.mark.order(2)
 @pytest.mark.parametrize(
     "test_key, initial_indent, subsequent_indent, wrap_length",
     [

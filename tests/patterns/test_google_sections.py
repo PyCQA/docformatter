@@ -38,6 +38,7 @@ from docformatter.patterns.fields import (
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.3.3")
 def test_find_args_and_returns_headers():
     text = (
         "Connect to the database.\n"
@@ -54,6 +55,7 @@ def test_find_args_and_returns_headers():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.3.2")
 def test_parse_named_args_entries_joins_continuations():
     body = (
         "        host: Hostname used by the database.\n"
@@ -72,6 +74,7 @@ def test_parse_named_args_entries_joins_continuations():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.3.2")
 def test_parse_unnamed_returns_paragraph():
     body = (
         "        A database connection that has been initialized using the\n"
@@ -87,9 +90,57 @@ def test_parse_unnamed_returns_paragraph():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.3.2")
 def test_parse_entry_with_type_hint():
     body = "        cfg (str): Path to the model configuration file.\n"
     entries = do_parse_google_entries(body)
     assert entries == [
         ("cfg", "str", "Path to the model configuration file."),
     ]
+
+
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.3.3")
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Args",
+        "Arguments",
+        "Attention",
+        "Attributes",
+        "Caution",
+        "Danger",
+        "Error",
+        "Example",
+        "Examples",
+        "Hint",
+        "Important",
+        "Keyword Args",
+        "Keyword Arguments",
+        "Methods",
+        "Note",
+        "Notes",
+        "Other Parameters",
+        "Parameters",
+        "Raise",
+        "Raises",
+        "Receive",
+        "Receives",
+        "References",
+        "Return",
+        "Returns",
+        "See Also",
+        "Tip",
+        "Todo",
+        "Warn",
+        "Warning",
+        "Warnings",
+        "Warns",
+        "Yield",
+        "Yields",
+    ],
+)
+def test_find_all_napoleon_section_headers(name):
+    """All section names of the Sphinx extension napoleon are recognized."""
+    headers = do_find_google_section_headers(f"    {name}:\n        Text.\n")
+    assert [header[2] for header in headers] == [name]

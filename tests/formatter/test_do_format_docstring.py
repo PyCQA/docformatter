@@ -61,7 +61,6 @@ with open("tests/_data/string_files/do_format_docstrings.toml", "rb") as f:
 
 
 @pytest.mark.integration
-@pytest.mark.order(4)
 @pytest.mark.parametrize(
     "test_key, args",
     [
@@ -176,6 +175,31 @@ with open("tests/_data/string_files/do_format_docstrings.toml", "rb") as f:
         ("issue_259_black", ["--black"] + NO_ARGS),
         ("issue_259_pre_summary_space", ["--pre-summary-space"] + NO_ARGS),
         ("issue_259_pre_summary_newline", ["--pre-summary-newline"] + NO_ARGS),
+        (
+            "black_pre_summary_newline",
+            ["--black", "--pre-summary-newline"] + NO_ARGS,
+        ),
+        (
+            "black_make_summary_multi_line",
+            ["--black", "--make-summary-multi-line"] + NO_ARGS,
+        ),
+        (
+            "pre_summary_space_and_newline",
+            ["--pre-summary-space", "--pre-summary-newline"] + NO_ARGS,
+        ),
+        (
+            "pre_summary_space_make_multiline",
+            ["--pre-summary-space", "--make-summary-multi-line"] + NO_ARGS,
+        ),
+        (
+            "click_pre_summary_space_and_newline",
+            ["--pre-summary-space", "--pre-summary-newline"] + NO_ARGS,
+        ),
+        (
+            "black_pre_summary_newline_oneline_quoted",
+            ["--black", "--pre-summary-newline"] + NO_ARGS,
+        ),
+        ("bare_url_scheme", WRAP_DESC_72),
     ],
 )
 def test_do_format_docstring(test_key, test_args, args):
@@ -201,6 +225,7 @@ def test_do_format_docstring(test_key, test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1")
 @pytest.mark.parametrize("args", [[""]])
 def test_do_format_docstring_random_with_wrap(
     test_args,

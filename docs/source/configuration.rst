@@ -79,12 +79,15 @@ and
     ``""""This" summary does get a space."""`` becomes ``""" "This" summary does get a space."""``
 
 The ``--style`` argument takes a string which is the name of the field list style you
-are using.  Currently, only ``sphinx`` and ``epytext`` are recognized, but ``numpy``
-and ``google`` are future styles.  For the selected style, each line in the field lists
-will be wrapped at the ``--wrap-descriptions`` length as well as any portion of the
-elaborate description preceding the parameter list.  Field lists that don't follow the
-passed style will cause the entire elaborate description to be ignored and remain
-unwrapped.
+are using.  Currently, ``sphinx`` and ``epytext`` are supported, ``google`` is partly
+supported, and ``numpy`` is a future style.  For the selected style, each line in the
+field lists will be wrapped at the ``--wrap-descriptions`` length as well as any portion
+of the elaborate description preceding the parameter list.  Field lists that don't
+follow the passed style will cause the entire elaborate description to be ignored and
+remain unwrapped.
+
+With ``--style google``, only the entries in ``Args:`` and ``Returns:`` sections are
+wrapped.  Other sections, such as ``Raises:`` and ``Yields:``, are left as they are.
 
 A Note on reST Header Adornments Regex
 --------------------------------------
@@ -106,13 +109,17 @@ sign (>).  Four repetitions was selected because:
     * Doctests begin with >>>.
     * It would be rare for a section header to consist of fewer than four characters.
 
+Shorter underlines made of the recommended adornment characters are also recognized
+unless you set your own regular expression.  Under a title that contains punctuation,
+the underline has to match the regex and repeat a single character.
+
 The user can override this default list of characters by passing a regex from the
 command line or setting the ``rest-section-adorns`` option in the configuration file.
 It may be usefule to set this regex to only include the subset of characters you
-actually use in your docstrings.  For example, to only recognize the recommended list
-in the ReStructuredText Markup Specification, the following regular expression would
-be used:
+actually use in your docstrings.  The regex has to match the whole underline.  For
+example, to only recognize the recommended list in the ReStructuredText Markup
+Specification, the following regular expression would be used:
 
 .. code-block::
 
-    [=-`:.'"~^_*+#]{4,}
+    [-=`:.'"~^_*+#]{4,}

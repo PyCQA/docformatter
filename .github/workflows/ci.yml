@@ -14,14 +14,9 @@ jobs:
       matrix:
         # Include-only matrix: every entry is one complete job. No original
         # axis exists, so no include can be merged into or overwritten by
-        # another. PyPy 3.11 is the PyPy tox maps; 3.10 is the oldest version
+        # another. PyPy 3.11 is the PyPy tox maps; 3.11 is the oldest version
         # pyproject.toml allows.
         include:
-          - os: ubuntu-latest
-            python-version: "3.10"
-            tox-env: py310
-            py-expect: "(3, 10)"
-            implementation: cpython
           - os: ubuntu-latest
             python-version: "3.11"
             tox-env: py311
@@ -41,6 +36,11 @@ jobs:
             python-version: "3.14"
             tox-env: py314
             py-expect: "(3, 14)"
+            implementation: cpython
+          - os: ubuntu-latest
+            python-version: "3.15"
+            tox-env: py315
+            py-expect: "(3, 15)"
             implementation: cpython
           - os: ubuntu-latest
             python-version: "pypy-3.11"

@@ -30,8 +30,10 @@
 import argparse
 import ast
 import os
+import re
 import sys
 from configparser import ConfigParser
+from configparser import Error as ConfigParserError
 from typing import Dict, List, Sequence, Union
 
 try:
@@ -48,6 +50,7 @@ except ImportError:
 
 # docformatter Package Imports
 from docformatter import __pkginfo__
+from docformatter.constants import DEFAULT_REST_SECTION_ADORNS
 
 
 class Configurater:
@@ -105,7 +108,9 @@ class Configurater:
             if _arg == "--":
                 break
             if _arg == "--config":
-                # IndexError keeps the existing report for a missing value.
+                if _index + 1 == len(options):
+                    # Leave the missing path for argparse to report.
+                    return ""
                 config_file = str(options[_index + 1])
             elif _arg.startswith("--config="):
                 config_file = _arg[len("--config=") :]
@@ -156,6 +161,18 @@ class Configurater:
             self.parser.error(f"{option} in {self.config_file} must be two integers")
         return numbers
 
+    def _do_get_int_option(self, option: str, default: int) -> int:
+        """Return an integer option from the configuration file.
+
+        INI files give a str such as ``79``.  argparse does not convert a default, so
+        report a value that is not an integer here instead of raising.
+        """
+        value = self.flargs.get(option, default)
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            self.parser.error(f"{option} in {self.config_file} must be an integer")
+
     def do_parse_arguments(self) -> None:  # noqa: PLR0915
         """Parse configuration file and command line arguments."""
         changes = self.parser.add_mutually_exclusive_group()
@@ -183,7 +200,6 @@ class Configurater:
             "-r",
             "--recursive",
             action="store_true",
-            default=str(self.flargs.get("recursive", "false")).lower() == "true",
             help="drill down directories recursively",
         )
         self.parser.add_argument(
@@ -210,15 +226,22 @@ class Configurater:
             "(default: False)",
         )
 
+        _cli_check = False
         _cli_in_place = False
+        _cli_recursive = False
         if self.args_lst is not None:
             self.args = self.parser.parse_known_args(self.args_lst[1:])[0]
+            _cli_check = self.args.check
             _cli_in_place = self.args.in_place
+            _cli_recursive = self.args.recursive
             if not (self.args.in_place or self.args.check):
                 self.parser.set_defaults(
                     in_place=str(self.flargs.get("in-place", False)).lower() == "true",
                     check=str(self.flargs.get("check", False)).lower() == "true",
                 )
+        self.parser.set_defaults(
+            recursive=str(self.flargs.get("recursive", "false")).lower() == "true"
+        )
 
         # Default black line length is 88, so use this when not specified
         # otherwise use PEP-8 defaults
@@ -244,16 +267,13 @@ class Configurater:
             dest="rest_section_adorns",
             default=self.flargs.get(
                 "rest-section-adorns",
-                self.flargs.get(
-                    "rest_section_adorns",
-                    r"[!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~]{4,}",
-                ),
+                self.flargs.get("rest_section_adorns", DEFAULT_REST_SECTION_ADORNS),
             ),
             help="regex for identifying reST section header adornments",
         )
         self.parser.add_argument(
             "--wrap-summaries",
-            default=int(self.flargs.get("wrap-summaries", _default_wrap_summaries)),
+            default=self._do_get_int_option("wrap-summaries", _default_wrap_summaries),
             type=int,
             metavar="length",
             help="wrap long summary lines at this length; "
@@ -262,14 +282,24 @@ class Configurater:
         )
         self.parser.add_argument(
             "--wrap-descriptions",
-            default=int(
-                self.flargs.get("wrap-descriptions", _default_wrap_descriptions)
+            default=self._do_get_int_option(
+                "wrap-descriptions", _default_wrap_descriptions
             ),
             type=int,
             metavar="length",
             help="wrap descriptions at this length; "
             "set to 0 to disable wrapping (default: 72, 88 with --black "
             "option)",
+        )
+        self.parser.add_argument(
+            "--preserve-description-line-breaks",
+            action="store_true",
+            default=str(
+                self.flargs.get("preserve-description-line-breaks", "false")
+            ).lower()
+            == "true",
+            help="wrap plain description lines individually, "
+            "keeping existing line breaks",
         )
         self.parser.add_argument(
             "--force-wrap",
@@ -279,11 +309,25 @@ class Configurater:
             "result in a mess (default: False)",
         )
         self.parser.add_argument(
+            "--break-on-hyphens",
+            action=argparse.BooleanOptionalAction,
+            default=str(self.flargs.get("break-on-hyphens", "true")).lower() == "true",
+            help="let wrapping break a line after a hyphen in a word "
+            "(default: True)",
+        )
+        self.parser.add_argument(
+            "--break-long-words",
+            action=argparse.BooleanOptionalAction,
+            default=str(self.flargs.get("break-long-words", "true")).lower() == "true",
+            help="let wrapping split a word longer than the wrap length "
+            "(default: True)",
+        )
+        self.parser.add_argument(
             "--tab-width",
             type=int,
             dest="tab_width",
             metavar="width",
-            default=int(self.flargs.get("tab-width", 1)),
+            default=self._do_get_int_option("tab-width", 1),
             help="tabs in indentation are this many characters when "
             "wrapping lines (default: 1)",
         )
@@ -292,7 +336,8 @@ class Configurater:
             dest="post_description_blank",
             action="store_true",
             default=str(self.flargs.get("blank", "false")).lower() == "true",
-            help="add blank line after description (default: False)",
+            help="add a blank line between the description and the "
+            "closing triple quotes (default: False)",
         )
         self.parser.add_argument(
             "--pre-summary-newline",
@@ -380,10 +425,26 @@ class Configurater:
 
         if self.args_lst is not None:
             self.args = self.parser.parse_args(self.args_lst[1:])
-            # Standard in has no file to change, so drop a configured in-place
-            # mode.  An explicit --in-place still errors.
-            if "-" in self.args.files and not _cli_in_place:
-                self.args.in_place = False
+            config_name = os.path.basename(self.args.config)
+            if config_name in self.configuration_file_lst and not os.path.isfile(
+                self.args.config
+            ):
+                self.parser.error(f"--config: file not found: {self.args.config}")
+            try:
+                re.compile(self.args.rest_section_adorns)
+            except re.error as error:
+                self.parser.error(
+                    f"--rest-section-adorns: invalid regular expression: {error}"
+                )
+            # Keep plain stdin formatting independent of configured check,
+            # in-place, and recursive modes. Explicit CLI flags still apply.
+            if "-" in self.args.files:
+                if not _cli_check:
+                    self.args.check = False
+                if not _cli_in_place:
+                    self.args.in_place = False
+                if not _cli_recursive:
+                    self.args.recursive = False
 
         self._do_validate_range_arguments()
 
@@ -413,7 +474,10 @@ class Configurater:
         if argfile in (".docformatter.toml", "pyproject.toml"):
             self._do_read_toml_configuration()
         elif argfile in ("setup.cfg", "tox.ini"):
-            self._do_read_parser_configuration()
+            try:
+                self._do_read_parser_configuration()
+            except (ConfigParserError, UnicodeDecodeError) as exc:
+                self.parser.error(f"{self.config_file}: {exc}")
 
     def _do_read_toml_configuration(self) -> None:
         """Load configuration information from a *.toml file."""
@@ -430,13 +494,24 @@ class Configurater:
             )
             return
         with open(self.config_file, "rb") as f:
-            config = tomllib.load(f)
+            try:
+                config = tomllib.load(f)
+            except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+                self.parser.error(f"{self.config_file}: {exc}")
 
-        result = config.get("tool", {}).get("docformatter", None)
-        if result is not None:
-            self.flargs = {
-                k: v if isinstance(v, list) else str(v) for k, v in result.items()  # type: ignore
-            }
+        tool = config.get("tool", {})
+        if not isinstance(tool, dict):
+            self.parser.error(f"{self.config_file}: tool must be a table")
+
+        result = tool.get("docformatter")
+        if result is None:
+            return
+        if not isinstance(result, dict):
+            self.parser.error(f"{self.config_file}: tool.docformatter must be a table")
+
+        self.flargs = {
+            k: v if isinstance(v, list) else str(v) for k, v in result.items()  # type: ignore
+        }
 
     def _do_read_parser_configuration(self) -> None:
         """Load configuration information from a *.cfg or *.ini file."""
@@ -449,7 +524,18 @@ class Configurater:
             "docformatter",
         ]:
             if _section in config.sections():
-                self.flargs = {
-                    k: v if isinstance(v, list) else str(v)
-                    for k, v in config[_section].items()
-                }
+                # Keep lone % signs in any option as literal text, while %%
+                # and complete %(key)s references keep their INI meaning.
+                # Percent signs inside a key are part of its name.
+                overrides = {}
+                for option in config.options(_section):
+                    value = config.get(_section, option, raw=True)
+                    if "%" in value:
+                        overrides[option] = re.sub(
+                            r"%%|%\([^)]+\)s|%(?!\()",
+                            lambda m: "%%" if m[0] == "%" else m[0],
+                            value,
+                        )
+
+                # ConfigParser.set() rejects some valid keys, such as %(%%)s.
+                self.flargs = dict(config.items(_section, vars=overrides))

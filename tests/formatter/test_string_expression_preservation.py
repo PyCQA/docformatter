@@ -18,6 +18,7 @@ def format_source(source):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.1")
 @pytest.mark.parametrize(
     "source",
     [

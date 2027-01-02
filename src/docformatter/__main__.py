@@ -42,7 +42,10 @@ def _help():
 usage: docformatter [-h] [-i | -c] [-d] [-r] [-e [EXCLUDE ...]]
                     [-n [NON-CAP ...]] [-s [style]] [--rest-section-adorns REGEX]
                     [--black] [--wrap-summaries length]
-                    [--wrap-descriptions length] [--force-wrap]
+                    [--wrap-descriptions length]
+                    [--preserve-description-line-breaks] [--force-wrap]
+                    [--break-on-hyphens | --no-break-on-hyphens]
+                    [--break-long-words | --no-break-long-words]
                     [--tab-width width] [--blank] [--pre-summary-newline]
                     [--pre-summary-space] [--make-summary-multi-line]
                     [--close-quotes-on-newline] [--preserve-module-docstrings]
@@ -68,10 +71,11 @@ options:
 
   -s style, --style style
                         the docstring style to use when formatting parameter
-                        lists.  One of epytext, sphinx. (default: sphinx)
+                        lists.  One of epytext, sphinx, or google
+                        (partly supported). (default: sphinx)
   --rest-section-adorns REGEX
                         regular expression for identifying reST section adornments
-                        (default: [!\"#$%&'()*+,-./\\:;<=>?@[]^_`{|}~]{4,})
+                        (default: [!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~]{4,})
   --black               make formatting compatible with standard black options
                         (default: False)
   --wrap-summaries length
@@ -80,11 +84,21 @@ options:
   --wrap-descriptions length
                         wrap descriptions at this length; set to 0 to disable
                         wrapping (default: 72, 88 with --black option)
+  --preserve-description-line-breaks
+                        wrap plain description lines individually, keeping
+                        existing line breaks (default: False)
   --force-wrap          force descriptions to be wrapped even if it may result
                         in a mess (default: False)
+  --break-on-hyphens, --no-break-on-hyphens
+                        let wrapping break a line after a hyphen in a word
+                        (default: True)
+  --break-long-words, --no-break-long-words
+                        let wrapping split a word longer than the wrap length
+                        (default: True)
   --tab-width width     tabs in indentation are this many characters when
                         wrapping lines (default: 1)
-  --blank               add blank line after description (default: False)
+  --blank               add a blank line between the description and the
+                        closing triple quotes (default: False)
   --pre-summary-newline
                         add a newline before the summary of a multi-line
                         docstring (default: False)
@@ -135,11 +149,9 @@ def _main(argv, standard_out, standard_error, standard_in):
     )
 
     if "-" in configurator.args.files:
-        formator.do_format_standard_in(
-            configurator.parser,
-        )
-    else:
-        return formator.do_format_files()
+        return formator.do_format_standard_in(configurator.parser)
+
+    return formator.do_format_files()
 
 
 def main():

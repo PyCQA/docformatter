@@ -129,6 +129,7 @@ def test_do_skip_link(test_key, index):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.3.1")
 @pytest.mark.parametrize(
     "link",
     [
@@ -149,12 +150,26 @@ def test_do_find_complete_link(link):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.3")
+@pytest.mark.parametrize("text", ["详情请见", "詳しくは", "voilà"])
+def test_do_find_link_right_after_other_script(text):
+    """Find a link that follows non-ASCII text without a space."""
+    link = "https://domain.invalid/path"
+    start = 4 + len(text)
+    assert do_find_links(f"    {text}{link}\n") == [(start, start + len(link))]
+
+
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.3.3")
 @pytest.mark.parametrize(
     "text",
     [
         ".. _a link: no URL here",
         "`Link text without a URL`_",
         "A sentence with periods... and no link.",
+        "The settings are read from :file:`/etc/app/config.toml`.",
+        "Use the narrower scope profile:read instead.",
+        "The error is in path/to/file:12 or in my-file:12.",
     ],
 )
 def test_do_not_find_links_in_plain_text(text):
@@ -162,6 +177,7 @@ def test_do_not_find_links_in_plain_text(text):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_10.1.3.3")
 @pytest.mark.parametrize(
     "prefix",
     [

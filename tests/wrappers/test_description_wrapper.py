@@ -65,7 +65,6 @@ def test_do_close_description(test_key, text_index):
 
 
 @pytest.mark.integration
-@pytest.mark.order(2)
 @pytest.mark.parametrize(
     "test_key, force_wrap",
     [
@@ -86,6 +85,7 @@ def test_do_wrap_description(test_key, force_wrap):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.3")
 @pytest.mark.parametrize("marker", [r"\b", "\b"])
 @pytest.mark.parametrize("indentation", ["", "    "])
 def test_click_paragraph_keeps_lines_and_url(marker, indentation):
@@ -109,6 +109,7 @@ def test_click_paragraph_keeps_lines_and_url(marker, indentation):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.3")
 def test_click_marker_only_applies_at_start_of_a_paragraph():
     """Inline or escaped markers do not protect an ordinary paragraph."""
     for paragraph in [r"Ordinary \b text", r"\\b" + "\nOrdinary text"]:
@@ -117,6 +118,7 @@ def test_click_marker_only_applies_at_start_of_a_paragraph():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.1")
 def test_force_wrap_overrides_click_marker():
     """Explicit force wrapping keeps treating descriptions as ordinary prose."""
     result = do_wrap_description(
@@ -126,6 +128,7 @@ def test_force_wrap_overrides_click_marker():
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.3")
 @pytest.mark.parametrize(
     "source",
     [

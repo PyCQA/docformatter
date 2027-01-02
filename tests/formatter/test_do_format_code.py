@@ -52,7 +52,6 @@ with open("tests/_data/string_files/do_format_code.toml", "rb") as f:
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
 @pytest.mark.parametrize(
     "test_key, args",
     [
@@ -62,13 +61,7 @@ with open("tests/_data/string_files/do_format_code.toml", "rb") as f:
         ("class_docstring", NO_ARGS),
         ("newline_class_variable", NO_ARGS),
         ("newline_outside_docstring", NO_ARGS),
-        pytest.param(
-            "preserve_line_ending",
-            NO_ARGS,
-            marks=pytest.mark.skipif(
-                sys.platform != "win32", reason="Not running on Windows"
-            ),
-        ),
+        ("preserve_line_ending", NO_ARGS),
         ("non_docstring", NO_ARGS),
         ("tabbed_indentation", NO_ARGS),
         ("mixed_indentation", NO_ARGS),
@@ -153,6 +146,11 @@ with open("tests/_data/string_files/do_format_code.toml", "rb") as f:
         ("issue_343_return_raw_string", NO_ARGS),
         ("issue_343_call_argument", NO_ARGS),
         ("issue_315", NO_ARGS),
+        ("summary_title_ends_with_double_quote", NO_ARGS),
+        ("summary_sentence_ends_on_second_line", NO_ARGS),
+        ("summary_split_keeps_indentation_before_doctest", NO_ARGS),
+        ("module_docstring_after_blank_lines", NO_ARGS),
+        ("two_lines_between_stub_functions", NO_ARGS),
     ],
 )
 def test_do_format_code(test_key, test_args, args):
@@ -171,6 +169,7 @@ def test_do_format_code(test_key, test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("PEP_257_5.3", "docformatter_5.1.2")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("separator", ["", "    ", "\n"])
 def test_do_format_code_preserves_summary_paragraphs(test_args, args, separator):
@@ -200,7 +199,7 @@ def test_do_format_code_preserves_summary_paragraphs(test_args, args, separator)
 
 
 @pytest.mark.integration
-@pytest.mark.order(7)
+@pytest.mark.requirement("docformatter_6.9")
 @pytest.mark.parametrize("args", [NO_ARGS])
 def test_do_format_code_inline_comment_after_docstring(test_args, args):
     """Docstring followed by an inline comment round-trips unchanged.
@@ -221,19 +220,45 @@ def test_do_format_code_inline_comment_after_docstring(test_args, args):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_12.1.1")
 @pytest.mark.parametrize("args", [NO_ARGS])
-@pytest.mark.parametrize("prefix_lines", [0, 12])
-@pytest.mark.parametrize("blank_lines", [0, 1, 2, 3])
-@pytest.mark.parametrize("definition", ["def f():\n    pass\n", "class C:\n    pass\n"])
-def test_attribute_docstring_before_definition(
-    test_args, args, prefix_lines, blank_lines, definition
+@pytest.mark.parametrize(
+    "following",
+    [
+        "\n\ndef\tf():\n    pass\n",
+        "\n\nclass\tB:\n    pass\n",
+        "\n\n@dataclass\nclass B:\n    pass\n",
+        "\n\nasync def f():\n    pass\n",
+        "\n    @staticmethod\n    def f():\n        pass\n",
+    ],
+)
+def test_attribute_docstring_before_decorated_or_async_definition(
+    test_args, args, following
 ):
-    """Keep two blank lines before definitions regardless of docstring position."""
+    """Only top-level definitions need two blank lines after an attribute."""
     uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
-    prefix = "".join(f"_filler_{i} = {i}\n" for i in range(prefix_lines))
-    attribute = prefix + 'x = 1\n"""Docstring."""\n'
-    source = attribute + "\n" * blank_lines + definition
-    expected = attribute + "\n\n" + definition
+    source = 'class A:\n    x = 1\n    """Value."""\n' + following
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_12.1")
+@pytest.mark.parametrize("args", [NO_ARGS])
+def test_annotated_attribute_docstrings(test_args, args):
+    """Each annotated field has its own docstring, even without a default."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = (
+        "class User:\n"
+        '    """Account settings."""\n\n'
+        "    name: str\n"
+        '    """user name"""\n\n'
+        "    aliases: list[\n        str\n    ]\n"
+        '    """alternative names"""\n'
+    )
+    expected = source.replace("user name", "User name.").replace(
+        "alternative names", "Alternative names."
+    )
 
     result = uut._do_format_code(source)
 
@@ -242,6 +267,48 @@ def test_attribute_docstring_before_definition(
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.1")
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize(
+    "source",
+    [
+        'if enabled:\n    x: str\n"""unrelated"""\n',
+        'class User:\n    """User."""\n\n    name: str\n"""unrelated"""\n',
+        'x: int; print(42)\n"""unrelated"""\n',
+    ],
+)
+def test_string_outside_attribute_statement(test_args, args, source):
+    """A dedent or an intervening statement ends the field declaration."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_12.1.1")
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize("prefix_lines", [0, 12])
+@pytest.mark.parametrize("blank_lines", [0, 1, 2, 3])
+@pytest.mark.parametrize("definition", ["def f():\n    pass\n", "class C:\n    pass\n"])
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_attribute_docstring_before_definition(
+    test_args, args, prefix_lines, blank_lines, definition, newline
+):
+    """Keep two blank lines before definitions regardless of docstring position."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    prefix = "".join(f"_filler_{i} = {i}\n" for i in range(prefix_lines))
+    attribute = prefix + 'x = 1\n"""Docstring."""\n'
+    source = (attribute + "\n" * blank_lines + definition).replace("\n", newline)
+    expected = (attribute + "\n\n" + definition).replace("\n", newline)
+
+    result = uut._do_format_code(source)
+
+    assert result == expected
+    assert uut._do_format_code(result) == expected
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("PEP_257_6.1", "PEP_257_9.5", "docformatter_13.3")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("count", [1, 9])
 @pytest.mark.parametrize(
@@ -287,6 +354,29 @@ def test_blank_lines_kept_after_many_docstrings(
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_9.6")
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize("indentation", ["  ", "    ", "\t"])
+@pytest.mark.parametrize(
+    "source",
+    [
+        'def outer():\n    """Outer."""\n\n    def inner():\n        return 1\n',
+        'class Foo:\n    """Foo."""\n\n    def first(self):\n        """First."""\n\n'
+        '    @property\n    def second(self):\n        """Second."""\n',
+    ],
+)
+def test_nested_definition_blank_line_kept_any_indentation(
+    test_args, args, source, indentation
+):
+    """Keep the blank line before a nested definition for any indentation."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = source.replace("    ", indentation)
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_9.6")
 @pytest.mark.parametrize("args", [NO_ARGS, ["--blank", ""]])
 @pytest.mark.parametrize(
     "source",
@@ -307,11 +397,29 @@ def test_nested_definition_blank_line_kept(test_args, args, source):
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("PEP_257_9.5")
+@pytest.mark.parametrize("args", [NO_ARGS])
+@pytest.mark.parametrize("last_line", ["class body.", "def line.", "async def line."])
+def test_docstring_text_is_not_a_nested_definition(test_args, args, last_line):
+    """Add no blank line when the last docstring line only reads like a definition."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = (
+        "def outer(token):\n"
+        '    """Return the first token of the statement that directly follows the whole\n'
+        f'    {last_line}"""\n'
+        "    return token\n"
+    )
+
+    assert uut._do_format_code(source) == source
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.3.1")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("indentation", ["", "    "])
 @pytest.mark.parametrize("target", [".. _a long link reference:", ".. _a.link:"])
 def test_keep_long_hyperlink_target_together(test_args, args, indentation, target):
-    """Preserve hyperlink targets (issue #269, requirement 10.1.3)."""
+    """Preserve hyperlink targets (issue #269)."""
     uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
     url = (
         "https://domain.invalid/with/a/really/very/long/path/that/exceeds/normal/width"
@@ -331,6 +439,7 @@ def test_keep_long_hyperlink_target_together(test_args, args, indentation, targe
 
 
 @pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1.3")
 @pytest.mark.parametrize("args", [NO_ARGS])
 @pytest.mark.parametrize("indentation", ["", "    "])
 @pytest.mark.parametrize("summary", ["Summary.\n\n", ""])
@@ -358,3 +467,28 @@ def test_preserve_click_no_wrap_paragraphs(test_args, args, indentation, summary
     assert protected.replace("\n", "\n" + indentation) in result
     assert "Ordinary text continues here." in result
     assert uut._do_format_code(result) == result
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2.1")
+@pytest.mark.parametrize("args", [NO_ARGS])
+def test_inline_literal_in_one_line_docstring(test_args, args):
+    """Keep the directive inside the literal on a single line (issue #353)."""
+    source = 'def f():\n    """Return the ``.. deprecated::`` block."""\n    pass\n'
+    formatter = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    formatted = formatter._do_format_code(source)
+    assert formatted == source
+    assert formatter._do_format_code(formatted) == source
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_13.5")
+@pytest.mark.parametrize("args", [NO_ARGS])
+def test_format_docstring_with_spaced_equal_sign(test_args, args):
+    """Format a docstring whose text has an equal sign with spaces around it."""
+    uut = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    source = 'def f():\n    """return x = 1"""\n    return 1\n'
+
+    assert uut._do_format_code(source) == (
+        'def f():\n    """Return x = 1."""\n    return 1\n'
+    )

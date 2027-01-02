@@ -1,0 +1,55 @@
+# This workflow runs when something is merged to master.
+#
+# It keeps one release pull request up to date:
+# - fix:, perf: and revert: changes lead to a micro release.
+# - feat: changes lead to a minor release, replacing any micro release.
+# - Other changes do not lead to a release, but are listed in the next one.
+#
+# The release branch is rebuilt from master every time, so changes made to it by
+# hand are lost. The changelog uses the current pull request titles: to correct an
+# entry, edit the title of the merged pull request and run this workflow by hand.
+#
+# For any other version, run: python scripts/release.py prepare X.Y.Z
+# While a release pull request that was opened by a person is open, this workflow
+# leaves it alone and closes its own.
+#
+# Merging the release pull request starts do-release.yml.
+#
+# This needs "Allow GitHub Actions to create and approve pull requests" to be
+# enabled in the repository settings.
+name: Prepare Release Workflow
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: prepare-release
+
+jobs:
+  prepare_release:
+    name: Update release pull request
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # The credentials are kept so that the release branch can be pushed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Update release pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: python3 scripts/release.py auto

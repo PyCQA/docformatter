@@ -30,6 +30,9 @@
 import re
 import textwrap
 
+# docformatter Package Imports
+import docformatter.strings as _strings
+
 
 def do_unwrap_summary(summary: str) -> str:
     r"""Return summary with newlines removed in preparation for wrapping.
@@ -52,6 +55,7 @@ def do_wrap_summary(
     initial_indent: str,
     subsequent_indent: str,
     wrap_length: int,
+    break_after_colon: bool = True,
 ) -> str:
     """Return line-wrapped summary text.
 
@@ -68,6 +72,8 @@ def do_wrap_summary(
         The indentation string for all the other lines of the summary.
     wrap_length : int
         The column position to wrap the summary lines.
+    break_after_colon : bool
+        Whether a wrapped line may end with a colon.
 
     Returns
     -------
@@ -75,11 +81,32 @@ def do_wrap_summary(
         The summary text from the docstring wrapped at wrap_length columns.
     """
     if wrap_length > 0:
-        return textwrap.fill(
-            do_unwrap_summary(summary),
+        text = do_unwrap_summary(summary)
+        options = _strings.get_textwrap_options()
+        wrapped = textwrap.fill(
+            text,
             width=wrap_length,
             initial_indent=initial_indent,
             subsequent_indent=subsequent_indent,
-        ).strip()
+            **options,
+        )
+        if not break_after_colon and re.search(r": ?\n", wrapped):
+            # Join each colon to the next word so that textwrap can't split them.
+            # Splitting a long word can still leave the colon at the end of a line.
+            # Keep long words whole in that case.
+            joined = re.sub(r":\s+", ":\0", text)
+            for break_long_words in (options["break_long_words"], False):
+                options["break_long_words"] = break_long_words
+                wrapped = textwrap.fill(
+                    joined,
+                    width=wrap_length,
+                    initial_indent=initial_indent,
+                    subsequent_indent=subsequent_indent,
+                    **options,
+                )
+                if not re.search(r":[\0 ]?\n", wrapped):
+                    break
+            wrapped = wrapped.replace("\0", " ")
+        return wrapped.strip()
     else:
         return summary

@@ -1,4 +1,5 @@
 [is_double_dot_directive]
+requirements = ["docformatter_10.1.1"]
 instring = """
 This is a docstring that contains a reST directive.
 
@@ -12,6 +13,7 @@ This is the part of the docstring that follows the reST directive.
 expected = [53, 136]
 
 [is_double_dot_directive_indented]
+requirements = ["docformatter_10.1.1"]
 instring = """
 ``pattern`` is considered as an URL only if it is parseable as such and starts with
 ``http://`` or ``https://``.
@@ -26,6 +28,7 @@ instring = """
 expected = [114, 499]
 
 [is_inline_directive]
+requirements = ["docformatter_10.1.1"]
 instring = """
 These are some reST directives that need to be retained even if it means not wrapping the line they are found on.
 Constructs and returns a :class:`QuadraticCurveTo <QuadraticCurveTo>`.
@@ -34,6 +37,7 @@ Register ``..click:example::`` and ``.. click:run::`` directives, augmented with
 expected = [145, 183]
 
 [is_double_backtick_directive]
+requirements = ["docformatter_10.1.1"]
 instring = """
 By default we choose to exclude:
 

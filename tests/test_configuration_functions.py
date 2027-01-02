@@ -42,9 +42,11 @@ from docformatter.configuration import Configurater
 WRAP_72 = 72
 WRAP_80 = 80
 WRAP_88 = 88
+ARGUMENT_ERROR = 2
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.7")
 def test_do_read_toml_configuration():
     uut = Configurater([""])
     uut.config_file = "./tests/_data/pyproject.toml"
@@ -63,6 +65,7 @@ def test_do_read_toml_configuration():
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.7")
 @pytest.mark.parametrize(
     "config_file",
     [
@@ -88,7 +91,7 @@ def test_do_read_parser_configuration(config_file):
 
 
 @pytest.mark.integration
-@pytest.mark.order(1)
+@pytest.mark.requirement("docformatter_11.7")
 @pytest.mark.parametrize(
     "config_file",
     [
@@ -124,6 +127,8 @@ def test_do_read_configuration_file(config_file):
 class TestConfigurater:
     """Class for testing configuration functions."""
 
+    @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7")
     @pytest.mark.parametrize("explicit", [False, True])
     def test_dedicated_toml(self, tmp_path, monkeypatch, explicit):
         monkeypatch.chdir(tmp_path)
@@ -139,7 +144,7 @@ class TestConfigurater:
         assert config.args.wrap_summaries == (71 if explicit else 43)
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
+    @pytest.mark.requirement("docformatter_11.7")
     def test_initialize_configurator_with_default(self):
         """Return a Configurater() instance using default pyproject.toml."""
         argb = [
@@ -154,7 +159,7 @@ class TestConfigurater:
         assert uut.config_file == "./pyproject.toml"
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
+    @pytest.mark.requirement("docformatter_11.7")
     def test_initialize_configurator_with_pyproject_toml(self):
         """Return a Configurater() instance loaded from a pyproject.toml."""
         argb = [
@@ -185,7 +190,7 @@ class TestConfigurater:
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
+    @pytest.mark.requirement("docformatter_11.7")
     def test_initialize_configurator_with_setup_cfg(self):
         """Return docformatter configuration loaded from a setup.cfg file."""
         argb = [
@@ -207,7 +212,7 @@ class TestConfigurater:
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
+    @pytest.mark.requirement("docformatter_11.7")
     def test_initialize_configurator_with_tox_ini(self):
         """Return docformatter configuration loaded from a tox.ini file."""
         argb = [
@@ -229,7 +234,7 @@ class TestConfigurater:
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
+    @pytest.mark.requirement("docformatter_11.7")
     def test_unsupported_config_file(self):
         """Return empty configuration dict when file is unsupported."""
         argb = [
@@ -247,7 +252,7 @@ class TestConfigurater:
         assert uut.flargs == {}
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
+    @pytest.mark.requirement("docformatter_11.7.1")
     def test_cli_override_config_file(self):
         """Command line arguments override configuration file options."""
         argb = [
@@ -288,7 +293,7 @@ class TestConfigurater:
         assert not uut.args.non_strict
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
+    @pytest.mark.requirement("docformatter_11.4")
     def test_only_format_in_line_range(self, capsys):
         """Only format docstrings in line range."""
         argb = [
@@ -306,7 +311,7 @@ class TestConfigurater:
         assert uut.args.line_range == [1, 3]
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
+    @pytest.mark.requirement("docformatter_11.4")
     def test_low_line_range_is_zero(self, capsys):
         """Raise parser error if the first value for the range is zero."""
         argb = [
@@ -327,7 +332,7 @@ class TestConfigurater:
         assert "--range must be positive numbers" in err
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
+    @pytest.mark.requirement("docformatter_11.4")
     def test_low_line_range_greater_than_high_line_range(self, capsys):
         """Raise parser error if first value for range > than second."""
         argb = [
@@ -350,7 +355,7 @@ class TestConfigurater:
         )
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
+    @pytest.mark.requirement("docformatter_11.3")
     def test_only_format_in_length_range(self, capsys):
         """Only format docstrings in length range."""
         argb = [
@@ -368,7 +373,7 @@ class TestConfigurater:
         assert uut.args.length_range == [25, 55]
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
+    @pytest.mark.requirement("docformatter_11.3")
     def test_low_length_range_is_zero(self, capsys):
         """Raise parser error if the first value for the length range = 0."""
         argb = [
@@ -389,7 +394,7 @@ class TestConfigurater:
         assert "--docstring-length must be positive numbers" in err
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
+    @pytest.mark.requirement("docformatter_11.3")
     def test_low_length_range_greater_than_high_length_range(self, capsys):
         """Raise parser error if first value for range > second value."""
         argb = [
@@ -413,7 +418,11 @@ class TestConfigurater:
         )
 
     @pytest.mark.integration
-    @pytest.mark.order(1)
+    @pytest.mark.requirement(
+        "docformatter_10.5.1",
+        "docformatter_10.5.2",
+        "docformatter_10.5.3",
+    )
     @pytest.mark.parametrize(
         "config",
         [
@@ -433,7 +442,7 @@ class TestConfigurater:
             "-c",
             "--black",
             "--config",
-            "/tmp/pyproject.toml",
+            temporary_pyproject_toml,
             "",
         ]
         uut = Configurater(argb)
@@ -444,7 +453,7 @@ class TestConfigurater:
         assert uut.args.wrap_descriptions == WRAP_88
 
     @pytest.mark.integration
-    @pytest.mark.order(2)
+    @pytest.mark.requirement("docformatter_10.5", "docformatter_11.7")
     @pytest.mark.parametrize(
         "config",
         [
@@ -465,7 +474,7 @@ wrap-summaries = 80
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/pyproject.toml",
+            temporary_pyproject_toml,
             "",
         ]
 
@@ -482,7 +491,7 @@ wrap-summaries = 80
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(2)
+    @pytest.mark.requirement("docformatter_10.5", "docformatter_11.7")
     @pytest.mark.parametrize(
         "config",
         [
@@ -503,7 +512,7 @@ wrap-descriptions = 80
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/setup.cfg",
+            temporary_setup_cfg,
             "",
         ]
 
@@ -520,7 +529,7 @@ wrap-descriptions = 80
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(2)
+    @pytest.mark.requirement("docformatter_11.5", "docformatter_11.7")
     @pytest.mark.parametrize(
         "config",
         [
@@ -546,7 +555,7 @@ exclude = ["src/", "tests/"]
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/pyproject.toml",
+            temporary_pyproject_toml,
             "",
         ]
 
@@ -556,7 +565,7 @@ exclude = ["src/", "tests/"]
         assert uut.args.check
         assert not uut.args.in_place
         assert uut.args_lst == argb
-        assert uut.config_file == "/tmp/pyproject.toml"
+        assert uut.config_file == temporary_pyproject_toml
         assert uut.flargs == {
             "recursive": "True",
             "check": "True",
@@ -565,7 +574,7 @@ exclude = ["src/", "tests/"]
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(2)
+    @pytest.mark.requirement("docformatter_11.5", "docformatter_11.7")
     @pytest.mark.parametrize(
         "config",
         [
@@ -591,7 +600,7 @@ exclude = ["src/", "tests/"]
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/setup.cfg",
+            temporary_setup_cfg,
             "",
         ]
 
@@ -601,7 +610,7 @@ exclude = ["src/", "tests/"]
         assert uut.args.check
         assert not uut.args.in_place
         assert uut.args_lst == argb
-        assert uut.config_file == "/tmp/setup.cfg"
+        assert uut.config_file == temporary_setup_cfg
         assert uut.flargs == {
             "recursive": "true",
             "check": "true",
@@ -610,7 +619,7 @@ exclude = ["src/", "tests/"]
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
+    @pytest.mark.requirement("docformatter_4.5.2.2")
     def test_non_capitalize_words(self, capsys):
         """Read list of words not to capitalize.
 
@@ -632,7 +641,7 @@ exclude = ["src/", "tests/"]
         assert uut.args.non_cap == ["qBittorrent", "eBay", "iPad"]
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
+    @pytest.mark.requirement("docformatter_4.5.2.2", "docformatter_11.7")
     @pytest.mark.parametrize(
         "config",
         [
@@ -658,7 +667,7 @@ non-cap = ["qBittorrent", "iPad", "iOS", "eBay"]
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/pyproject.toml",
+            temporary_pyproject_toml,
             "",
         ]
 
@@ -668,7 +677,7 @@ non-cap = ["qBittorrent", "iPad", "iOS", "eBay"]
         assert uut.args.check
         assert not uut.args.in_place
         assert uut.args_lst == argb
-        assert uut.config_file == "/tmp/pyproject.toml"
+        assert uut.config_file == temporary_pyproject_toml
         assert uut.flargs == {
             "recursive": "True",
             "check": "True",
@@ -677,7 +686,7 @@ non-cap = ["qBittorrent", "iPad", "iOS", "eBay"]
         }
 
     @pytest.mark.integration
-    @pytest.mark.order(0)
+    @pytest.mark.requirement("docformatter_4.5.2.2", "docformatter_11.7")
     @pytest.mark.parametrize(
         "config",
         [
@@ -703,7 +712,7 @@ non-cap = ["qBittorrent", "iPad", "iOS", "eBay"]
             "/path/to/docformatter",
             "-c",
             "--config",
-            "/tmp/setup.cfg",
+            temporary_setup_cfg,
             "",
         ]
 
@@ -713,7 +722,7 @@ non-cap = ["qBittorrent", "iPad", "iOS", "eBay"]
         assert uut.args.check
         assert not uut.args.in_place
         assert uut.args_lst == argb
-        assert uut.config_file == "/tmp/setup.cfg"
+        assert uut.config_file == temporary_setup_cfg
         assert uut.flargs == {
             "recursive": "true",
             "check": "true",
@@ -729,6 +738,7 @@ class TestMissingTomlSupport:
     """
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.3")
     def test_says_so_when_toml_support_is_missing(self, tmp_path, capsys):
         """Warn on stderr instead of silently dropping the settings."""
         # Third Party Imports
@@ -756,6 +766,7 @@ class TestMissingTomlSupport:
         assert uut.args.wrap_summaries == 79
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.3")
     def test_stays_quiet_when_toml_support_is_present(self, tmp_path, capsys):
         """Say nothing on the happy path."""
         config_file = tmp_path / "pyproject.toml"
@@ -789,6 +800,7 @@ class TestRestSectionAdornsConfigKey:
     """
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_10.7.1.1", "docformatter_11.7")
     def test_hyphenated_key_is_honored(self, tmp_path):
         """Read the documented, hyphenated key from pyproject.toml."""
         config_file = _write_pyproject(tmp_path, 'rest-section-adorns = "[!]{4,}"\n')
@@ -800,6 +812,7 @@ class TestRestSectionAdornsConfigKey:
         assert uut.args.rest_section_adorns == "[!]{4,}"
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_10.7.1.1", "docformatter_11.7")
     def test_underscored_key_is_still_honored(self, tmp_path):
         """Keep reading the undocumented, underscored key."""
         config_file = _write_pyproject(tmp_path, 'rest_section_adorns = "[@]{4,}"\n')
@@ -810,6 +823,7 @@ class TestRestSectionAdornsConfigKey:
         assert uut.args.rest_section_adorns == "[@]{4,}"
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_10.7.1.1", "docformatter_11.7")
     def test_hyphenated_key_wins_over_underscored_key(self, tmp_path):
         """Prefer the documented spelling when a file carries both."""
         config_file = _write_pyproject(
@@ -823,6 +837,7 @@ class TestRestSectionAdornsConfigKey:
         assert uut.args.rest_section_adorns == "[!]{4,}"
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_10.7.1.1")
     def test_default_is_used_when_key_is_absent(self, tmp_path):
         """Fall back to the default adornment regex."""
         config_file = _write_pyproject(tmp_path, 'wrap-summaries = "79"\n')
@@ -833,6 +848,34 @@ class TestRestSectionAdornsConfigKey:
         assert uut.args.rest_section_adorns == DEFAULT_ADORNS
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7")
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    @pytest.mark.parametrize(
+        "value,expected",
+        [
+            ("[!%&]+", "[!%&]+"),
+            ("[!%%&]+", "[!%&]+"),
+            ("[%(mark)s%&]+", "[!%&]+"),
+        ],
+        ids=["literal", "escaped", "reference"],
+    )
+    def test_ini_percent_in_rest_section_adorns(
+        self, tmp_path, filename, value, expected
+    ):
+        """Keep a literal percent sign in an INI option other than a list."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            "[docformatter]\nmark = !\n" + f"rest-section-adorns = {value}\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["docformatter", "--config", str(config_file), "file.py"])
+        uut.do_parse_arguments()
+
+        assert uut.args.rest_section_adorns == expected
+
+    @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.1")
     def test_command_line_overrides_the_configuration_file(self, tmp_path):
         """Let --rest-section-adorns beat the configuration file."""
         config_file = _write_pyproject(tmp_path, 'rest-section-adorns = "[!]{4,}"\n')
@@ -850,6 +893,23 @@ class TestRestSectionAdornsConfigKey:
         uut.do_parse_arguments()
 
         assert uut.args.rest_section_adorns == "[~]{4,}"
+
+    @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_10.7.1.1")
+    def test_invalid_regex_is_an_error(self, capsys):
+        """Report an invalid regex as a command line error."""
+        uut = Configurater(
+            ["/path/to/docformatter", "--rest-section-adorns", "[=", "file.py"]
+        )
+
+        with pytest.raises(SystemExit) as error:
+            uut.do_parse_arguments()
+
+        assert error.value.code == 2
+        assert (
+            "--rest-section-adorns: invalid regular expression"
+            in capsys.readouterr().err
+        )
 
 
 # filename, configuration body, and the flargs each file type produces.
@@ -886,6 +946,27 @@ def _run_docformatter(arguments, directory):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.7.3")
+@pytest.mark.parametrize("filename", ["pyproject.toml", "setup.cfg", "tox.ini"])
+def test_invalid_config_encoding(tmp_path, monkeypatch, filename):
+    """Report undecodable configuration files without a traceback."""
+    monkeypatch.setenv("PYTHONUTF8", "1")
+    (tmp_path / filename).write_bytes(b"# caf\xe9\n")
+    source = tmp_path / "example.py"
+    source.write_bytes(b'"""summary"""\n')
+
+    result = _run_docformatter(
+        ["--config", filename, "--in-place", source.name], tmp_path
+    )
+
+    assert result.returncode == ARGUMENT_ERROR
+    assert filename in result.stderr
+    assert "Traceback" not in result.stderr
+    assert source.read_bytes() == b'"""summary"""\n'
+
+
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.7.1")
 @pytest.mark.parametrize(
     "configured_mode, cli_mode",
     [("check", "--in-place"), ("in-place", "--check")],
@@ -907,6 +988,40 @@ def test_cli_mode_overrides_configured_mode(tmp_path, configured_mode, cli_mode)
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.8")
+@pytest.mark.parametrize(
+    "flags, expected_code, expected_out, expected_err",
+    [
+        ([], None, '"""Hello."""\n', ""),
+        (["--check"], 3, "", "-\n"),
+    ],
+    ids=["format", "explicit-check"],
+)
+def test_configured_check_with_standard_in(
+    tmp_path, monkeypatch, flags, expected_code, expected_out, expected_err
+):
+    """Only enable check mode on standard input when explicitly requested."""
+    (tmp_path / "pyproject.toml").write_text(
+        "[tool.docformatter]\ncheck = true\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+    stdout = io.StringIO()
+    stderr = io.StringIO()
+
+    result = main._main(
+        argv=["docformatter", *flags, "-"],
+        standard_out=stdout,
+        standard_error=stderr,
+        standard_in=io.StringIO('"""hello"""\n'),
+    )
+
+    assert result == expected_code
+    assert stdout.getvalue() == expected_out
+    assert stderr.getvalue() == expected_err
+
+
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.8")
 def test_configured_in_place_formats_standard_in(tmp_path, monkeypatch):
     """Standard in is formatted when only the config file sets in-place."""
     (tmp_path / "setup.cfg").write_text(
@@ -927,6 +1042,7 @@ def test_configured_in_place_formats_standard_in(tmp_path, monkeypatch):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.8")
 def test_explicit_in_place_with_standard_in_is_an_error(tmp_path, monkeypatch, capsys):
     """An explicit --in-place with standard in is still an error."""
     (tmp_path / "setup.cfg").write_text(
@@ -946,10 +1062,66 @@ def test_explicit_in_place_with_standard_in_is_an_error(tmp_path, monkeypatch, c
     assert "--in-place cannot be used with standard input" in capsys.readouterr().err
 
 
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.8")
+def test_configured_recursive_formats_standard_in(tmp_path, monkeypatch):
+    """Standard in is formatted when only the config file sets recursive."""
+    (tmp_path / "setup.cfg").write_text(
+        "[docformatter]\nrecursive = true\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+    standard_out = io.StringIO()
+
+    result = main._main(
+        argv=["docformatter", "-"],
+        standard_out=standard_out,
+        standard_error=io.StringIO(),
+        standard_in=io.StringIO('def f():\n    """   Hello.   """\n'),
+    )
+
+    assert result is None
+    assert standard_out.getvalue() == 'def f():\n    """Hello."""\n'
+
+
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.8")
+def test_explicit_recursive_with_standard_in_is_an_error(tmp_path, monkeypatch, capsys):
+    """An explicit --recursive with standard in is still an error."""
+    (tmp_path / "setup.cfg").write_text(
+        "[docformatter]\nrecursive = true\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(SystemExit) as excinfo:
+        main._main(
+            argv=["docformatter", "--recursive", "-"],
+            standard_out=io.StringIO(),
+            standard_error=io.StringIO(),
+            standard_in=io.StringIO('def f():\n    """   Hello.   """\n'),
+        )
+
+    assert excinfo.value.code == 2
+    assert "--recursive cannot be used with standard input" in capsys.readouterr().err
+
+
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.6", "docformatter_11.7")
+def test_configured_recursive_is_kept_for_files(tmp_path):
+    """A recursive mode set in the config file still applies to file arguments."""
+    config_file = tmp_path / "setup.cfg"
+    config_file.write_text("[docformatter]\nrecursive = true\n", encoding="utf-8")
+
+    config = Configurater(["docformatter", "--config", str(config_file), "src"])
+    config.do_parse_arguments()
+
+    assert config.args.recursive
+
+
 class TestConfigArgument:
     """Class for testing the two --config spellings accepted by argparse."""
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.2")
     @CONFIG_CASES
     @CONFIG_ARGUMENTS
     def test_supported_file_is_read(
@@ -969,6 +1141,7 @@ class TestConfigArgument:
         assert uut.args.post_description_blank
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.2")
     @CONFIG_ARGUMENTS
     def test_explicit_path_wins_over_autodiscovery(
         self, tmp_path, monkeypatch, config_arguments
@@ -1001,6 +1174,7 @@ class TestConfigArgument:
         assert uut.args.wrap_summaries == 70
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.2")
     @CONFIG_ARGUMENTS
     def test_unsupported_file_is_still_ignored(self, tmp_path, config_arguments):
         """Keep ignoring files outside the documented set of names."""
@@ -1017,6 +1191,85 @@ class TestConfigArgument:
         assert not uut.args.post_description_blank
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.3")
+    @CONFIG_ARGUMENTS
+    def test_nonexistent_config_file(self, tmp_path, config_arguments, capsys):
+        """Reject an explicit missing config before changing the input file."""
+        config_file = tmp_path / "pyproject.toml"
+        source = tmp_path / "example.py"
+        original = '"""hello world"""\n'
+        source.write_text(original, encoding="utf-8")
+        args = [
+            "docformatter",
+            "--in-place",
+            *config_arguments(str(config_file)),
+            str(source),
+        ]
+
+        with pytest.raises(SystemExit) as excinfo:
+            main._main(args, sys.stdout, sys.stderr, sys.stdin)
+
+        assert excinfo.value.code == 2
+        assert str(config_file) in capsys.readouterr().err
+        assert source.read_text(encoding="utf-8") == original
+
+    @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.3")
+    @pytest.mark.parametrize(
+        "filename, contents",
+        [
+            ("pyproject.toml", "[tool.docformatter]\nblank =\n"),
+            ("setup.cfg", "[docformatter\nblank = true\n"),
+            ("tox.ini", "[docformatter]\nexclude = %(missing)s\n"),
+        ],
+    )
+    def test_invalid_config_syntax(self, tmp_path, capsys, filename, contents):
+        """Report the offending file without a parser traceback."""
+        config_file = tmp_path / filename
+        config_file.write_text(contents, encoding="utf-8")
+
+        with pytest.raises(SystemExit) as excinfo:
+            Configurater(["docformatter", "--config", str(config_file), "example.py"])
+
+        assert excinfo.value.code == ARGUMENT_ERROR
+        assert str(config_file) in capsys.readouterr().err
+
+    @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.3")
+    @pytest.mark.parametrize(
+        "contents, section",
+        [
+            ("tool = false", "tool"),
+            ("[tool]\ndocformatter = true", "tool.docformatter"),
+            ("[[tool.docformatter]]\nblank = true", "tool.docformatter"),
+        ],
+    )
+    def test_invalid_toml_section(self, tmp_path, capsys, contents, section):
+        """Report a non-table section as a configuration error."""
+        config_file = tmp_path / "pyproject.toml"
+        config_file.write_text(contents, encoding="utf-8")
+
+        with pytest.raises(SystemExit) as excinfo:
+            Configurater(["docformatter", "--config", str(config_file), "example.py"])
+
+        assert excinfo.value.code == ARGUMENT_ERROR
+        stderr = capsys.readouterr().err
+        assert str(config_file) in stderr
+        assert f"{section} must be a table" in stderr
+
+    @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.3")
+    def test_missing_config_path(self, capsys):
+        """Report a trailing --config as a command line error."""
+        with pytest.raises(SystemExit) as excinfo:
+            uut = Configurater(["docformatter", "example.py", "--config"])
+            uut.do_parse_arguments()
+
+        assert excinfo.value.code == 2
+        assert "argument --config: expected one argument" in capsys.readouterr().err
+
+    @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.2")
     def test_mixed_repeated_config_uses_the_last_value(self, tmp_path):
         """Load the same file argparse reports when --config is repeated."""
         first = tmp_path / "first" / "pyproject.toml"
@@ -1042,6 +1295,7 @@ class TestConfigArgument:
         assert uut.flargs == {"blank": "True"}
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.2")
     def test_stops_at_end_of_options(self, tmp_path):
         """Ignore --config looking tokens that argparse treats as file names."""
         requested = tmp_path / "pyproject.toml"
@@ -1063,6 +1317,7 @@ class TestConfigArgument:
         assert uut.flargs == {"blank": "True"}
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.2")
     def test_program_name_is_not_read_as_the_argument(self, tmp_path, monkeypatch):
         """Start scanning after the program name argparse would ignore."""
         monkeypatch.chdir(tmp_path)
@@ -1076,6 +1331,7 @@ class TestConfigArgument:
         assert uut.args.post_description_blank
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.7.2")
     @CONFIG_CASES
     @CONFIG_ARGUMENTS
     def test_supported_file_is_applied_by_the_command(
@@ -1095,6 +1351,7 @@ class TestConfigArgument:
         assert (tmp_path / "target.py").read_text(encoding="utf-8") == BLANK_SOURCE
 
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.7.2")
     def test_explicit_path_beats_directory_file_on_the_command_line(self, tmp_path):
         """Prefer the requested file over the directory one end to end."""
         (tmp_path / "pyproject.toml").write_text(
@@ -1130,6 +1387,7 @@ class TestListOptionsFromConfigFile:
     """Class for testing list options read from a configuration file."""
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7")
     @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
     @INI_LIST_VALUES
     def test_ini_list_options_are_lists(self, tmp_path, filename, value, expected):
@@ -1147,6 +1405,50 @@ class TestListOptionsFromConfigFile:
         assert uut.args.non_cap == expected
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7")
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    def test_ini_percent_in_list_options(self, tmp_path, filename):
+        """Keep literal percent signs alongside INI escapes and substitutions."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            "[docformatter]\n"
+            "base = build\n"
+            'exclude = ["100%-done", "%(base)s", "50%%"]\n'
+            "non-cap = 100%-done %(base)s 50%%\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["docformatter", "--config", str(config_file), "file.py"])
+        uut.do_parse_arguments()
+
+        assert uut.args.exclude == ["100%-done", "build", "50%"]
+        assert uut.args.non_cap == ["100%-done", "build", "50%"]
+
+    @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7")
+    @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
+    @pytest.mark.parametrize("key", ["dir%name", "%%"])
+    def test_ini_percent_in_interpolation_keys(self, tmp_path, filename, key):
+        """Preserve percent signs in option names referenced by list values."""
+        config_file = tmp_path / filename
+        config_file.write_text(
+            "[DEFAULT]\n"
+            f"{key} = build\n"
+            "dir%%name = dist\n"
+            "[docformatter]\n"
+            f"exclude = %({key})s\n"
+            f"non-cap = 100%-done %({key})s\n",
+            encoding="utf-8",
+        )
+
+        uut = Configurater(["docformatter", "--config", str(config_file), "file.py"])
+        uut.do_parse_arguments()
+
+        assert uut.args.exclude == ["build"]
+        assert uut.args.non_cap == ["100%-done", "build"]
+
+    @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7")
     @pytest.mark.parametrize(
         "value,expected",
         [('"build"', ["build"]), ('["build", "dist"]', ["build", "dist"])],
@@ -1165,6 +1467,7 @@ class TestListOptionsFromConfigFile:
         assert uut.args.non_cap == expected
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7")
     @pytest.mark.parametrize("filename", ["setup.cfg", "tox.ini"])
     @pytest.mark.parametrize(
         "value",
@@ -1186,6 +1489,7 @@ class TestListOptionsFromConfigFile:
         assert uut.args.length_range == [10, 20]
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7")
     @pytest.mark.parametrize("value", ["[10, 20]", '"10 20"'], ids=["array", "string"])
     def test_toml_int_pair_options_are_ints(self, tmp_path, value):
         """Read range and docstring-length from pyproject.toml as two ints."""
@@ -1200,6 +1504,7 @@ class TestListOptionsFromConfigFile:
         assert uut.args.length_range == [10, 20]
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.3")
     def test_ini_int_pair_option_needs_two_values(self, tmp_path, capsys):
         """Report a clean error when range holds a single value."""
         config_file = tmp_path / "setup.cfg"
@@ -1212,6 +1517,7 @@ class TestListOptionsFromConfigFile:
         assert "must be two integers" in capsys.readouterr().err
 
     @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.1")
     def test_cli_int_pair_overrides_config(self, tmp_path):
         """Let the command line range win over the configuration file."""
         config_file = tmp_path / "setup.cfg"
@@ -1232,7 +1538,35 @@ class TestListOptionsFromConfigFile:
 
         assert uut.args.line_range == [1, 3]
 
+    @pytest.mark.unit
+    @pytest.mark.requirement("docformatter_11.7.3")
+    @pytest.mark.parametrize(
+        "option",
+        ["wrap-summaries", "wrap-descriptions", "tab-width"],
+    )
+    @pytest.mark.parametrize(
+        "value",
+        ["79  # width", "", "x"],
+        ids=["comment", "empty", "word"],
+    )
+    def test_ini_int_option_must_be_an_integer(self, tmp_path, capsys, option, value):
+        """Report a clean error when an integer option is not an integer."""
+        config_file = tmp_path / "setup.cfg"
+        config_file.write_text(
+            f"[docformatter]\n{option} = {value}\n", encoding="utf-8"
+        )
+
+        uut = Configurater(["/path/to/docformatter", "--config", str(config_file), ""])
+        with pytest.raises(SystemExit) as exc:
+            uut.do_parse_arguments()
+
+        assert exc.value.code == 2
+        assert (
+            f"{option} in {config_file} must be an integer" in capsys.readouterr().err
+        )
+
     @pytest.mark.system
+    @pytest.mark.requirement("docformatter_11.5", "docformatter_11.7")
     def test_ini_exclude_skips_only_the_named_directory(self, tmp_path):
         """Check every file except those under the excluded directory."""
         (tmp_path / "setup.cfg").write_text(
@@ -1250,6 +1584,7 @@ class TestListOptionsFromConfigFile:
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.8.1")
 def test_standard_in_with_byte_order_mark_is_formatted():
     """Standard in that starts with a byte order mark is formatted and keeps it."""
     standard_out = io.StringIO()
@@ -1262,3 +1597,23 @@ def test_standard_in_with_byte_order_mark_is_formatted():
     )
 
     assert standard_out.getvalue() == '\ufeffdef f():\n    """Hello."""\n'
+
+
+@pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.8.1")
+def test_standard_in_is_read_with_its_declared_encoding():
+    """Standard in is decoded and written back with its coding comment."""
+    source = '# -*- coding: latin-1 -*-\ndef f():\n    """   Caf\xe9.   """\n'
+    standard_out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+
+    main._main(
+        argv=["docformatter", "-"],
+        standard_out=standard_out,
+        standard_error=io.StringIO(),
+        standard_in=io.TextIOWrapper(
+            io.BytesIO(source.encode("latin-1")), encoding="utf-8"
+        ),
+    )
+
+    expected = '# -*- coding: latin-1 -*-\ndef f():\n    """Caf\xe9."""\n'
+    assert standard_out.buffer.getvalue() == expected.encode("latin-1")

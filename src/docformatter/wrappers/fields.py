@@ -37,7 +37,7 @@ import docformatter.strings as _strings
 from docformatter.constants import DEFAULT_INDENT, GOOGLE_WRAPPABLE_SECTIONS
 
 
-def do_wrap_field_lists(  # noqa: PLR0913
+def do_wrap_field_lists(  # noqa: PLR0913, PLR0917
     text: str,
     field_idx: List[Tuple[int, int]],
     lines: List[str],
@@ -70,9 +70,13 @@ def do_wrap_field_lists(  # noqa: PLR0913
          A list of the long description lines and the index in the long
         description where the last parameter list item ended.
     """
+    _pre_field = text[text_idx : field_idx[0][0]]
+    if text_idx:
+        _pre_field = _strings.do_indent_rest_of_line(_pre_field, indentation)
+
     lines.extend(
         _strings.description_to_list(
-            text[text_idx : field_idx[0][0]],
+            _pre_field,
             indentation,
             wrap_length,
         )
@@ -94,9 +98,50 @@ def do_wrap_field_lists(  # noqa: PLR0913
                 _do_wrap_field(_field_name, _field_body, indentation, wrap_length)
             )
 
+        _text_after = _do_split_field_body(text, field_idx, _idx)[1]
+        if _text_after:
+            lines.extend(["", *_text_after.splitlines()])
+            if _idx + 1 < len(field_idx):
+                lines.append("")
+
         text_idx = _field_idx[1]
 
     return lines, text_idx
+
+
+def _do_split_field_body(
+    text: str, field_idx: list[tuple[int, int]], idx: int
+) -> tuple[str, str]:
+    """Split the text between two field names into the field body and other text.
+
+    After a blank line, only text that is indented deeper than the field belongs to
+    the field.
+
+    Parameters
+    ----------
+    text : str
+        The docstring long description text that contains field lists.
+    field_idx : list
+        The list of tuples containing the found field list start and end position.
+    idx : int
+        The index of the tuple in the field_idx list to extract the field body.
+
+    Returns
+    -------
+    _field_body, _text_after : tuple
+        The field body and the paragraphs that follow the field.
+    """
+    _start, _end = field_idx[idx]
+    _next = field_idx[idx + 1][0] if idx + 1 < len(field_idx) else len(text)
+    _body = text[_end:_next].rstrip()
+
+    _line = text[text.rfind("\n", 0, _start) + 1 :]
+    _indent = len(_line) - len(_line.lstrip(" \t"))
+    _paragraph = re.search(rf"\n[ \t]*\n(?=[ \t]{{0,{_indent}}}\S)", _body)
+    if _paragraph is None:
+        return _body, ""
+
+    return _body[: _paragraph.start()], _body[_paragraph.end() :]
 
 
 def _do_join_field_body(text: str, field_idx: list[tuple[int, int]], idx: int) -> str:
@@ -116,21 +161,17 @@ def _do_join_field_body(text: str, field_idx: list[tuple[int, int]], idx: int) -
     _field_body : str
         The field body collapsed into a single line.
     """
-    try:
-        _field_body = text[field_idx[idx][1] : field_idx[idx + 1][0]].strip()
-    except IndexError:
-        _field_body = text[field_idx[idx][1] :].strip()
-
+    _field_body, _text_after = _do_split_field_body(text, field_idx, idx)
     _field_body = " ".join(
-        [_line.strip() for _line in _field_body.splitlines()]
-    ).strip()
+        [_line.strip() for _line in _field_body.splitlines() if _line.strip()]
+    )
 
     # Field markers require whitespace before any body, including inline links.
     if _field_body:
         _field_body = f" {_field_body}"
 
     # Is there a blank line between field lists?  Keep it if so.
-    if text[field_idx[idx][1] : field_idx[idx][1] + 2] == "\n\n":
+    elif not _text_after and text[field_idx[idx][1] :].startswith("\n\n"):
         _field_body = "\n"
 
     return _field_body
@@ -158,20 +199,17 @@ def _do_wrap_field(field_name, field_body, indentation, wrap_length):
     if len(indentation) > DEFAULT_INDENT:
         _subsequent = indentation + int(0.5 * len(indentation)) * " "
     else:
-        _subsequent = 2 * indentation
+        # A module docstring has no indentation, but its fields still need one.
+        _subsequent = 2 * indentation or DEFAULT_INDENT * " "
 
-    _wrapped_field = textwrap.wrap(
-        textwrap.dedent(f"{field_name}{field_body}"),
+    # Collapse repeated spaces before wrapping. Doing it afterwards leaves lines
+    # that are too short, which the next run would wrap differently.
+    return _strings.LinkWrapper(
         width=wrap_length,
         initial_indent=indentation,
         subsequent_indent=_subsequent,
-    )
-
-    for _idx, _field in enumerate(_wrapped_field):
-        _indent = indentation if _idx == 0 else _subsequent
-        _wrapped_field[_idx] = f"{_indent}{re.sub(' +', ' ', _field.strip())}"
-
-    return _wrapped_field
+        **_strings.get_textwrap_options(),
+    ).wrap(re.sub(" +", " ", textwrap.dedent(f"{field_name}{field_body}")))
 
 
 def do_wrap_google_description(
@@ -220,7 +258,10 @@ def do_wrap_google_description(
         _header_line = text[_start:_body_start].splitlines()[0].rstrip()
         _lines.append(_header_line)
 
-        if _name.lower() in GOOGLE_WRAPPABLE_SECTIONS:
+        if (
+            _name.lower() in GOOGLE_WRAPPABLE_SECTIONS
+            and _patterns.is_wrappable_google_section(_name, _body)
+        ):
             _lines.extend(
                 _do_wrap_google_section_body(
                     _body,
@@ -270,24 +311,24 @@ def _do_wrap_google_entry(  # noqa: PLR0913
     if name is None:
         if not description:
             return []
-        return textwrap.wrap(
-            description,
+        return _strings.LinkWrapper(
             width=wrap_length,
             initial_indent=_entry_indent,
             subsequent_indent=_entry_indent,
-        )
+            **_strings.get_textwrap_options(),
+        ).wrap(description)
 
     _type_part = f" ({type_hint})" if type_hint else ""
     _prefix = f"{name}{_type_part}: "
     _text = f"{_prefix}{description}".rstrip()
     _continuation = indentation + (2 * DEFAULT_INDENT) * " "
 
-    _wrapped = textwrap.wrap(
-        _text,
+    _wrapped = _strings.LinkWrapper(
         width=wrap_length,
         initial_indent=_entry_indent,
         subsequent_indent=_continuation,
-    )
+        **_strings.get_textwrap_options(),
+    ).wrap(_text)
     return _wrapped or [f"{_entry_indent}{_text}"]
 
 
