@@ -594,9 +594,12 @@ def do_split_summary(lines, indentation: str = "") -> List[str]:
     # in a multiline docstring.  Thus, insert a newline and then the remaining text to
     # the list of lines.
     if rest_text:
-        # A list can have a single item, which is the last line.
-        _has_list = len(lines) > 1 and _starts_numbered_item(lines[1])
-        _pos = 1 if _has_list or len(lines) >= 3 else 0  # noqa: PLR2004
+        # A list can have a single item, and a doctest a single line, which is the last
+        # line.
+        _has_block = len(lines) > 1 and (
+            _starts_numbered_item(lines[1]) or _starts_separate_block(lines[1])
+        )
+        _pos = 1 if _has_block or len(lines) >= 3 else 0  # noqa: PLR2004
         # An empty line has no indentation to copy, so use the next line with text.
         _indented = lines[_pos] or next(
             (line for line in lines[_pos + 1 :] if line.strip()), ""
@@ -604,7 +607,10 @@ def do_split_summary(lines, indentation: str = "") -> List[str]:
         _leading_spaces = _indented[: len(_indented) - len(_indented.lstrip())]
         _internal_spaces = " " * (_pos)
         lines.insert(1, "")
-        if _pos and (
+        if _pos and _starts_separate_block(lines[_pos + 1]):
+            # Add the empty line that follows a summary with a single sentence, too.
+            lines[_pos + 1 : _pos + 1] = [f"{_leading_spaces}{rest_text}", ""]
+        elif _pos and (
             _patterns.is_bullet_list(lines[_pos + 1])
             or _starts_numbered_item(lines[_pos + 1])
             or (not lines[_pos + 1].strip() and lines[_pos + 2].strip())
@@ -691,6 +697,11 @@ def _starts_section_or_field(line) -> bool:
     )
 
 
+def _starts_separate_block(line) -> bool:
+    """Check if the line starts a doctest, a Google section or a field."""
+    return line.lstrip().startswith(">>>") or _starts_section_or_field(line)
+
+
 def _starts_numbered_item(line) -> bool:
     """Check if the line is an item of an enumerated list, not only a number."""
     return bool(re.match(r"\s*\(?(\d{1,2}|#)[.)]\s", line))
@@ -706,14 +717,9 @@ def do_split_summary_and_description(contents, indentation: str = ""):
 
     for index in range(1, len(split_lines)):
         # A doctest is never a part of the summary.
-        if split_lines[index].lstrip().startswith(">>>"):
-            return (
-                "\n".join(split_lines[:index]).strip(),
-                "\n".join(split_lines[index:]).rstrip(),
-            )
-
         if (
-            index + 1 < len(split_lines)
+            not split_lines[index].lstrip().startswith(">>>")
+            and index + 1 < len(split_lines)
             and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
             and _continues_sentence(split_lines, index)
         ):
@@ -729,10 +735,11 @@ def do_split_summary_and_description(contents, indentation: str = ""):
 
         # Empty line separation would indicate the rest is the description or
         # symbol on second line probably is a description with a list.
-        # A Google section header (e.g. ``Args:``), a field (e.g. ``:return:``) or an
-        # enumerated list after a colon also starts the description.
+        # A doctest, a Google section header (e.g. ``Args:``), a field
+        # (e.g. ``:return:``) or an enumerated list after a colon also starts the
+        # description.
         _is_blank = not split_lines[index].strip()
-        _is_section_or_field = _starts_section_or_field(split_lines[index])
+        _is_separate_block = _starts_separate_block(split_lines[index])
         # Only the first list does, as the lines above a second one aren't a summary.
         _is_numbered_list = (
             split_lines[index - 1].rstrip().endswith(":")
@@ -741,14 +748,14 @@ def do_split_summary_and_description(contents, indentation: str = ""):
         )
         if (
             _is_blank
-            or _is_section_or_field
+            or _is_separate_block
             or _is_numbered_list
             or (
                 index + 1 < len(split_lines)
                 and _patterns.is_probably_beginning_of_sentence(split_lines[index + 1])
             )
         ):
-            if index > 1 and (_is_blank or _is_section_or_field or _is_numbered_list):
+            if index > 1 and (_is_blank or _is_separate_block or _is_numbered_list):
                 # The summary spans several lines, so a sentence may end after the
                 # first one.  Split it as if it were on one line, which is how the
                 # next run would see it.  Lines that are indented below the others,
@@ -764,9 +771,8 @@ def do_split_summary_and_description(contents, indentation: str = ""):
                 )
                 for _end in sorted({_block, index}):
                     _summary = " ".join(line.strip() for line in split_lines[:_end])
-                    _separator = [""] if _is_section_or_field and _end == index else []
                     _lines = do_split_summary(
-                        [_summary, *_separator, *split_lines[_end:]], indentation
+                        [_summary, *split_lines[_end:]], indentation
                     )
                     if _lines[0] != _summary:
                         return do_split_summary_and_description(
