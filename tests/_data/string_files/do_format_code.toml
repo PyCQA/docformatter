@@ -1359,6 +1359,24 @@ requirements = ["docformatter_13.2"]
 source="def foo():\n    \"\"\"\n    Hello foo.\n    \"\"\"\n    x = 1"
 expected="def foo():\n    \"\"\"Hello foo.\"\"\"\n    x = 1"
 
+# The last two lines of a source that does not end with a newline can be the
+# same.  The last line must still get its own row, otherwise untokenize raises a
+# ValueError.
+[repeated_last_line_no_trailing_newline]
+requirements = ["docformatter_13.2"]
+source="def foo():\n    \"\"\"\n    Hello foo.\n    \"\"\"\n    bar()\n    bar()"
+expected="def foo():\n    \"\"\"Hello foo.\"\"\"\n    bar()\n    bar()"
+
+[repeated_closing_bracket_no_trailing_newline]
+requirements = ["docformatter_13.2"]
+source="foo(bar(\n)\n)"
+expected="foo(bar(\n)\n)"
+
+[repeated_blank_line_no_trailing_newline]
+requirements = ["docformatter_13.2"]
+source="def foo():\n    \"\"\"\n    Hello foo.\n    \"\"\"\n    bar()\n    \n    "
+expected="def foo():\n    \"\"\"Hello foo.\"\"\"\n    bar()\n    \n"
+
 # A backslash continuation after a docstring that gets a blank line inserted
 # must not crash the tokenizer round-trip: the continuation line has no NL
 # token in front of it, so its row must be derived from the previous token.

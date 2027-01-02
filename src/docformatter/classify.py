@@ -329,11 +329,14 @@ def is_closing_quotes(
     if prev_token.line.endswith("\n"):
         _offset = prev_token.line.split("\n")[-2]
 
-    if (
-        token.line.strip() == '"""'
-        and token.type == tokenize.NEWLINE
-        or token.line == _offset
-    ):
+    # A token after a newline token is always on a new line, even if the text of the
+    # two lines is the same, e.g. at the end of a source without a trailing newline.
+    _is_same_line = token.line == _offset and prev_token.type not in (
+        tokenize.NEWLINE,
+        tokenize.NL,
+    )
+
+    if token.line.strip() == '"""' and token.type == tokenize.NEWLINE or _is_same_line:
         return True
 
     return False
