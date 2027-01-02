@@ -589,7 +589,9 @@ def do_split_summary(lines) -> List[str]:
     # in a multiline docstring.  Thus, insert a newline and then the remaining text to
     # the list of lines.
     if rest_text:
-        _pos = 1 if len(lines) >= 3 else 0  # noqa: PLR2004
+        # A list can have a single item, which is the last line.
+        _has_list = len(lines) > 1 and _starts_numbered_item(lines[1])
+        _pos = 1 if _has_list or len(lines) >= 3 else 0  # noqa: PLR2004
         # An empty line has no indentation to copy, so use the next line with text.
         _indented = lines[_pos] or next(
             (line for line in lines[_pos + 1 :] if line.strip()), ""
@@ -707,9 +709,12 @@ def do_split_summary_and_description(contents):
         # enumerated list after a colon also starts the description.
         _is_blank = not split_lines[index].strip()
         _is_section_or_field = _starts_section_or_field(split_lines[index])
-        _is_numbered_list = split_lines[index - 1].rstrip().endswith(
-            ":"
-        ) and _starts_numbered_item(split_lines[index])
+        # Only the first list does, as the lines above a second one aren't a summary.
+        _is_numbered_list = (
+            split_lines[index - 1].rstrip().endswith(":")
+            and _starts_numbered_item(split_lines[index])
+            and not any(_starts_numbered_item(line) for line in split_lines[:index])
+        )
         if (
             _is_blank
             or _is_section_or_field

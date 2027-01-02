@@ -28,6 +28,8 @@ def _source(text):
         ("Describe a file.", "1) the name\n    2) the size"),
         ("Describe a file.", ENUMERATED),
         ("Describe a\n    file.", ENUMERATED),
+        ("Describe a file.", "1. the name"),
+        ("Describe a\n    file.", "1. the name"),
     ],
 )
 def test_list_is_not_joined_to_a_moved_sentence(start, items, after, test_args, args):
@@ -38,6 +40,20 @@ def test_list_is_not_joined_to_a_moved_sentence(start, items, after, test_args, 
 
     assert formatted == _source(f"Describe a file.\n\n    {rest}")
     assert formatter._do_format_code(formatted) == formatted
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_10.1.1")
+@pytest.mark.parametrize("args", [[""]])
+@pytest.mark.parametrize("second", ["1. the size", "1. the size\n    2. the type"])
+def test_first_of_two_lists_is_not_joined(second, test_args, args):
+    """The items above the sentence that introduces another list stay a list."""
+    formatter = Formatter(test_args, sys.stderr, sys.stdin, sys.stdout)
+    rest = f"{ENUMERATED}\n    Then add:\n    {second}"
+
+    assert formatter._do_format_code(
+        _source(f"Describe a file.\n    {rest}")
+    ) == _source(f"Describe a file.\n\n    {rest}")
 
 
 @pytest.mark.integration
