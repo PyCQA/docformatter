@@ -37,7 +37,7 @@ import docformatter.strings as _strings
 from docformatter.constants import DEFAULT_INDENT, GOOGLE_WRAPPABLE_SECTIONS
 
 
-def do_wrap_field_lists(  # noqa: PLR0913
+def do_wrap_field_lists(  # noqa: PLR0913, PLR0917
     text: str,
     field_idx: List[Tuple[int, int]],
     lines: List[str],
