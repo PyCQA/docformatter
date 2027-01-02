@@ -946,6 +946,26 @@ def _run_docformatter(arguments, directory):
 
 
 @pytest.mark.unit
+@pytest.mark.requirement("docformatter_11.7.3")
+@pytest.mark.parametrize("filename", ["pyproject.toml", "setup.cfg", "tox.ini"])
+def test_invalid_config_encoding(tmp_path, monkeypatch, filename):
+    """Report undecodable configuration files without a traceback."""
+    monkeypatch.setenv("PYTHONUTF8", "1")
+    (tmp_path / filename).write_bytes(b"# caf\xe9\n")
+    source = tmp_path / "example.py"
+    source.write_bytes(b'"""summary"""\n')
+
+    result = _run_docformatter(
+        ["--config", filename, "--in-place", source.name], tmp_path
+    )
+
+    assert result.returncode == ARGUMENT_ERROR
+    assert filename in result.stderr
+    assert "Traceback" not in result.stderr
+    assert source.read_bytes() == b'"""summary"""\n'
+
+
+@pytest.mark.unit
 @pytest.mark.requirement("docformatter_11.7.1")
 @pytest.mark.parametrize(
     "configured_mode, cli_mode",
