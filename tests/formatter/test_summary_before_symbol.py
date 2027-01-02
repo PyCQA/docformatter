@@ -101,6 +101,21 @@ the norm of ``x - y`` for vectors.
         ),
         pytest.param(
             '''\
+"""Return the source, where the
+text is `` `a - b` `` for numbers and
+it is `` `x - y` `` for vectors.
+"""
+''',
+            '''\
+"""Return the source, where the
+text is `` `a - b` `` for numbers and
+it is `` `x - y` `` for vectors.
+"""
+''',
+            id="hyphens_in_literals_with_backticks",
+        ),
+        pytest.param(
+            '''\
 """Solve the system for the matrix
 A using the residual :math:`b - Ax`
 as the error :math:`x - y` of the result.
