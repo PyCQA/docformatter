@@ -726,6 +726,7 @@ def do_split_summary_and_description(contents, indentation: str = ""):
                     "\n".join(split_lines[: index + 1]).strip(),
                     "\n".join(split_lines[index + 1 :]).rstrip(),
                 )
+            continue
 
         # Empty line separation would indicate the rest is the description or
         # symbol on second line probably is a description with a list.

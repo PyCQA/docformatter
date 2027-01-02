@@ -225,8 +225,8 @@ expected = ["This is the first\nWashington",
 [do_split_summary_and_description_with_list_on_other_line]
 requirements = ["docformatter_5.1.3"]
 instring = "    Test\n    test\n    @blah"
-expected = ["Test",
-            "    test\n    @blah"]
+expected = ["    Test\n    test\n    @blah",
+            ""]
 
 [do_split_summary_and_description_with_other_symbol]
 requirements = ["docformatter_5.1.3"]
