@@ -150,9 +150,11 @@ def is_probably_beginning_of_sentence(line: str) -> Union[Match[str], None, bool
     bool
         True if this token is the beginning of a sentence, False otherwise.
     """
-    # Check heuristically for a parameter list.
+    # Check heuristically for a parameter list.  A symbol between backticks, such as
+    # the one in :math:`a - b`, is part of the text.
+    text = re.sub(r"(`+)[^`]+\1", "", line)
     for token in ["@", "-", r"\*"]:
-        if re.search(rf"\s{token}\s", line):
+        if re.search(rf"\s{token}\s", text):
             return True
 
     stripped_line = line.strip()
