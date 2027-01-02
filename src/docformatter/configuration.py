@@ -476,7 +476,7 @@ class Configurater:
         elif argfile in ("setup.cfg", "tox.ini"):
             try:
                 self._do_read_parser_configuration()
-            except ConfigParserError as exc:
+            except (ConfigParserError, UnicodeDecodeError) as exc:
                 self.parser.error(f"{self.config_file}: {exc}")
 
     def _do_read_toml_configuration(self) -> None:
@@ -496,7 +496,7 @@ class Configurater:
         with open(self.config_file, "rb") as f:
             try:
                 config = tomllib.load(f)
-            except tomllib.TOMLDecodeError as exc:
+            except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
                 self.parser.error(f"{self.config_file}: {exc}")
 
         tool = config.get("tool", {})
