@@ -59,7 +59,7 @@ def _wrap_description_lines(
     return "".join(blocks)
 
 
-def do_wrap_description(  # noqa: PLR0913
+def do_wrap_description(  # noqa: PLR0913, PLR0917
     text,
     indentation,
     wrap_length,
