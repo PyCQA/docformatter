@@ -10,8 +10,8 @@ import pytest
 from docformatter import Configurater, Formatter
 
 
-def _format(source):
-    configuration = Configurater(["docformatter", "-"])
+def _format(source, *args):
+    configuration = Configurater(["docformatter", *args, "-"])
     configuration.do_parse_arguments()
     formatter = Formatter(
         configuration.args, io.StringIO(), io.StringIO(), io.StringIO()
@@ -84,6 +84,53 @@ connection.
 ''',
             id="epytext_field_after_second_line",
         ),
+        pytest.param(
+            '''\
+"""Factory for a convenience function that is used to orphan @string_leaf and
+then insert multiple new leaves into the same part of the node structure that
+@string_leaf had originally occupied.
+"""
+''',
+            '''\
+"""Factory for a convenience function that is used to orphan @string_leaf and
+then insert multiple new leaves into the same part of the node structure that
+@string_leaf had originally occupied.
+"""
+''',
+            id="at_prefix_in_sentence",
+        ),
+        pytest.param(
+            '''\
+"""Set the timeout of the given
+connection and wait for
+- item one
+- item two
+"""
+''',
+            '''\
+"""Set the timeout of the given connection and wait for.
+
+- item one
+- item two
+"""
+''',
+            id="list_after_sentence_without_punctuation",
+        ),
+        pytest.param(
+            '''\
+"""Set the timeout of the given
+connection
+@param timeout: number of seconds
+"""
+''',
+            '''\
+"""Set the timeout of the given connection.
+
+@param timeout: number of seconds
+"""
+''',
+            id="epytext_field_after_sentence_without_punctuation",
+        ),
     ],
 )
 def test_summary_is_not_split_in_the_middle_of_a_sentence(source, expected):
@@ -136,3 +183,33 @@ Arguments
 )
 def test_summary_is_split_before_a_list(source, expected):
     assert _format(source) == expected
+
+
+@pytest.mark.integration
+@pytest.mark.requirement("docformatter_5.1.2.1", "docformatter_13.3")
+def test_wrapped_summary_with_at_prefix_is_idempotent():
+    source = '''\
+def insert_str_child_factory(string_leaf):
+    """
+    Factory for a convenience function that is used to orphan @string_leaf
+    and then insert multiple new leaves into the same part of the node
+    structure that @string_leaf had originally occupied.
+
+    Examples:
+        pass
+    """
+'''
+    expected = '''\
+def insert_str_child_factory(string_leaf):
+    """Factory for a convenience function that is used to orphan @string_leaf and then
+    insert multiple new leaves into the same part of the node structure that
+    @string_leaf had originally occupied.
+
+    Examples:
+        pass
+    """
+'''
+    result = _format(source, "--black")
+
+    assert result == expected
+    assert _format(result, "--black") == expected
