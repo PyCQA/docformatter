@@ -1,5 +1,40 @@
 # Changelog
 
+## [v1.8.1](https://github.com/PyCQA/docformatter/tree/v1.8.1) (2027-01-02)
+
+[Full Changelog](https://github.com/PyCQA/docformatter/compare/v1.8.0...v1.8.1)
+
+**Bug Fixes**
+
+- fix: keep tab indentation when splitting a summary [\#475](https://github.com/PyCQA/docformatter/pull/475) (Aryan Katiyar)
+- fix: report undecodable configuration files as argument errors [\#533](https://github.com/PyCQA/docformatter/pull/533) (James Durup)
+- fix: do not join code to a sentence moved from the summary [\#532](https://github.com/PyCQA/docformatter/pull/532) (Fayaz Noor)
+- fix: do not fail on a list with one item after a sentence [\#531](https://github.com/PyCQA/docformatter/pull/531) (Fayaz Noor)
+- fix: keep the indentation of code after a sentence moved from the summary [\#530](https://github.com/PyCQA/docformatter/pull/530) (Fayaz Noor)
+- fix: do not join the rows of a reST simple table [\#529](https://github.com/PyCQA/docformatter/pull/529) (Fayaz Noor)
+- fix: leave fields that do not match the selected style alone [\#528](https://github.com/PyCQA/docformatter/pull/528) (Doyle Rowland)
+- fix: keep a return type on its own line above the description [\#522](https://github.com/PyCQA/docformatter/pull/522) (ROHITH SARAVANAN)
+- fix: do not join indented lines with the line above them [\#519](https://github.com/PyCQA/docformatter/pull/519) (Himavanth-Karpurapu)
+- fix: do not join a list to the sentence before it [\#518](https://github.com/PyCQA/docformatter/pull/518) (Fayaz Noor)
+- fix: do not join the lines of a Markdown code block [\#517](https://github.com/PyCQA/docformatter/pull/517) (Fayaz Noor)
+- fix: do not break links when wrapping text [\#516](https://github.com/PyCQA/docformatter/pull/516) (Fayaz Noor)
+- fix: wrap the text after a URL without extra spaces [\#500](https://github.com/PyCQA/docformatter/pull/500) (Manoj Gowda)
+- fix: do not end a wrapped summary line with a colon [\#487](https://github.com/PyCQA/docformatter/pull/487) (Kartik Chilkoti)
+- fix: keep triple quotes together when wrapping a summary [\#514](https://github.com/PyCQA/docformatter/pull/514) (MumuTW)
+
+**Maintenance**
+
+- docs: include the input file in --config examples [\#438](https://github.com/PyCQA/docformatter/pull/438) (Yushuo Sun)
+- chore: update supported python versions [\#535](https://github.com/PyCQA/docformatter/pull/535) (Doyle Rowland)
+- chore: update dependency versions [\#534](https://github.com/PyCQA/docformatter/pull/534) (Doyle Rowland)
+- test: mark tests with the requirements they verify [\#527](https://github.com/PyCQA/docformatter/pull/527) (Doyle Rowland)
+- docs: reconcile the requirements with merged pull requests [\#526](https://github.com/PyCQA/docformatter/pull/526) (Doyle Rowland)
+- ci: keep a release pull request up to date automatically [\#524](https://github.com/PyCQA/docformatter/pull/524) (Doyle Rowland)
+- ci: update dependencies monthly with Dependabot [\#523](https://github.com/PyCQA/docformatter/pull/523) (Doyle Rowland)
+- ci: label pull requests and keep issue urgency up to date [\#521](https://github.com/PyCQA/docformatter/pull/521) (Doyle Rowland)
+- ci: upload releases to PyPI from the release workflow [\#520](https://github.com/PyCQA/docformatter/pull/520) (Doyle Rowland)
+- test: isolate configuration files with pytest tmp\_path [\#515](https://github.com/PyCQA/docformatter/pull/515) (laoyuansu)
+
 ## [v1.8.0](https://github.com/PyCQA/docformatter/tree/v1.8.0) (2026-12-31)
 
 [Full Changelog](https://github.com/PyCQA/docformatter/compare/v1.7.8...v1.8.0)
